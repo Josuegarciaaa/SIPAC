@@ -1,0 +1,7 @@
+requests
+feedparser
+PyYAML
+python-dotenv
+fastapi
+uvicorn
+googlenewsdecoder

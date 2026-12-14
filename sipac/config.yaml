@@ -1,0 +1,388 @@
+database: state.db
+database_keep_days: 10
+max_age_days: 10
+media_cache_keep_days: 10
+auto_scan_minutes: 5
+
+ai:
+  provider: auto   # auto | gemini | groq | openai
+  model: ""        # opcional: sobreescribe modelo por defecto
+
+sources:
+  rss:
+    # --- Páginas de Facebook de Coahuila (vía RSSHub local) — ACTIVAS ---
+    - name: "Facebook — Conexión PN"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/conexionpnfrontera"
+      tags: [Facebook, Estatal, Piedras Negras, coahuila_native]
+    - name: "Facebook — Ricardo Mejía Berdeja"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/TigreMejiaMx"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Coahuila está con Ricardo Mejía"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/100084683779765"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Luis Zuñiga Noticias"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/LuisZunigaNoticias"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Noticias El Molino"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/ElMolinoNoticias"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Policiaca Noticias Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/61583250445963"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — Juan Cobarrubias"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/100087630360673"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — El Heraldo de Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/elheraldodesaltillo"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — Tele Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/TeleSaltillo"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — Centro Informativo Parras"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/centroinformativoparras"
+      tags: [Facebook, Estatal, Parras, coahuila_native]
+    - name: "Facebook — Jaciel Martinez"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/61558847459634"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — NP Noticias Piedras Negras"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/npnoticiaspiedrasnegras"
+      tags: [Facebook, Estatal, Piedras Negras, coahuila_native]
+    - name: "Facebook — El Decreto De Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/61591117808634"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Fotomexcoahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/100063785100804"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Alerta Roja Monclova"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/100068814300196"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — GMN Noticias"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/GMNoticiasMX"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Coahuila Informa"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/CoahuilaInformaNoticias"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Fronterizo MX"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/FronterizoMX"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — K911 Noticias"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/k911noticias"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — NRT Región Sureste"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/NRTRegionSureste"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — Torreón 360"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/61589194681005"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Telediario Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/telediariocoahuila"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+
+    # --- 15 Medios Regionales y Corporaciones Oficiales de Coahuila ---
+    - name: "Facebook — Fiscalía General Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/FGECOAHUILAoficial"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Policía Cibernética Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/PoliciaCiberneticaCoah"
+      tags: [Facebook, Ciberseguridad, Coahuila, coahuila_native]
+    - name: "Facebook — Gobierno de Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/gobiernodecoahuila"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — El Factor Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/elfactorcoahuila"
+      tags: [Facebook, Estatal, Sabinas, coahuila_native]
+    - name: "Facebook — Periódico La Voz"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/PeriodicoLaVozMX"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — El Sol de la Laguna"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/ElSoldeLaLaguna"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Multimedios Laguna"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/mmtv.laguna"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — El Tiempo Monclova"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/eltiempocoahuila"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — NRT México"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/NoticiasNRT"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — La Prensa de Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/LaPrensaCoahuila"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Super Channel 12"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/SuperChannel12"
+      tags: [Facebook, Estatal, Piedras Negras, coahuila_native]
+    - name: "Facebook — Vanguardia MX"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/vanguardiamx"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — Zócalo Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/PeriodicoZocaloSaltillo"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — RCG Media"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/rcgmediamx"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — El Diario de Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/eldiariodecoahuila"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+
+    # --- 7 Páginas de Farándula, Sociales, Virales y Tendencias de Coahuila ---
+    - name: "Facebook — Saltillo 360"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/Saltillo360"
+      tags: [Facebook, Estatal, Saltillo, Tendencias, coahuila_native]
+    - name: "Facebook — TV Azteca Laguna"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/aztecalag"
+      tags: [Facebook, Estatal, Torreón, Tendencias, coahuila_native]
+    - name: "Facebook — Chic Magazine Laguna"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/ChicMagazineLaguna"
+      tags: [Facebook, Estatal, Torreón, Tendencias, coahuila_native]
+    - name: "Facebook — Grupo PLAYERS"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/players.of.life"
+      tags: [Facebook, Estatal, Coahuila, Tendencias, coahuila_native]
+    - name: "Facebook — El Coahuilense"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/elcoahuilensenoticias"
+      tags: [Facebook, Estatal, Coahuila, Tendencias, coahuila_native]
+    - name: "Facebook — Coahuila En Línea"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/coahuilaenlinea"
+      tags: [Facebook, Estatal, Saltillo, Tendencias, coahuila_native]
+    - name: "Facebook — Grupo Región"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/GrupoRegionMX"
+      tags: [Facebook, Estatal, Saltillo, Tendencias, coahuila_native]
+
+    # --- 12 Páginas Adicionales de las 5 Regiones de Coahuila, Cultura y Farándula ---
+    - name: "Facebook — El Siglo de Torreón"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/elsiglo.mx"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Municipio de Torreón"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/MunicipioTRC"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — A Tiempo TV Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/Atiempo.Tv"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — Gobierno de Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/SaltilloGob"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — El Demócrata Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/democratacoahuila"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — La Carbonífera Oficial"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/LacarboniferaOficial"
+      tags: [Facebook, Estatal, Sabinas, coahuila_native]
+    - name: "Facebook — La Voz de Monclova"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/LaVozDeMonclova"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — Municipio de Acuña"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/MunicipioDeAcuna"
+      tags: [Facebook, Estatal, Acuña, coahuila_native]
+    - name: "Facebook — Municipio de Piedras Negras"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/piedrasnegras"
+      tags: [Facebook, Estatal, Piedras Negras, coahuila_native]
+    - name: "Facebook — Cultura Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/CulturaCoahuilaOficial"
+      tags: [Facebook, Estatal, Coahuila, Tendencias, coahuila_native]
+    - name: "Facebook — Chic Magazine MX"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/chicmagazinemx"
+      tags: [Facebook, Estatal, Coahuila, Tendencias, coahuila_native]
+    - name: "Facebook — La Mejor Espectáculos"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/lamejoroficial"
+      tags: [Facebook, Estatal, Coahuila, Tendencias, coahuila_native]
+
+    # --- 17 Portales Web de Coahuila (RSS XML Directo — Sin Rate Limit) ---
+    - name: "Web RSS — Vanguardia Saltillo"
+      enabled: true
+      limit: 20
+      url: "https://vanguardia.com.mx/rss/coahuila/saltillo.xml"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — Vanguardia Torreón"
+      enabled: true
+      limit: 20
+      url: "https://vanguardia.com.mx/rss/coahuila/torreon.xml"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Vanguardia Monclova"
+      enabled: true
+      limit: 20
+      url: "https://vanguardia.com.mx/rss/coahuila/monclova.xml"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+    - name: "Web RSS — Vanguardia Piedras Negras"
+      enabled: true
+      limit: 20
+      url: "https://vanguardia.com.mx/rss/coahuila/piedras-negras.xml"
+      tags: [WebRSS, Estatal, Piedras Negras, coahuila_native]
+    - name: "Web RSS — Vanguardia Show y Farándula"
+      enabled: true
+      limit: 15
+      url: "https://vanguardia.com.mx/rss/show.xml"
+      tags: [WebRSS, Estatal, Coahuila, Tendencias, coahuila_native]
+    - name: "Web RSS — El Siglo de Torreón"
+      enabled: true
+      limit: 15
+      url: "https://www.elsiglodetorreon.com.mx/index.xml"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — El Heraldo Seguridad"
+      enabled: true
+      limit: 18
+      url: "https://elheraldodesaltillo.mx/category/seguridad/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — El Heraldo Saltillo"
+      enabled: true
+      limit: 15
+      url: "https://elheraldodesaltillo.mx/category/saltillo/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — El Heraldo Espectáculos"
+      enabled: true
+      limit: 12
+      url: "https://elheraldodesaltillo.mx/category/espectaculos/feed/"
+      tags: [WebRSS, Estatal, Saltillo, Tendencias, coahuila_native]
+    - name: "Web RSS — RCG Media Coahuila"
+      enabled: true
+      limit: 12
+      url: "https://rcgmedia.mx/category/coahuila/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — El Factor Coahuila"
+      enabled: true
+      limit: 12
+      url: "https://factorcoahuila.com/feed/"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native]
+    - name: "Web RSS — GM Noticias"
+      enabled: true
+      limit: 12
+      url: "https://gmnoticias.mx/feed/"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+    - name: "Web RSS — A Tiempo TV"
+      enabled: true
+      limit: 12
+      url: "https://atiempo.tv/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — El Demócrata Coahuila"
+      enabled: true
+      limit: 12
+      url: "https://democratacoahuila.com/feed/"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+    - name: "Web RSS — La Carbonífera"
+      enabled: true
+      limit: 15
+      url: "https://lacarbonifera.com/feed/"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native]
+    - name: "Web RSS — Coahuila En Línea"
+      enabled: true
+      limit: 12
+      url: "https://coahuilaenlinea.com/feed/"
+      tags: [WebRSS, Estatal, Saltillo, Tendencias, coahuila_native]
+    - name: "Web RSS — La Prensa de Coahuila"
+      enabled: true
+      limit: 12
+      url: "https://laprensadecoahuila.com.mx/feed/"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+
+  facebook_pages:
+    - name: "Facebook — Policía Cibernética Coahuila"
+      enabled: false
+      env_page_id: FB_PAGE_ID
+      env_token: FB_PAGE_TOKEN
+      limit: 20
+      tags: [Facebook, Ciberseguridad, coahuila_native]
+
+  kev:
+    enabled: false
+    lookback_days: 30
+  nvd:
+    enabled: false
+    lookback_hours: 6
+    min_cvss: 7.0
+    api_key: null
+
+filters:
+  only_coahuila: true
+  min_score: 8
+  high_impact:
+    - amenazas
+    - tiroteo
+    - menores desaparecidos
+    - enfrentamiento
+    - financiera fraudulenta
+    - extorsión
+    - hackeo
+    - filtración
+    - pornografía infantil
+    - cobro de piso
+    - reclutamiento
+    - terrorismo
+  deny:
+    - horóscopo
+    - fútbol
+    - liga mx
+    - receta
+    - patrocinado
+    - webinar
+    - black friday
+    - pronóstico del clima
+  trusted_sources: []
+
+limits:
+  max_per_run: 12
+  delay_seconds: 4
+
+channels:
+  telegram: {enabled: false}
+  discord:  {enabled: false}
+  mastodon: {enabled: false}
+  facebook: {enabled: false}
+  tiktok:
+    enabled: false
+    privacy_level: SELF_ONLY
+    duration_seconds: 8

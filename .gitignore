@@ -1,0 +1,29 @@
+# Secretos y configuración local
+.env
+**/.env
+**/.env.*
+!**/.env.example
+
+# Bases de datos, caché y temporales
+sipac/state.db*
+**/*.db
+**/*.db-wal
+**/*.db-shm
+sipac/media_cache/
+sipac/.clipboard_stage.png
+*.log
+.DS_Store
+Thumbs.db
+
+# Entornos virtuales y dependencias
+sipac/.venv/
+.venv/
+**/__pycache__/
+*.pyc
+web/node_modules/
+web/dist/
+node_modules/
+
+# Carpetas legadas locales no pertenecientes al proyecto activo
+cyberpatrol/
+rss-bridge/

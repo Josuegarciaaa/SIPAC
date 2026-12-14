@@ -1,0 +1,108 @@
+import path from "node:path";
+import os from "node:os";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const HOSTNAME_LOWER = os.hostname().toLowerCase();
+
+function isAllowedHostHeader(hostHeader) {
+  if (!hostHeader) return true;
+  let host = String(hostHeader).trim().toLowerCase();
+  if (host.startsWith("[")) {
+    const end = host.indexOf("]");
+    if (end === -1) return false;
+    host = host.slice(1, end);
+  } else if (host.includes(":")) {
+    host = host.slice(0, host.lastIndexOf(":"));
+  }
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    host === HOSTNAME_LOWER ||
+    host.endsWith(".local")
+  ) {
+    return true;
+  }
+  if (/^(10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[0-1])|26\.\d{1,3})\.\d{1,3}\.\d{1,3}$/.test(host)) {
+    return true;
+  }
+  return false;
+}
+
+function sipacSecurityGuard() {
+  return {
+    name: "sipac-security-guard",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!isAllowedHostHeader(req.headers.host)) {
+          res.statusCode = 403;
+          res.setHeader("Content-Type", "text/plain; charset=utf-8");
+          res.end("Host no autorizado");
+          return;
+        }
+        const rawUrl = String(req.url || "/");
+        const pathname = rawUrl.split("?")[0];
+        let decodedPath = pathname;
+        try {
+          decodedPath = decodeURIComponent(pathname);
+        } catch {
+          res.statusCode = 400;
+          res.end("Ruta inválida");
+          return;
+        }
+        if (
+          /(?:\.\.|%2e%2e|\.env|\.git|\/sipac\/|\.db(?:$|\?)|\.sqlite|\.ya?ml$|\.py$)/i.test(
+            decodedPath
+          ) ||
+          (decodedPath.startsWith("/@fs/") && !decodedPath.toLowerCase().includes("/web/"))
+        ) {
+          res.statusCode = 403;
+          res.setHeader("Content-Type", "text/plain; charset=utf-8");
+          res.end("Ruta bloqueada por política de seguridad");
+          return;
+        }
+        next();
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [react(), sipacSecurityGuard()],
+  server: {
+    host: "0.0.0.0",
+    port: 5173,
+    strictPort: true,
+    cors: false,
+    allowedHosts: true,
+    fs: {
+      strict: true,
+      allow: [__dirname],
+      deny: [".env", ".env.*", "*.db", "*.sqlite", "*.yaml", "*.yml", "*.py", "*.log", ".git"],
+    },
+    headers: {
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
+      "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "X-Permitted-Cross-Domain-Policies": "none",
+    },
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8000",
+        changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on("proxyReq", (proxyReq, req) => {
+            const rawRemote = req.socket?.remoteAddress || "127.0.0.1";
+            const cleanIp = rawRemote.startsWith("::ffff:") ? rawRemote.slice(7) : rawRemote;
+            proxyReq.setHeader("x-forwarded-for", cleanIp);
+          });
+        },
+      },
+    },
+  },
+});

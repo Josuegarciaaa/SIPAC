@@ -1,0 +1,63 @@
+services:
+  rsshub:
+    image: diygod/rsshub:latest
+    container_name: rsshub
+    restart: unless-stopped
+    security_opt:
+      - 'no-new-privileges:true'
+    cap_drop:
+      - ALL
+    mem_limit: 768m
+    pids_limit: 128
+    ports:
+      - '127.0.0.1:1200:1200'
+    environment:
+      NODE_ENV: production
+      CACHE_TYPE: redis
+      CACHE_EXPIRE: 900
+      REDIS_URL: 'redis://redis:6379/'
+      PLAYWRIGHT_CDP_ENDPOINT: 'ws://browserless:3000?token=${BROWSERLESS_TOKEN:-rsshub}'
+      PUPPETEER_WS_ENDPOINT: 'ws://browserless:3000?token=${BROWSERLESS_TOKEN:-rsshub}'
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:1200/healthz']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      - redis
+      - browserless
+
+  browserless:
+    image: ghcr.io/browserless/chromium:latest
+    container_name: rsshub-browserless
+    restart: unless-stopped
+    security_opt:
+      - 'no-new-privileges:true'
+    mem_limit: 2g
+    pids_limit: 256
+    environment:
+      TOKEN: '${BROWSERLESS_TOKEN:-rsshub}'
+      CONCURRENT: '6'
+      QUEUED: '100'
+      TIMEOUT: '60000'
+
+  redis:
+    image: redis:alpine
+    container_name: rsshub-redis
+    restart: unless-stopped
+    security_opt:
+      - 'no-new-privileges:true'
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETGID
+      - SETUID
+      - CHOWN
+    mem_limit: 256m
+    pids_limit: 64
+    command: ['redis-server', '--maxmemory', '180mb', '--maxmemory-policy', 'allkeys-lru', '--save', '']
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:
