@@ -30,6 +30,8 @@ const PLACE_TO_REGION = {
   SABINAS: "Carbonífera", "SAN JUAN DE SABINAS": "Carbonífera", "MÚZQUIZ": "Carbonífera", "JUÁREZ": "Carbonífera", PROGRESO: "Carbonífera",
   "PIEDRAS NEGRAS": "Norte", "ACUÑA": "Norte", NAVA: "Norte", ALLENDE: "Norte", MORELOS: "Norte",
   ZARAGOZA: "Norte", "VILLA UNIÓN": "Norte", GUERRERO: "Norte", HIDALGO: "Norte", "JIMÉNEZ": "Norte",
+  CIBERSEGURIDAD: "Ciberseguridad",
+  NACIONAL: "Federal / Nacional",
 };
 
 const SCORE_LABELS = {
@@ -1866,6 +1868,14 @@ export default function App() {
                 </button>
                 <button
                   type="button"
+                  className={`quick-pill ${axis === "Ciberseguridad" ? "active" : ""}`}
+                  onClick={() => setAxis((prev) => (prev === "Ciberseguridad" ? "" : "Ciberseguridad"))}
+                  title="Ver alertas e incidentes de Ciberseguridad"
+                >
+                  Ciberseguridad
+                </button>
+                <button
+                  type="button"
                   className={`quick-pill ${
                     q.toLowerCase() === "tendencias / viral / farándula" ? "active" : ""
                   }`}
@@ -2006,6 +2016,12 @@ export default function App() {
                     <option value="">Todos (38 municipios · {stats.total})</option>
                     <option value="COAHUILA">
                       COAHUILA (Estatal · {placeCountMap["COAHUILA"] || 0})
+                    </option>
+                    <option value="CIBERSEGURIDAD">
+                      CIBERSEGURIDAD (Incidentes Ciber · {placeCountMap["CIBERSEGURIDAD"] || 0})
+                    </option>
+                    <option value="NACIONAL">
+                      NACIONAL (Patrullaje Federal · {placeCountMap["NACIONAL"] || 0})
                     </option>
                     {municipalities.map((m) => (
                       <option key={m} value={m}>

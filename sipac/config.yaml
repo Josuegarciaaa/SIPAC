@@ -242,6 +242,44 @@ sources:
       url: "http://127.0.0.1:1200/facebook/page/lamejoroficial"
       tags: [Facebook, Estatal, Coahuila, Tendencias, coahuila_native]
 
+    # --- 9 Páginas Facebook Adicionales (Coahuila, Seguridad, Ciberseguridad y Federal) ---
+    - name: "Facebook — Policía Municipal Torreón (DSPM)"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/DSPMTorreon"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Gobierno de Ramos Arizpe"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/GobiernoDeRamosArizpe"
+      tags: [Facebook, Estatal, Ramos Arizpe, coahuila_native]
+    - name: "Facebook — Info Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/InfoSaltillo"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — SILIKN · Víctor Ruiz"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/SILIKN"
+      tags: [Facebook, Ciberseguridad, cyber_intel]
+    - name: "Facebook — ESET Latinoamérica"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/ESETLA"
+      tags: [Facebook, Ciberseguridad, cyber_intel]
+    - name: "Facebook — Policía Cibernética MX"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/PoliciaCiberneticaEdoMex"
+      tags: [Facebook, Ciberseguridad, cyber_intel]
+    - name: "Facebook — CONDUSEF Alertas Fraudes"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/CondusefOficial"
+      tags: [Facebook, Ciberseguridad, cyber_intel]
+    - name: "Facebook — Guardia Nacional México"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/GuardiaNacionalMX"
+      tags: [Facebook, Federal, federal_patrol]
+    - name: "Facebook — FGR México"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/FGRMexico"
+      tags: [Facebook, Federal, federal_patrol]
+
     # --- 17 Portales Web de Coahuila (RSS XML Directo — Sin Rate Limit) ---
     - name: "Web RSS — Vanguardia Saltillo"
       enabled: true
@@ -328,6 +366,23 @@ sources:
       limit: 12
       url: "https://laprensadecoahuila.com.mx/feed/"
       tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+
+    # --- 3 Portales Directos de Incidentes Cibernéticos (XML RSS) ---
+    - name: "Web RSS — Ciberseguridad LATAM"
+      enabled: true
+      limit: 12
+      url: "https://www.ciberseguridadlatam.com/feed/"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
+    - name: "Web RSS — Segu-Info Ciberseguridad"
+      enabled: true
+      limit: 12
+      url: "https://blog.segu-info.com.ar/feeds/posts/default?alt=rss"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
+    - name: "Web RSS — The Hacker News"
+      enabled: true
+      limit: 12
+      url: "https://feeds.feedburner.com/TheHackersNews"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
 
   facebook_pages:
     - name: "Facebook — Policía Cibernética Coahuila"

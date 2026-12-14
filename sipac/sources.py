@@ -591,7 +591,7 @@ def collect(cfg, store, manual: bool = True):
 
         if rsshub_feeds:
             if not manual and len(rsshub_feeds) > 20:
-                num_shards = max(2, (len(rsshub_feeds) + 18) // 19)
+                num_shards = max(2, (len(rsshub_feeds) + 17) // 18)
                 with _AUTO_SHARD_LOCK:
                     shard = _AUTO_SHARD_IDX % num_shards
                     _AUTO_SHARD_IDX += 1

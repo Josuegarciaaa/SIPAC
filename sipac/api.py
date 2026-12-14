@@ -552,13 +552,16 @@ def _run_db_hygiene(store: Store, cfg: dict) -> dict:
             if raw_ai is None:
                 raw_ai = int(d.get("score") or det_score)
             place = d.get("place") or tmp.place
-            all_exp = detect_all_explicit_municipalities(f"{title} {summary}", allow_ambiguous=True)
-            if not all_exp:
-                place = "COAHUILA"
-            elif place not in all_exp:
-                place = detect_explicit_municipality(f"{title} {summary}", allow_ambiguous=True, title=title) or "COAHUILA"
-            if _detect_external_context(title, summary) == (True, False):
-                place = "COAHUILA"
+            if tmp.place in ("CIBERSEGURIDAD", "NACIONAL") and place not in COAHUILA_MUNICIPALITIES:
+                place = tmp.place
+            else:
+                all_exp = detect_all_explicit_municipalities(f"{title} {summary}", allow_ambiguous=True)
+                if not all_exp:
+                    place = "COAHUILA"
+                elif place not in all_exp:
+                    place = detect_explicit_municipality(f"{title} {summary}", allow_ambiguous=True, title=title) or "COAHUILA"
+                if _detect_external_context(title, summary) == (True, False):
+                    place = "COAHUILA"
             new_score, new_scope, new_crit = compute_hybrid_score(
                 ai_score=int(raw_ai),
                 det_score=det_score,
@@ -749,7 +752,8 @@ def _execute_scan(include_seen: bool = True, only_with_image: bool = True, manua
                 it.score = score_item(it, cfg)
                 if only_coahuila and not it.place:
                     continue
-                if it.score >= min_score:
+                req_score = max(min_score, 35) if it.place in ("CIBERSEGURIDAD", "NACIONAL") else min_score
+                if it.score >= req_score:
                     candidates.append(it)
 
             enrich_items(candidates, max_workers=8)

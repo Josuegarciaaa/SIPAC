@@ -65,17 +65,17 @@ PATROL_RULES = (
     ("Amenazas en escuelas", "Estatal", 44, ("amenaza de tiroteo", "amenazas de tiroteos en escuelas", "tiroteos en escuelas", "amenazas en escuela", "tiroteo en escuela", "tiroteo", "amenaza escolar", "amenaza en plantel", "plantel escolar", "arma en escuela")),
     ("Narcomantas / Mensajes", "Estatal", 38, ("narcomanta", "narcomantas", "manta con amenaza", "cartulina con mensaje", "narcomensaje")),
     ("Homicidios / Restos / Hallazgos", "Estatal", 39, ("homicidio", "homicidios", "feminicidio", "ejecutado", "ejecutada", "hallan cuerpo", "cuerpo sin vida", "encuentran sin vida", "asesinato", "asesinan", "restos humanos", "osamenta", "fosa clandestina", "hallan huesos")),
-    ("Menores / Personas desaparecidas", "Estatal", 40, ("menor desaparecid", "menores desaparecid", "alerta amber", "protocolo alba", "ficha de busqueda", "ficha de localizacion", "jovencita desaparece", "desaparece en", "desaparecid", "no localizad")),
+    ("Menores / Personas desaparecidas", "Estatal", 42, ("menor desaparecid", "menores desaparecid", "persona desaparecid", "personas desaparecid", "joven desaparecid", "mujer desaparecid", "hombre desaparecid", "nino desaparecid", "nina desaparecid", "desaparecido en", "desaparecida en", "desaparecidos en", "reportan desaparecid", "alerta amber", "protocolo alba", "ficha de busqueda", "ficha de localizacion", "comision de busqueda", "jovencita desaparece", "persona no localizad", "personas no localizad", "no ha sido localizad")),
     ("Enfrentamientos / Balaceras", "Estatal", 40, ("enfrentamiento", "balacera", "balazos", "agresion armada", "detonaciones", "fuego cruzado", "persecucion armada", "baleado", "balean")),
     ("Secuestro / Privación", "Estatal", 38, ("secuestro", "privacion de la libertad", "levanton", "privado de su libertad")),
     ("Cobro de piso", "Estatal", 36, ("cobro de piso", "derecho de piso", "cuota ilegal")),
-    ("Tropa del Infierno / 35 / Pizza", "Estatal", 38, ("tropa del infierno", "35 coahuila", "la chapiza", "la pizza")),
+    ("Tropa del Infierno / 35 / Pizza", "Estatal", 38, ("tropa del infierno", "35 coahuila", "grupo operativo 35", "la chapiza", "la pizza")),
     ("Huachicol / Combustible ilícito", "Estatal", 34, ("huachicol", "combustible robado", "combustible ilicito", "hidrocarburo ilicito", "toma clandestina", "pipa de huachicol")),
     ("Venta de armas", "Estatal", 36, ("venta de armas", "trafico de armas", "arsenal", "armas largas", "arma de fuego", "cartuchos")),
     ("Venta de droga / Narcomenudeo", "Estatal", 32, ("venta de droga", "narcomenudeo", "metanfetamina", "fentanilo", "marihuana", "dosis de droga", "aseguramiento de cristal", "bolsitas de cristal", "cocaina")),
     ("Violencia familiar / Abuso sexual", "Estatal", 34, ("violencia familiar", "abuso sexual", "violacion", "agresion sexual", "golpea a su pareja", "maltrato infantil")),
     ("Asaltos / Robo violento", "Estatal", 30, ("asalto", "asaltan", "robo con violencia", "despojo", "atraco", "arma blanca", "machete", "apunalado", "apunalaron", "navajeado")),
-    ("Mandos estatales", "Estatal", 28, ("comandante jaguar", "capitan hugo", "comandante varela", "mandos estatales", "mando estatal", "federico fernandez")),
+    ("Mandos estatales", "Estatal", 28, ("comandante jaguar", "capitan hugo", "hugo gutierrez", "comandante varela", "mandos estatales", "mando estatal", "federico fernandez", "secretario de seguridad")),
     ("CERESO / Penal / Abuso de autoridad", "Estatal", 28, ("cereso", "penal femenil", "motin", "tortura", "torturas", "abuso de poder", "abuso de autoridad")),
     ("Operativos / Cateos / Detenciones", "Estatal", 28, ("detienen", "detenido", "detenida", "detencion", "detenciones", "cateo", "operativo", "aseguran", "vinculan a proceso", "aprehension", "orden de captura")),
     ("Accidentes graves / Atropellos", "Estatal", 26, ("atropella", "atropellan", "atropellado", "atropellada", "atropello", "accidente grave", "termina grave", "volcadura", "choca contra", "herido de gravedad", "accidente de motocicleta", "se dio a la fuga")),
@@ -90,21 +90,21 @@ PATROL_RULES = (
     ("Reclutamiento crimen org.", "Federal", 38, ("reclutamiento crimen organizado", "reclutamiento", "reclutan", "reclutamiento forzado", "oferta laboral falsa")),
     ("Terrorismo", "Federal", 40, ("terrorismo", "narcoterrorismo", "coche bomba", "artefacto explosivo")),
     ("Cárteles / CDN / Zetas", "Federal", 34, ("cartel del noreste", "los zetas", "zetas", "carteles", "crimen organizado", "sicarios", "celula delictiva")),
-    ("Los Chukis / El del Sombrero", "Federal", 30, ("los chukis", "chukis", "el del sombrero", "la mayiza")),
-    ("Autoridades / Analistas Fed.", "Federal", 22, ("harfuch", "garcia harfuch", "victor ruiz", "ignacio gomez villasenor", "guardia nacional", "ejercito mexicano", "sedena", "batallon", "deportada a estados unidos", "deportado a estados unidos")),
+    ("Los Chukis / El del Sombrero", "Federal", 30, ("los chukis", "chukis", "el del sombrero", "la mayiza", "mayo zambada")),
+    ("Autoridades / Analistas Fed.", "Federal", 22, ("harfuch", "garcia harfuch", "victor ruiz", "ignacio gomez villasenor", "silikn", "guardia nacional", "ejercito mexicano", "sedena", "fgr", "fiscalia general de la republica", "batallon", "deportada a estados unidos", "deportado a estados unidos")),
     # --- CIBERSEGURIDAD ---
-    ("Pornografía infantil", "Ciberseguridad", 45, ("pornografia infantil", "explotacion infantil", "abuso sexual infantil", "caldo de pollo")),
-    ("Financieras fraudulentas", "Ciberseguridad", 40, ("financiera fraudulenta", "financieras fraudulentas", "torre saltillo", "montadeudas", "prestamo fraudulento", "caja de ahorro")),
-    ("Filtración bases de datos", "Ciberseguridad", 38, ("filtracion de base", "filtraciones bases de datos", "filtraciones", "base de datos", "datos expuestos")),
-    ("Venta de datos personales", "Ciberseguridad", 34, ("venta de datos personales", "venta de datos", "datos personales", "robo de identidad", "suplantacion de identidad")),
-    ("Hackeos / Cuenta hackeada", "Ciberseguridad", 32, ("hackeo", "hackeos", "mi cuenta fue hackeada", "cuenta fue hackeada", "cuenta hackeada", "robaron cuenta", "whatsapp hackeado", "ciberataque", "ciberataques")),
-    ("Extorsiones", "Ciberseguridad", 32, ("extorsion", "extorsiones", "secuestro virtual", "llamada de extorsion")),
-    ("Fraudes piramidales", "Ciberseguridad", 36, ("fraude piramidal", "fraudes piramidales", "esquema ponzi", "flor de la abundancia", "inversion falsa")),
-    ("Fraudes / Estafas", "Ciberseguridad", 30, ("fraude", "fraudes", "estafa", "estafador", "defraud")),
-    ("Phishing / Links / Correos", "Ciberseguridad", 30, ("phishing", "links falsos", "link falso", "enlace falso", "correos falsos", "correo falso", "premios falsos", "premio falso")),
-    ("Robos por plataformas", "Ciberseguridad", 28, ("robos por plataformas", "robo por plataforma", "marketplace", "transferencia falsa", "comprobante falso")),
-    ("Riesgos videojuegos / Grooming", "Ciberseguridad", 30, ("riesgos videojuegos", "riesgo en videojuegos", "grooming", "acoso en roblox", "acoso en free fire", "acoso en fortnite")),
-    ("Patrones delictivos", "Ciberseguridad", 24, ("patron delictivo", "patrones delictivos", "modus operandi", "policia cibernetica")),
+    ("Pornografía infantil", "Ciberseguridad", 45, ("pornografia infantil", "explotacion infantil", "abuso sexual infantil", "caldo de pollo", "cp infantil", "material de abuso infantil", "csam")),
+    ("Financieras fraudulentas", "Ciberseguridad", 42, ("financiera fraudulenta", "financieras fraudulentas", "torre saltillo", "montadeudas", "prestamo fraudulento", "caja de ahorro", "app de prestamos", "suplantacion de entidad financiera", "condusef alerta", "entidad financiera falsa")),
+    ("Filtración bases de datos", "Ciberseguridad", 40, ("filtracion de base", "filtraciones bases de datos", "filtraciones", "base de datos", "datos expuestos", "filtracion de datos", "data breach", "breach", "data leak", "leaked database", "exposicion de datos", "ransomware", "secuestro de datos")),
+    ("Venta de datos personales", "Ciberseguridad", 36, ("venta de datos personales", "venta de datos", "datos personales", "robo de identidad", "suplantacion de identidad", "dark web", "foro de hackers", "credenciales robadas", "robo de credenciales", "datos bancarios robados")),
+    ("Hackeos / Cuenta hackeada", "Ciberseguridad", 36, ("hackeo", "hackeos", "mi cuenta fue hackeada", "cuenta fue hackeada", "cuenta hackeada", "robaron cuenta", "whatsapp hackeado", "secuestro de whatsapp", "ciberataque", "ciberataques", "ciberincidente", "ciberdelito", "vulnerabilidad critica", "zero-day", "zero day", "0-day", "malware", "troyano", "infostealer", "spyware", "spoof", "ataque informatico")),
+    ("Extorsiones", "Ciberseguridad", 35, ("extorsion", "extorsiones", "secuestro virtual", "llamada de extorsion", "extorsion telefonica", "extorsion digital", "sextorsion", "montadeudas")),
+    ("Fraudes piramidales", "Ciberseguridad", 38, ("fraude piramidal", "fraudes piramidales", "esquema ponzi", "flor de la abundancia", "inversion falsa", "criptoestafa", "estafa cripto", "estafa piramidal")),
+    ("Fraudes / Estafas", "Ciberseguridad", 32, ("fraude", "fraudes", "estafa", "estafador", "defraud", "fraude digital", "fraude bancario", "estafas", "engano digital", "suplantacion")),
+    ("Phishing / Links / Correos", "Ciberseguridad", 33, ("phishing", "links falsos", "link falso", "enlace falso", "correos falsos", "correo falso", "premios falsos", "premio falso", "smishing", "vishing", "enlaces falsos", "sitio falso", "pagina falsa", "mensaje falso", "sms falso")),
+    ("Robos por plataformas", "Ciberseguridad", 31, ("robos por plataformas", "robo por plataforma", "marketplace", "transferencia falsa", "comprobante falso", "estafa en marketplace", "envios por indrive", "fraude en uber", "fraude en didi", "fraude en mercado libre")),
+    ("Riesgos videojuegos / Grooming", "Ciberseguridad", 33, ("riesgos videojuegos", "riesgo en videojuegos", "grooming", "acoso en roblox", "acoso en free fire", "acoso en fortnite", "videojuegos", "roblox", "free fire", "fortnite", "minecraft", "ciberacoso", "acoso digital", "control parental")),
+    ("Patrones delictivos", "Ciberseguridad", 28, ("patron delictivo", "patrones delictivos", "modus operandi", "policia cibernetica", "guardia cibernetica", "silikn", "victor ruiz", "ignacio gomez villasenor", "ciberpatrullaje")),
     # --- TENDENCIAS / VIRAL / FARÁNDULA ---
     ("Tendencias / Viral / Farándula", "Estatal", 22, ("viral", "se vuelve viral", "tendencia", "espectaculos", "espectaculo", "farandula", "famosos", "concierto", "festival", "feria", "artista", "cantante", "actriz", "actor", "reality", "estreno", "cartelera", "teatro", "comediante", "influencer", "tiktoker", "youtuber", "celebridad", "alfombra roja", "gala", "polemica", "escandalo", "insolito", "curioso", "sorprende en redes", "causa furor", "conmueve en redes", "captan en video", "redes sociales")),
 )
@@ -264,6 +264,10 @@ _COAHUILA_NATIVE_SOURCES = (
     "rcg media coahuila",
     "la carbonifera",
     "a tiempo tv",
+    "policia municipal torreon",
+    "dspm",
+    "gobierno de ramos arizpe",
+    "info saltillo",
 )
 
 # Non-security routine/lifestyle/promo items that should score very low
@@ -504,6 +508,11 @@ def detect_place(
         return explicit
     if has_ctx:
         return "COAHUILA"
+    tag_set = set(tags or [])
+    if "cyber_intel" in tag_set:
+        return "CIBERSEGURIDAD"
+    if "federal_patrol" in tag_set:
+        return "NACIONAL"
     return ""
 
 
@@ -963,7 +972,7 @@ def _detect_external_context(title: str, summary: str) -> tuple[bool, bool]:
     if explicit_coah_munis:
         return False, False
     ctx_clean = re.sub(
-        r"\b(?:por\s+)?(?:coahuila informa|coahuila hoy|coahuila en linea|el coahuilense|el diario de coahuila|el heraldo de coahuila|el factor coahuila|el decreto de coahuila|el democrata coahuila|el tiempo de coahuila|la prensa de coahuila|telediario coahuila|alerta roja coahuila|fotomexcoahuila)\b",
+        r"\b(?:se publico primero en|publicado primero en|noticias de coahuila al instante|por)?\s*(?:coahuila informa|coahuila hoy|coahuila en linea|el coahuilense|el diario de coahuila|el heraldo de coahuila|el factor coahuila|el decreto de coahuila|el democrata coahuila|el tiempo de coahuila|la prensa de coahuila|telediario coahuila|alerta roja coahuila|fotomexcoahuila|noticias de coahuila al instante)\b",
         " ",
         norm_content,
     )
@@ -1141,11 +1150,15 @@ def apply_calibration_guards(
     place: str = "",
     matched: list[str] | None = None,
     det_score: int | None = None,
+    tags: list[str] | tuple[str, ...] | None = None,
 ) -> tuple[int, str, list[str]]:
     """Apply uniform 5-criterion population-impact ceilings and criteria normalization."""
     raw_text = f"{title} {summary}"
     norm_content = _norm(raw_text)
     matched_list = list(matched or [])
+    tag_set = set(tags or [])
+    is_cyber_intel = (place == "CIBERSEGURIDAD") or ("cyber_intel" in tag_set)
+    is_fed_patrol = (place == "NACIONAL") or ("federal_patrol" in tag_set)
 
     is_routine = is_noise_or_routine(title, summary)
     is_opinion = _is_opinion_piece(norm_content)
@@ -1292,12 +1305,69 @@ def apply_calibration_guards(
         score = min(score, 58)
         scope_norm = "Informativo"
         crit_list.insert(0, "Aviso preventivo")
+    elif is_cyber_intel:
+        is_cyber_alert = any(
+            m in matched_list
+            for m in (
+                "Pornografía infantil",
+                "Financieras fraudulentas",
+                "Filtración bases de datos",
+                "Venta de datos personales",
+                "Hackeos / Cuenta hackeada",
+                "Extorsiones",
+                "Fraudes piramidales",
+                "Fraudes / Estafas",
+                "Phishing / Links / Correos",
+                "Robos por plataformas",
+                "Riesgos videojuegos / Grooming",
+                "Patrones delictivos",
+            )
+        ) or has_violent_or_cyber
+        if is_cyber_alert:
+            if place in COAHUILA_MUNICIPALITIES:
+                score = max(78, min(score, 88))
+                crit_list.insert(0, "Ciberincidente local Coahuila")
+            else:
+                floor_c = 68 if scope_norm in ("Masivo", "Colectivo") else 56
+                score = max(floor_c, min(score, 84))
+                crit_list.insert(0, "Alerta / Incidente Cibernético")
+        else:
+            score = min(score, 42)
+            scope_norm = "Informativo"
+            crit_list.insert(0, "Informativo ciberseguridad")
     elif is_national_no_local:
-        score = min(score, 46)
-        scope_norm = "Informativo"
-        crit_list.insert(0, "Panorama nacional (sin foco local)")
+        if is_fed_patrol and any(
+            m in matched_list
+            for m in (
+                "Reclutamiento crimen org.",
+                "Terrorismo",
+                "Cárteles / CDN / Zetas",
+                "Enfrentamientos / Balaceras",
+                "Venta de armas",
+                "Operativos / Cateos / Detenciones",
+            )
+        ):
+            score = max(48, min(score, 74))
+            crit_list.insert(0, "Seguimiento Federal Nacional")
+        else:
+            score = min(score, 46)
+            scope_norm = "Informativo"
+            crit_list.insert(0, "Panorama nacional (sin foco local)")
     elif is_external:
-        if ext_mentions_coah:
+        if is_fed_patrol and any(
+            m in matched_list
+            for m in (
+                "Reclutamiento crimen org.",
+                "Terrorismo",
+                "Cárteles / CDN / Zetas",
+                "Enfrentamientos / Balaceras",
+                "Venta de armas",
+                "Operativos / Cateos / Detenciones",
+            )
+        ):
+            score = max(45, min(score, 72))
+            crit_list.insert(0, "Seguimiento Federal Nacional")
+        elif ext_mentions_coah:
             score = min(score, 76)
             crit_list.insert(0, "Hecho foráneo (mención Coahuila)")
         else:
@@ -1663,6 +1733,8 @@ def score_item(item, cfg) -> int:
     global_hit = any(_matches_rule_needle(norm_content, k) for k in _GLOBAL_NOISE_TERMS)
     has_explicit_coah = (
         place in COAHUILA_MUNICIPALITIES
+        or place == "CIBERSEGURIDAD"
+        or "cyber_intel" in (item.tags or [])
         or any(ctx in norm_content for ctx in _COAHUILA_CONTEXT)
     )
     if global_hit and not has_explicit_coah:
@@ -1752,11 +1824,12 @@ def score_item(item, cfg) -> int:
         place=place,
         matched=item.matched,
         det_score=None,
+        tags=item.tags,
     )
     item.scope = final_scope
     item.criteria = final_criteria
 
-    if is_external and not ext_mentions_coah:
+    if is_external and not ext_mentions_coah and place not in ("CIBERSEGURIDAD", "NACIONAL"):
         place = "COAHUILA"
         item.place = place
 
