@@ -1,12 +1,12 @@
 # SIPAC Coahuila — Sistema de Inteligencia y Patrullaje Cibernético
 
-Centro de monitoreo Táctico C4i para la **Guardia Estatal y Policía Cibernética de Coahuila (SSP Coahuila)**. Recolecta, clasifica, geolocaliza y evalúa en tiempo real publicaciones de **115 fuentes activas de Coahuila, Ciberseguridad y Patrullaje Federal** (**71 páginas de Facebook** vía RSSHub + Playwright/Browserless en Docker y **44 portales/secciones Web RSS XML**).
+Centro de monitoreo Táctico C4i para la **Guardia Estatal y Policía Cibernética de Coahuila (SSP Coahuila)**. Recolecta, clasifica, geolocaliza y evalúa en tiempo real publicaciones de **128 fuentes activas de Coahuila, Ciberseguridad y Patrullaje Federal** (**78 páginas de Facebook** vía RSSHub + Playwright/Browserless en Docker y **50 portales/secciones Web RSS XML**).
 
 ---
 
 ## Características Principales
 
-- **115 Fuentes en 5 Regiones + Ciberincidentes + Federal:** Cobertura en **Sureste**, **Laguna**, **Centro**, **Carbonífera** y **Norte** (38 municipios), además de **Farándula / Tendencias**, fuentes de **Incidentes Cibernéticos** (`SILIKN`, `ESET`, `Kaspersky ES`, `Policía Cibernética`, `CONDUSEF`, `PROFECO`, `Ciberseguridad LATAM`, `Segu-Info`, `The Hacker News`, `RedesZone`, `MuySeguridad`, `Krebs`, `Dark Reading`, `Infosecurity`) y **Patrullaje Federal** (`Guardia Nacional`, `FGR`).
+- **128 Fuentes en 5 Regiones + Ciberincidentes + Federal:** Cobertura en **Sureste**, **Laguna**, **Centro**, **Carbonífera** y **Norte** (38 municipios), además de **Farándula / Tendencias**, fuentes de **Incidentes Cibernéticos** (`SILIKN`, `ESET`, `Kaspersky ES`, `Policía Cibernética`, `CONDUSEF`, `PROFECO`, `Ciberseguridad LATAM`, `Segu-Info`, `The Hacker News`, `RedesZone`, `MuySeguridad`, `Krebs`, `Dark Reading`, `Infosecurity`) y **Patrullaje Federal** (`Guardia Nacional`, `FGR`).
 - **Doble Tubería de Recolección (cada 5 min):**
   - *Facebook vía RSSHub Docker (`127.0.0.1:1200`):* rotación en bloques balanceados con caché Redis (`900s`) para prevenir límites de tasa en GraphQL sin perder frescura.
   - *Portales Web XML Directos:* escaneo paralelo completo en cada ciclo sin depender de Facebook.
@@ -28,7 +28,7 @@ Centro de monitoreo Táctico C4i para la **Guardia Estatal y Policía Cibernéti
 Patrullaje/
 ├── sipac/                  # Backend FastAPI, motor de score, SQLite WAL y recolector RSS
 │   ├── api.py              # API REST, auto-scan cada 5 min y middlewares de seguridad
-│   ├── config.yaml         # 115 fuentes (71 FB + 44 Web RSS de Coahuila y ciberincidentes) y retención 10 días
+│   ├── config.yaml         # 128 fuentes (78 FB + 50 Web RSS de Coahuila y ciberincidentes) y retención 10 días
 │   ├── score.py            # Motor de clasificación territorial (38 municipios / 5 regiones)
 │   ├── sources.py          # Recolección dual RSSHub + Web RSS y enriquecimiento multimedia
 │   ├── store.py            # Persistencia SQLite WAL con limpieza automática a 10 días
@@ -49,7 +49,7 @@ Patrullaje/
 
 ## Arranque Rápido
 
-### 1. Levantar RSSHub en Docker (para las 71 fuentes de Facebook)
+### 1. Levantar RSSHub en Docker (para las 78 fuentes de Facebook)
 ```bash
 cd rsshub
 cp .env.example .env

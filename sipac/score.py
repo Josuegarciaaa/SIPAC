@@ -285,6 +285,11 @@ _COAHUILA_NATIVE_SOURCES = (
     "a tiempo tv seguridad",
     "a tiempo tv coahuila",
     "coahuila en linea saltillo",
+    "noticieros grem",
+    "enlace 13 saltillo",
+    "nuestra revista coahuila",
+    "el mirador coahuila",
+    "en la mira carbonifera",
 )
 
 # Non-security routine/lifestyle/promo items that should score very low

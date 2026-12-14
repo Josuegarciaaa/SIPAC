@@ -306,6 +306,36 @@ sources:
       url: "http://127.0.0.1:1200/facebook/page/ProfecoOficial"
       tags: [Facebook, Ciberseguridad, cyber_intel]
 
+    # --- 7 Páginas Facebook Adicionales de Noticieros y Medios de Coahuila ---
+    - name: "Facebook — Noticieros GREM Laguna"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/gremnoticieros"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Enlace 13 Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/enlace13saltillo"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — Coahuila Hoy"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/CoahuilaHoy"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Nuestra Revista Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/NuestraRevistaMex"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — El Mirador Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/sccelmirador"
+      tags: [Facebook, Estatal, Piedras Negras, coahuila_native]
+    - name: "Facebook — Milenio Laguna / MX"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/mileniodiario"
+      tags: [Facebook, Estatal, Federal, federal_patrol]
+    - name: "Facebook — Telediario MX"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/TelediarioMx"
+      tags: [Facebook, Estatal, Federal, federal_patrol]
+
     # --- 17 Portales Web de Coahuila (RSS XML Directo — Sin Rate Limit) ---
     - name: "Web RSS — Vanguardia Saltillo"
       enabled: true
@@ -533,6 +563,38 @@ sources:
       limit: 10
       url: "https://grahamcluley.com/feed/"
       tags: [WebRSS, Ciberseguridad, cyber_intel]
+
+    # --- 6 Portales Web RSS Adicionales de Coahuila (Laguna, Centro, Carbonífera y Estatal) ---
+    - name: "Web RSS — Noticieros GREM Laguna"
+      enabled: true
+      limit: 12
+      url: "https://www.noticierosgrem.com.mx/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Coahuila Hoy"
+      enabled: true
+      limit: 12
+      url: "https://coahuilahoy.com/feed/"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+    - name: "Web RSS — El Tiempo Monclova"
+      enabled: true
+      limit: 18
+      url: "https://eltiempomx.com/index.xml"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+    - name: "Web RSS — Periódico La Voz"
+      enabled: true
+      limit: 18
+      url: "https://periodicolavoz.com.mx/feed/loultimo"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+    - name: "Web RSS — En La Mira Carbonífera"
+      enabled: true
+      limit: 12
+      url: "https://www.enlamira.com.mx/external?type=rss2"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native]
+    - name: "Web RSS — Nuestra Revista Coahuila"
+      enabled: true
+      limit: 10
+      url: "https://nuestrarevista.com.mx/feed/"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
 
   facebook_pages:
     - name: "Facebook — Policía Cibernética Coahuila"
