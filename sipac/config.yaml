@@ -280,6 +280,32 @@ sources:
       url: "http://127.0.0.1:1200/facebook/page/FGRMexico"
       tags: [Facebook, Federal, federal_patrol]
 
+    # --- 6 Páginas Facebook Adicionales (Emergencias Coahuila y Ciberseguridad) ---
+    - name: "Facebook — Cruz Roja Torreón"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/CruzRojaTorreon"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Kaspersky Ciberseguridad ES"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/KasperskyES"
+      tags: [Facebook, Ciberseguridad, cyber_intel]
+    - name: "Facebook — RedesZone Ciberseguridad"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/RedesZone"
+      tags: [Facebook, Ciberseguridad, cyber_intel]
+    - name: "Facebook — The Hacker News (FB)"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/TheHackerNews"
+      tags: [Facebook, Ciberseguridad, cyber_intel]
+    - name: "Facebook — BleepingComputer (FB)"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/BleepingComputer"
+      tags: [Facebook, Ciberseguridad, cyber_intel]
+    - name: "Facebook — PROFECO Alertas Consumo"
+      enabled: true
+      url: "http://127.0.0.1:1200/facebook/page/ProfecoOficial"
+      tags: [Facebook, Ciberseguridad, cyber_intel]
+
     # --- 17 Portales Web de Coahuila (RSS XML Directo — Sin Rate Limit) ---
     - name: "Web RSS — Vanguardia Saltillo"
       enabled: true
@@ -382,6 +408,130 @@ sources:
       enabled: true
       limit: 12
       url: "https://feeds.feedburner.com/TheHackersNews"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
+
+    # --- 17 Secciones Adicionales Web RSS de Coahuila (Regionales, Seguridad y Tendencias) ---
+    - name: "Web RSS — Vanguardia Coahuila"
+      enabled: true
+      limit: 20
+      url: "https://vanguardia.com.mx/rss/coahuila.xml"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+    - name: "Web RSS — Vanguardia Acuña"
+      enabled: true
+      limit: 12
+      url: "https://vanguardia.com.mx/rss/coahuila/acuna.xml"
+      tags: [WebRSS, Estatal, Acuña, coahuila_native]
+    - name: "Web RSS — Vanguardia Sabinas"
+      enabled: true
+      limit: 12
+      url: "https://vanguardia.com.mx/rss/coahuila/sabinas.xml"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native]
+    - name: "Web RSS — Vanguardia Noticias"
+      enabled: true
+      limit: 18
+      url: "https://vanguardia.com.mx/rss/noticias.xml"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+    - name: "Web RSS — Vanguardia Vida y Tendencias"
+      enabled: true
+      limit: 15
+      url: "https://vanguardia.com.mx/rss/vida.xml"
+      tags: [WebRSS, Estatal, Coahuila, Tendencias, coahuila_native]
+    - name: "Web RSS — Vanguardia Tecnología y Ciber"
+      enabled: true
+      limit: 12
+      url: "https://vanguardia.com.mx/rss/tech.xml"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
+    - name: "Web RSS — El Heraldo Coahuila"
+      enabled: true
+      limit: 16
+      url: "https://elheraldodesaltillo.mx/category/coahuila/feed/"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+    - name: "Web RSS — El Heraldo Torreón"
+      enabled: true
+      limit: 16
+      url: "https://elheraldodesaltillo.mx/category/torreon/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — RCG Media Seguridad"
+      enabled: true
+      limit: 12
+      url: "https://rcgmedia.mx/tag/seguridad/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — RCG Media Saltillo"
+      enabled: true
+      limit: 12
+      url: "https://rcgmedia.mx/tag/saltillo/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — RCG Media Torreón"
+      enabled: true
+      limit: 12
+      url: "https://rcgmedia.mx/tag/torreon/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — RCG Media Monclova"
+      enabled: true
+      limit: 12
+      url: "https://rcgmedia.mx/tag/monclova/feed/"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+    - name: "Web RSS — Factor Seguridad Carbonífera"
+      enabled: true
+      limit: 12
+      url: "https://factorcoahuila.com/tag/seguridad/feed/"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native]
+    - name: "Web RSS — Factor Nueva Rosita"
+      enabled: true
+      limit: 10
+      url: "https://factorcoahuila.com/tag/nueva-rosita/feed/"
+      tags: [WebRSS, Estatal, San Juan de Sabinas, coahuila_native]
+    - name: "Web RSS — A Tiempo TV Seguridad"
+      enabled: true
+      limit: 12
+      url: "https://atiempo.tv/category/seguridad/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — A Tiempo TV Coahuila"
+      enabled: true
+      limit: 12
+      url: "https://atiempo.tv/category/coahuila/feed/"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+    - name: "Web RSS — Coahuila En Línea Saltillo"
+      enabled: true
+      limit: 10
+      url: "https://coahuilaenlinea.com/category/saltillo/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+
+    # --- 7 Portales Adicionales de Incidentes Cibernéticos (XML RSS) ---
+    - name: "Web RSS — RedesZone Ciberseguridad"
+      enabled: true
+      limit: 12
+      url: "https://www.redeszone.net/feed/"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
+    - name: "Web RSS — MuySeguridad ES"
+      enabled: true
+      limit: 10
+      url: "https://www.muyseguridad.net/feed/"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
+    - name: "Web RSS — Xataka México"
+      enabled: true
+      limit: 12
+      url: "https://www.xataka.com.mx/feedburner.xml"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
+    - name: "Web RSS — Krebs on Security"
+      enabled: true
+      limit: 10
+      url: "https://krebsonsecurity.com/feed/"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
+    - name: "Web RSS — Dark Reading Cyber"
+      enabled: true
+      limit: 12
+      url: "https://www.darkreading.com/rss.xml"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
+    - name: "Web RSS — Infosecurity Magazine"
+      enabled: true
+      limit: 12
+      url: "https://www.infosecurity-magazine.com/rss/news/"
+      tags: [WebRSS, Ciberseguridad, cyber_intel]
+    - name: "Web RSS — Graham Cluley Security"
+      enabled: true
+      limit: 10
+      url: "https://grahamcluley.com/feed/"
       tags: [WebRSS, Ciberseguridad, cyber_intel]
 
   facebook_pages:

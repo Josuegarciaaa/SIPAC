@@ -381,7 +381,7 @@ def _fetch_rss_entries(feed):
         with httpx.Client(
             http2=is_local_rsshub,
             follow_redirects=True,
-            timeout=22.0 if is_local_rsshub else 12.0,
+            timeout=22.0 if is_local_rsshub else 10.0,
             headers=BROWSER_HEADERS if is_local_rsshub else {"User-Agent": "Mozilla/5.0"},
         ) as client:
             r = client.get(url)
@@ -603,7 +603,7 @@ def collect(cfg, store, manual: bool = True):
                     items += _build_rss_items(feed, entries, store)
 
         if direct_feeds:
-            with ThreadPoolExecutor(max_workers=6) as pool:
+            with ThreadPoolExecutor(max_workers=8) as pool:
                 for feed, entries in pool.map(_fetch_rss_entries, direct_feeds):
                     items += _build_rss_items(feed, entries, store)
     items += _from_facebook_pages(cfg, store)

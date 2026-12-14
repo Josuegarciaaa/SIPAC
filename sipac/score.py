@@ -268,6 +268,23 @@ _COAHUILA_NATIVE_SOURCES = (
     "dspm",
     "gobierno de ramos arizpe",
     "info saltillo",
+    "cruz roja torreon",
+    "vanguardia coahuila",
+    "vanguardia acuna",
+    "vanguardia sabinas",
+    "vanguardia noticias",
+    "vanguardia vida",
+    "el heraldo coahuila",
+    "el heraldo torreon",
+    "rcg media seguridad",
+    "rcg media saltillo",
+    "rcg media torreon",
+    "rcg media monclova",
+    "factor seguridad",
+    "factor nueva rosita",
+    "a tiempo tv seguridad",
+    "a tiempo tv coahuila",
+    "coahuila en linea saltillo",
 )
 
 # Non-security routine/lifestyle/promo items that should score very low
