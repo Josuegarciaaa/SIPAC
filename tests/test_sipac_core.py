@@ -52,6 +52,19 @@ class ScoreCoreTests(unittest.TestCase):
         self.assertEqual(it.axis, "Cibernéticas MX")
         self.assertGreaterEqual(s, 80)
 
+    def test_ciberneticas_mx_hidalgo_guerrero_not_confused_with_coahuila(self):
+        it = Item(
+            uid="t_cyber_hgo",
+            source="Policía Cibernética Hidalgo",
+            title="Denuncian precio de la leche en Hidalgo",
+            url="https://example.com/hgo",
+            summary="Inconformidad comercial de productores locales en Hidalgo.",
+            tags=["Facebook", "CiberneticasMX", "ciberneticas_mx", "cyber_intel"],
+        )
+        s = score_item(it, {})
+        self.assertEqual(it.axis, "Cibernéticas MX")
+        self.assertLess(s, 68)
+
     def test_shooting_school_threat_escalates_to_100(self):
         it = Item(
             uid="t_shoot_100",

@@ -1137,6 +1137,148 @@ class Store:
             "hourly_24h": hourly_24h,
         }
 
+    def detect_spikes(self, min_count: int = 4, min_ratio: float = 2.0) -> list[dict]:
+        """Detect municipality or topic surges in the last 2h vs the previous 22h hourly baseline."""
+        from score import COAHUILA_MUNICIPALITIES
+
+        ts_expr = "CASE WHEN published_at != '' THEN published_at ELSE created_at END"
+        rows = self.c.execute(
+            f"""SELECT place, matched,
+                CASE WHEN datetime({ts_expr}) >= datetime('now', '-2 hours') THEN 1 ELSE 0 END AS is_recent
+            FROM items
+            WHERE datetime({ts_expr}) >= datetime('now', '-24 hours')
+              AND image != '' AND image IS NOT NULL"""
+        ).fetchall()
+        place_2h: Counter = Counter()
+        place_prev: Counter = Counter()
+        topic_2h: Counter = Counter()
+        topic_prev: Counter = Counter()
+        for r in rows:
+            is_rec = bool(r["is_recent"])
+            pl = (r["place"] or "").strip().upper()
+            if pl in COAHUILA_MUNICIPALITIES:
+                if is_rec:
+                    place_2h[pl] += 1
+                else:
+                    place_prev[pl] += 1
+            try:
+                ms = json.loads(r["matched"] or "[]")
+            except Exception:
+                ms = []
+            for m in ms:
+                if not m:
+                    continue
+                if is_rec:
+                    topic_2h[m] += 1
+                else:
+                    topic_prev[m] += 1
+
+        anomalies: list[dict] = []
+        for kind, c_rec, c_prev in (("municipio", place_2h, place_prev), ("tema", topic_2h, topic_prev)):
+            for label, n2 in c_rec.items():
+                if n2 < min_count:
+                    continue
+                # Baseline expected in a 2-hour window from the preceding 22h (floor 1.0 to avoid div/0)
+                base_2h = max(1.0, (c_prev.get(label, 0) / 22.0) * 2.0)
+                ratio = round(n2 / base_2h, 1)
+                if ratio >= min_ratio:
+                    anomalies.append(
+                        {
+                            "kind": kind,
+                            "label": label,
+                            "count_2h": int(n2),
+                            "baseline_2h": round(base_2h, 1),
+                            "ratio": ratio,
+                        }
+                    )
+        anomalies.sort(key=lambda a: (a["ratio"] * a["count_2h"], a["count_2h"]), reverse=True)
+        return anomalies[:8]
+
+    def get_operator_pin_config(self) -> dict:
+        raw = self.get_meta("lan_operator_pin_v1", "")
+        if not raw:
+            return {"enabled": False, "salt": "", "hash": ""}
+        try:
+            data = json.loads(raw)
+            return {
+                "enabled": bool(data.get("enabled") and data.get("hash") and data.get("salt")),
+                "salt": str(data.get("salt") or ""),
+                "hash": str(data.get("hash") or ""),
+            }
+        except Exception:
+            return {"enabled": False, "salt": "", "hash": ""}
+
+    def set_operator_pin(self, pin: str) -> bool:
+        """Store salted PBKDF2-SHA256 hash of optional LAN operator PIN (empty clears/disables)."""
+        import secrets
+
+        clean = str(pin or "").strip()
+        if not clean:
+            self.set_meta("lan_operator_pin_v1", json.dumps({"enabled": False, "salt": "", "hash": ""}))
+            return False
+        salt = secrets.token_hex(16)
+        dk = hashlib.pbkdf2_hmac("sha256", clean.encode("utf-8"), salt.encode("utf-8"), 120_000).hex()
+        self.set_meta(
+            "lan_operator_pin_v1",
+            json.dumps({"enabled": True, "salt": salt, "hash": dk}),
+        )
+        return True
+
+    def verify_operator_pin(self, pin: str) -> bool:
+        import hmac
+
+        cfg = self.get_operator_pin_config()
+        if not cfg["enabled"]:
+            return True
+        clean = str(pin or "").strip()
+        if not clean:
+            return False
+        dk = hashlib.pbkdf2_hmac(
+            "sha256", clean.encode("utf-8"), cfg["salt"].encode("utf-8"), 120_000
+        ).hex()
+        return hmac.compare_digest(dk, cfg["hash"])
+
+    def get_shift_handover_data(self, hours: int = 12) -> dict:
+        """Gather pinned, dispatched, critical active items, spikes, and audit events for shift handover."""
+        hrs = max(2, min(72, int(hours)))
+        ts_expr = "CASE WHEN published_at != '' THEN published_at ELSE created_at END"
+        pinned = [
+            self._serialize_item_row(r)
+            for r in self.c.execute(
+                f"SELECT * FROM items WHERE pinned=1 ORDER BY score DESC, datetime({ts_expr}) DESC LIMIT 40"
+            ).fetchall()
+        ]
+        dispatched = [
+            self._serialize_item_row(r)
+            for r in self.c.execute(
+                f"""SELECT * FROM items
+                WHERE status='dispatched'
+                  AND datetime({ts_expr}) >= datetime('now', ?)
+                ORDER BY datetime({ts_expr}) DESC, score DESC LIMIT 50""",
+                (f"-{hrs} hours",),
+            ).fetchall()
+        ]
+        critical = [
+            self._serialize_item_row(r)
+            for r in self.c.execute(
+                f"""SELECT * FROM items
+                WHERE score >= 85
+                  AND status NOT IN ('dismissed')
+                  AND datetime({ts_expr}) >= datetime('now', ?)
+                ORDER BY score DESC, datetime({ts_expr}) DESC LIMIT 50""",
+                (f"-{hrs} hours",),
+            ).fetchall()
+        ]
+        return {
+            "hours": hrs,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "pinned": pinned,
+            "dispatched": dispatched,
+            "critical": critical,
+            "spikes": self.detect_spikes(),
+            "audit_log": self.list_audit_log(80),
+        }
+
     def intelligence(self) -> dict:
         """Compute lightweight real-time tactical intelligence: 24h Coahuila hotspots, multi-state cyber campaigns, urgent pending, and 2h velocity."""
         from score import COAHUILA_MUNICIPALITIES, annotate_corroboration
@@ -1312,6 +1454,7 @@ class Store:
             "urgent_pending": urgent_pending,
             "red_alerts": red_alerts,
             "velocity_2h": velocity_2h,
+            "spikes": self.detect_spikes(),
         }
 
     def prune(self, keep_days=10):

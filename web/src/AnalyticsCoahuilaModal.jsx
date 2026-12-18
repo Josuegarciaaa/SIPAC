@@ -183,6 +183,27 @@ export default function AnalyticsCoahuilaModal({
         </div>
 
         <div className="modal-body">
+          {(stats?.spikes || []).length > 0 && (
+            <div className="spike-strip" role="status" style={{ marginBottom: 10 }}>
+              <span className="spike-strip__label">Picos 2h:</span>
+              {stats.spikes.slice(0, 5).map((sp) => (
+                <button
+                  key={`${sp.kind}-${sp.label}`}
+                  type="button"
+                  className="spike-pill"
+                  onClick={() => {
+                    if (sp.kind === "municipio") onSelectPlace?.(sp.label);
+                    else onSelectTopic?.(sp.label);
+                    onClose();
+                  }}
+                  title={`${sp.count_2h} notas en 2h vs promedio ${sp.baseline_2h} (×${sp.ratio})`}
+                >
+                  <strong>{sp.label}</strong>
+                  <span className="mono">{sp.count_2h} · ×{sp.ratio}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {tab === "map" ? (
             <div className="coah-map-layout">
               <div className="coah-map-wrap">

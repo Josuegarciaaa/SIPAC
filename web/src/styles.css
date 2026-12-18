@@ -7510,3 +7510,45 @@ a.cmd-sys-cell:hover {
 .audit-tag--muted {
   color: var(--color-texto-tenue);
 }
+
+.spike-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.08);
+  margin-bottom: 8px;
+}
+
+.spike-strip__label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #fbbf24;
+}
+
+[data-tema="claro"] .spike-strip__label {
+  color: #92400e;
+}
+
+.spike-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.spike-pill:hover {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+}

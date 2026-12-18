@@ -20,6 +20,7 @@ import {
   History,
   Image as ImageIcon,
   LayoutGrid,
+  Lock,
   MapPin,
   Moon,
   PanelLeftClose,
@@ -38,6 +39,7 @@ import {
   Table2,
   Trash2,
   Tv,
+  Unlock,
   UserCheck,
   Users,
   Copy,
@@ -63,6 +65,9 @@ const CommandPalette = lazy(() => import("./CommandPalette.jsx"));
 const AnalyticsCoahuilaModal = lazy(() => import("./AnalyticsCoahuilaModal.jsx"));
 const ShiftBriefingModal = lazy(() => import("./ShiftBriefingModal.jsx"));
 const AuditLogModal = lazy(() => import("./AuditLogModal.jsx"));
+const PinLockModal = lazy(() => import("./PinLockModal.jsx"));
+const SecurityModal = lazy(() => import("./SecurityModal.jsx"));
+const WatchTermsModal = lazy(() => import("./WatchTermsModal.jsx"));
 
 const AXES = ["", "Estatal", "Federal", "Ciberseguridad", "Cibernéticas MX"];
 const NOTIF_PROMPT_KEY = "sipac_notif_prompt_ts_v1";
@@ -348,6 +353,10 @@ async function apiFetch(url, options = {}) {
     const op = (localStorage.getItem("sipac_operator_name") || "").trim();
     if (op && !headers.has("X-Operator")) {
       headers.set("X-Operator", encodeURIComponent(op.slice(0, 40)));
+    }
+    const opPin = (sessionStorage.getItem("sipac_operator_pin") || "").trim();
+    if (opPin && !headers.has("X-Operator-Pin")) {
+      headers.set("X-Operator-Pin", opPin);
     }
   } catch {
     // ignore storage error
@@ -1322,6 +1331,39 @@ export default function App() {
   const [notifPromptOpen, setNotifPromptOpen] = useState(() => shouldShowNotifPrompt());
   const [secModalOpen, setSecModalOpen] = useState(false);
   const [auditModalOpen, setAuditModalOpen] = useState(false);
+  const [pinModalOpen, setPinModalOpen] = useState(false);
+  const [pinStatus, setPinStatus] = useState({ enabled: false, is_loopback: true, unlocked: true });
+  const refreshPinStatus = useCallback(async () => {
+    try {
+      const res = await apiFetch("/api/security/pin-status");
+      if (res.ok) setPinStatus(await res.json());
+    } catch {
+      // ignore offline
+    }
+  }, []);
+  useEffect(() => {
+    refreshPinStatus();
+  }, [refreshPinStatus]);
+  const triggerAiBackfill = useCallback(async () => {
+    toast.info("Evaluando lote pendiente con IA...");
+    try {
+      const res = await apiFetch("/api/ai/backfill", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ limit: 60 }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.detail || "No se pudo ejecutar backfill IA");
+      if (d.configured === false) {
+        toast.warning("Proveedor IA no configurado en .env");
+      } else {
+        toast.success(`Backfill IA: ${d.evaluated || 0} notas evaluadas (restan ${d.pending_after ?? "?"})`);
+      }
+      loadData(true);
+    } catch (err) {
+      toast.error(err.message || "Error ejecutando backfill IA");
+    }
+  }, [loadData]);
   const [operatorName, setOperatorName] = useState(() => {
     try {
       return (localStorage.getItem("sipac_operator_name") || "").trim().slice(0, 40);
@@ -3759,6 +3801,27 @@ export default function App() {
             <button
               type="button"
               className="cmd-sys-cell cmd-sys-cell--btn"
+              onClick={() => setPinModalOpen(true)}
+              aria-label="Modo solo lectura y PIN LAN"
+              title={
+                pinStatus?.enabled
+                  ? pinStatus?.unlocked
+                    ? "PIN LAN activo (desbloqueado)"
+                    : "Modo solo lectura (clic para desbloquear con PIN)"
+                  : "Configurar PIN LAN / solo lectura para TVs C4"
+              }
+            >
+              {pinStatus?.enabled && !pinStatus?.unlocked ? (
+                <Lock size={13} aria-hidden="true" />
+              ) : (
+                <Unlock size={13} aria-hidden="true" />
+              )}
+              <span>{pinStatus?.enabled && !pinStatus?.unlocked ? "Lectura" : "PIN"}</span>
+            </button>
+
+            <button
+              type="button"
+              className="cmd-sys-cell cmd-sys-cell--btn"
               onClick={() => setAnalyticsModalOpen(true)}
               aria-label="Mapa territorial y gráficas de Coahuila"
               title="Mapa interactivo de los 38 municipios y gráficas operativas"
@@ -4946,6 +5009,30 @@ export default function App() {
                 </div>
 
                 <div className="canvas-body" data-tour="feed-canvas">
+                  {(stats?.spikes || []).length > 0 && (
+                    <div className="spike-strip" role="status" aria-label="Picos de actividad detectados">
+                      <span className="spike-strip__label">Picos 2h:</span>
+                      {stats.spikes.slice(0, 5).map((sp) => (
+                        <button
+                          key={`${sp.kind}-${sp.label}`}
+                          type="button"
+                          className="spike-pill"
+                          onClick={() => {
+                            if (sp.kind === "municipio") {
+                              setRegion("");
+                              setPlace(sp.label);
+                            } else {
+                              applyTopicQuery(sp.label);
+                            }
+                          }}
+                          title={`${sp.count_2h} notas en las últimas 2 h vs promedio ${sp.baseline_2h} (×${sp.ratio})`}
+                        >
+                          <strong>{sp.label}</strong>
+                          <span className="mono">{sp.count_2h} · ×{sp.ratio}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {activeChips.length > 0 && (
                   <div className="active-filters">
                     <div className="active-filters__chips">
@@ -5964,130 +6051,16 @@ export default function App() {
         </div>
       )}
 
-      {secModalOpen && (
-        <div className="modal-backdrop" onClick={() => setSecModalOpen(false)}>
-          <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-head">
-              <div>
-                <strong>Escudo de Ciberseguridad · SIPAC Coahuila</strong>
-                <div className="ficha-sub">
-                  Controles de defensa en profundidad y registro de eventos bloqueados
-                </div>
-              </div>
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => setSecModalOpen(false)}
-              >
-                Cerrar
-              </button>
-            </div>
-            <div className="modal-body">
-              {secLoading && !secStatus ? (
-                <p style={{ margin: 0, color: "var(--color-texto-tenue)" }}>
-                  Consultando estado de protecciones...
-                </p>
-              ) : (
-                <>
-                  <div className="sec-stats-row">
-                    <div className="sec-stat-card">
-                      <span className="sec-stat-card__label">Bloqueos (24 h)</span>
-                      <strong>{secStatus?.summary?.blocked_24h ?? 0}</strong>
-                    </div>
-                    <div className="sec-stat-card">
-                      <span className="sec-stat-card__label">IPs bloqueadas activas</span>
-                      <strong>{secStatus?.banned_ips_count ?? 0}</strong>
-                    </div>
-                    <div className="sec-stat-card">
-                      <span className="sec-stat-card__label">Sesión actual</span>
-                      <strong>{secStatus?.is_local_host ? "Equipo Principal" : "Red Local"}</strong>
-                    </div>
-                    <div className="sec-stat-card">
-                      <span className="sec-stat-card__label">Clave de panel</span>
-                      <strong>
-                        {secStatus?.controls?.access_key_enabled ? "Activa (.env)" : "Opcional"}
-                      </strong>
-                    </div>
-                  </div>
-
-                  <div className="sec-controls-grid">
-                    {[
-                      ["Anti-Spoofing XFF", secStatus?.controls?.anti_spoof_xff],
-                      ["CORS Estricto LAN/VPN", secStatus?.controls?.cors_strict],
-                      ["Guardia DNS Rebinding", secStatus?.controls?.dns_rebinding_guard],
-                      ["Admin Host-Only", secStatus?.controls?.host_only_admin],
-                      ["Rate Limit + Auto-Ban", secStatus?.controls?.rate_limit_active && secStatus?.controls?.auto_ban_active],
-                      ["Anti-SSRF Imágenes", secStatus?.controls?.ssrf_guard],
-                      ["Anti-Fórmulas CSV", secStatus?.controls?.csv_formula_guard],
-                      ["Bloqueo FS Vite + Sin Banner", secStatus?.controls?.vite_fs_lock && secStatus?.controls?.no_server_banner],
-                      ["Cabeceras CSP + No-Store", secStatus?.controls?.csp_headers],
-                    ].map(([label, active]) => (
-                      <div key={label} className={`sec-ctrl-pill ${active ? "ok" : ""}`}>
-                        <span className={`scan-dot ${active ? "" : "err"}`} />
-                        <span>{label}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div style={{ marginTop: 14 }}>
-                    <div className="detail-label" style={{ marginBottom: 6 }}>
-                      Bitácora de eventos bloqueados ({secStatus?.events?.length || 0})
-                    </div>
-                    {!secStatus?.events?.length ? (
-                      <div className="sec-empty">
-                        Sin intentos maliciosos o bloqueos registrados recientemente.
-                      </div>
-                    ) : (
-                      <div className="sec-events-wrap">
-                        <table className="sec-events-table">
-                          <thead>
-                            <tr>
-                              <th>Hora</th>
-                              <th>IP</th>
-                              <th>Método</th>
-                              <th>Ruta</th>
-                              <th>Cód.</th>
-                              <th>Motivo</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {secStatus.events.map((ev) => (
-                              <tr key={ev.id}>
-                                <td className="mono">{formatDate(ev.ts)}</td>
-                                <td className="mono">{ev.ip}</td>
-                                <td className="mono">{ev.method}</td>
-                                <td className="mono">{ev.path}</td>
-                                <td className="mono">{ev.code}</td>
-                                <td>{ev.reason}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-            <div className="modal-foot">
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={openSecurityModal}
-              >
-                Actualizar bitácora
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setSecModalOpen(false)}
-              >
-                Entendido
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Suspense fallback={null}>
+        <SecurityModal
+          open={secModalOpen}
+          onClose={() => setSecModalOpen(false)}
+          secLoading={secLoading}
+          secStatus={secStatus}
+          formatDate={formatDate}
+          onRefresh={openSecurityModal}
+        />
+      </Suspense>
 
       {authModalOpen && (
         <div className="modal-backdrop">
@@ -6735,140 +6708,29 @@ export default function App() {
         </div>
       )}
 
-      {watchModalOpen && (
-        <div className="modal-backdrop" onClick={() => setWatchModalOpen(false)}>
-          <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-head">
-              <div className="modal-head__brand">
-                <img
-                  src="/img/logo-cibernetica.png"
-                  alt="SIPAC Vigilancia"
-                  className="modal-head__logo"
-                />
-                <div>
-                  <h2>Vigilancia Especial de Turno</h2>
-                  <div className="ficha-sub">
-                    Cualquier coincidencia nueva sube automáticamente a nivel Crítico (86+) y dispara alerta
-                  </div>
-                </div>
-              </div>
-              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                <button
-                  type="button"
-                  className="btn btn-outline btn-compact"
-                  onClick={() => {
-                    setWatchModalOpen(false);
-                    openConfigModal("alerts");
-                  }}
-                  title="Configurar Bot de Telegram o Webhook para alertas externas"
-                >
-                  <FaTelegram size={13} aria-hidden="true" />
-                  <span>Telegram / Webhook</span>
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-outline btn-compact"
-                  onClick={() => setWatchModalOpen(false)}
-                >
-                  Cerrar
-                </button>
-              </div>
-            </div>
-
-            <div className="modal-body">
-              {watchFeedback && (
-                <div className={`sug-feedback sug-feedback--${watchFeedback.type}`} role="status">
-                  {watchFeedback.text}
-                </div>
-              )}
-
-              <form className="watch-form" onSubmit={handleWatchSubmit}>
-                <input
-                  type="text"
-                  className="sug-input"
-                  style={{ flex: "1 1 220px" }}
-                  placeholder="Palabra clave, nombre, placa, financiera, colonia..."
-                  value={watchInput}
-                  onChange={(e) => setWatchInput(e.target.value)}
-                  required
-                />
-                <input
-                  type="text"
-                  className="sug-input"
-                  style={{ flex: "1 1 180px" }}
-                  placeholder="Motivo / nota de turno (opcional)"
-                  value={watchNotesInput}
-                  onChange={(e) => setWatchNotesInput(e.target.value)}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={watchSubmitting}
-                >
-                  <Crosshair size={14} aria-hidden="true" />
-                  <span>{watchSubmitting ? "Agregando..." : "Vigilar objetivo"}</span>
-                </button>
-              </form>
-
-              {watchLoading ? (
-                <div className="sug-empty">Cargando objetivos de vigilancia...</div>
-              ) : watchTerms.length === 0 ? (
-                <div className="sug-empty">
-                  Sin objetivos especiales configurados. Agrega una palabra clave para monitorearla en tiempo real.
-                </div>
-              ) : (
-                <div className="watch-list">
-                  {watchTerms.map((wt) => (
-                    <div key={wt.id} className={`watch-row ${wt.active ? "active" : "paused"}`}>
-                      <div className="watch-row__copy">
-                        <div className="watch-row__title">
-                          <span className={`watch-badge ${wt.active ? "" : "paused"}`}>
-                            {wt.active ? "ACTIVO" : "PAUSADO"}
-                          </span>
-                          <strong>{wt.term}</strong>
-                        </div>
-                        <div className="watch-row__meta">
-                          {wt.notes ? `${wt.notes} · ` : ""}
-                          Alta: {wt.created_by || "Guardia"} · {formatDate(wt.created_at)}
-                        </div>
-                      </div>
-                      <div className="watch-row__actions">
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-compact"
-                          onClick={() => {
-                            applyTopicQuery(wt.term);
-                            setWatchModalOpen(false);
-                          }}
-                          title="Buscar coincidencias actuales en el tablero"
-                        >
-                          Filtrar
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-compact"
-                          onClick={() => handleWatchToggle(wt.id)}
-                          title={wt.active ? "Pausar objetivo" : "Reactivar objetivo"}
-                        >
-                          {wt.active ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-compact"
-                          onClick={() => handleWatchDelete(wt.id)}
-                          title="Eliminar objetivo"
-                        >
-                          <Trash2 size={12} aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <Suspense fallback={null}>
+        <WatchTermsModal
+          open={watchModalOpen}
+          onClose={() => setWatchModalOpen(false)}
+          onOpenAlertsCfg={() => {
+            setWatchModalOpen(false);
+            openConfigModal("alerts");
+          }}
+          watchFeedback={watchFeedback}
+          watchInput={watchInput}
+          setWatchInput={setWatchInput}
+          watchNotesInput={watchNotesInput}
+          setWatchNotesInput={setWatchNotesInput}
+          watchSubmitting={watchSubmitting}
+          watchLoading={watchLoading}
+          watchTerms={watchTerms}
+          onSubmit={handleWatchSubmit}
+          onApplyTopic={applyTopicQuery}
+          onToggle={handleWatchToggle}
+          onDelete={handleWatchDelete}
+          formatDate={formatDate}
+        />
+      </Suspense>
 
       <Suspense fallback={null}>
         <VideowallMode
@@ -6974,9 +6836,21 @@ export default function App() {
             else if (actId === "alerts_cfg") openConfigModal("alerts");
             else if (actId === "health") openSourcesModal("health");
             else if (actId === "audit") setAuditModalOpen(true);
+            else if (actId === "handover_csv") window.open("/api/shift-handover?format=csv&hours=12", "_blank", "noopener");
+            else if (actId === "handover_html") window.open("/api/shift-handover?format=html&hours=12", "_blank", "noopener");
+            else if (actId === "ai_backfill") triggerAiBackfill();
+            else if (actId === "pin_lock") setPinModalOpen(true);
             else if (actId === "operator") editOperatorName();
             else if (actId === "theme") toggleTema();
           }}
+        />
+
+        <PinLockModal
+          open={pinModalOpen}
+          onClose={() => setPinModalOpen(false)}
+          apiFetch={apiFetch}
+          pinStatus={pinStatus}
+          onRefreshPinStatus={refreshPinStatus}
         />
 
         <ShiftBriefingModal

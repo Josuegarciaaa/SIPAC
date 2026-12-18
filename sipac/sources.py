@@ -638,6 +638,45 @@ def _fetch_rss_entries(feed, bypass_gnews_sem: bool = False):
     return _try_once()
 
 
+def _build_fb_gnews_fallback_url(feed: dict) -> str:
+    """Build a scoped Google News RSS backup URL for rate-limited/503 Facebook RSSHub feeds."""
+    from urllib.parse import quote
+
+    raw_name = str(feed.get("name") or "").strip()
+    clean = re.sub(r"^(?:Facebook|FB)\s*[—–\-:]\s*", "", raw_name, flags=re.IGNORECASE)
+    clean = re.sub(r"\([^)]*\)", " ", clean)
+    clean = re.sub(r"[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]", " ", clean)
+    clean = re.sub(r"\s+", " ", clean).strip()
+    if len(clean) < 3:
+        return ""
+    tokens = clean.split()[:6]
+    phrase = " ".join(tokens)
+    tags_low = {str(t).lower() for t in (feed.get("tags") or [])}
+    low_p = phrase.lower()
+    if "ciberneticas_mx" in tags_low:
+        q = f'"{phrase}" when:14d'
+    elif any(k in low_p for k in ("coahuila", "saltillo", "torreon", "torreón", "monclova", "piedras negras", "acuña", "acuna", "sabinas", "parras", "laguna", "ramos arizpe")):
+        q = f'"{phrase}" when:14d'
+    else:
+        q = f'"{phrase}" Coahuila when:14d'
+    return f"https://news.google.com/rss/search?q={quote(q)}&hl=es-419&gl=MX&ceid=MX:es-419"
+
+
+def _fetch_fb_with_fallback(feed: dict, bypass_gnews_sem: bool = False):
+    """Try local RSSHub Facebook feed; on HTTP 503/timeout fall back transparently to Google News RSS."""
+    orig_feed, entries, f_status, f_err = _fetch_rss_entries(feed, bypass_gnews_sem=bypass_gnews_sem)
+    if f_status == "ok" and entries:
+        return orig_feed, entries, f_status, f_err
+    if _is_local_rsshub_url(feed.get("url") or "") and f_status == "error":
+        fb_url = _build_fb_gnews_fallback_url(feed)
+        if fb_url:
+            fb_feed = {**feed, "url": fb_url, "limit": min(int(feed.get("limit", 15)), 12)}
+            _, fb_entries, fb_st, _ = _fetch_rss_entries(fb_feed, bypass_gnews_sem=bypass_gnews_sem)
+            if fb_st == "ok" and fb_entries:
+                return orig_feed, fb_entries, "error", f"{f_err} (GN respaldo: {len(fb_entries)})"
+    return orig_feed, entries, f_status, f_err
+
+
 def probe_single_rss_feed(feed: dict) -> dict:
     """Test a single RSS/RSSHub feed on demand and return live health telemetry."""
     _, entries, status, err = _fetch_rss_entries(feed, bypass_gnews_sem=True)
@@ -1051,8 +1090,9 @@ def collect(cfg, store, manual: bool = True, on_batch=None, on_health=None, heal
             key=_direct_feed_priority,
         )
 
-        # Phase 1: Facebook first (sharded rotation + smart cooldown backoff for chronic 503 feeds)
+        # Phase 1: Facebook first (sharded rotation + smart cooldown backoff + GN fallback for 503 feeds)
         if rsshub_feeds:
+            fb_fallback_only = []
             if not manual and len(rsshub_feeds) > 10:
                 num_shards = max(2, (len(rsshub_feeds) + 9) // 10)
                 with _AUTO_SHARD_LOCK:
@@ -1066,12 +1106,14 @@ def collect(cfg, store, manual: bool = True, on_batch=None, on_health=None, heal
                         hrec = health_map.get(f.get("name", "")) or {}
                         consec = int(hrec.get("consecutive_errors") or 0)
                         if consec >= 10:
-                            # Retry chronically failing RSSHub routes only once every 8 cycles
-                            if (cycle_num + hash(f.get("name", ""))) % 8 != 0:
+                            # Auto-pause chronically failing RSSHub routes (retry every 10 cycles) and use GN backup
+                            if (cycle_num + hash(f.get("name", ""))) % 10 != 0:
+                                fb_fallback_only.append(f)
                                 continue
                         elif consec >= 5:
-                            # Retry temporarily flaky routes every 3 cycles
-                            if (cycle_num + hash(f.get("name", ""))) % 3 != 0:
+                            # Retry flaky RSSHub routes every 4 cycles; otherwise use GN backup
+                            if (cycle_num + hash(f.get("name", ""))) % 4 != 0:
+                                fb_fallback_only.append(f)
                                 continue
                         selected_rsshub.append(f)
                 else:
@@ -1082,7 +1124,7 @@ def collect(cfg, store, manual: bool = True, on_batch=None, on_health=None, heal
             fb_health = []
             completed_fb = 0
             with ThreadPoolExecutor(max_workers=2) as pool:
-                futures = [pool.submit(_fetch_rss_entries, f) for f in selected_rsshub]
+                futures = [pool.submit(_fetch_fb_with_fallback, f) for f in selected_rsshub]
                 for fut in as_completed(futures):
                     try:
                         feed, entries, f_status, f_err = fut.result()
@@ -1103,6 +1145,19 @@ def collect(cfg, store, manual: bool = True, on_batch=None, on_health=None, heal
                     if on_batch and fb_batch and completed_fb % 4 == 0:
                         on_batch(fb_batch, "facebook")
                         fb_batch = []
+            # Feed paused RSSHub routes transparently through Google News (capped at 4/cycle)
+            for pf in fb_fallback_only[:4]:
+                fb_url = _build_fb_gnews_fallback_url(pf)
+                if not fb_url:
+                    continue
+                try:
+                    _, fb_entries, fb_st, _ = _fetch_rss_entries({**pf, "url": fb_url, "limit": 10})
+                    if fb_st == "ok" and fb_entries:
+                        built_fb = _build_rss_items(pf, fb_entries, store)
+                        items.extend(built_fb)
+                        fb_batch.extend(built_fb)
+                except Exception:
+                    continue
             if on_batch and fb_batch:
                 on_batch(fb_batch, "facebook")
             if on_health and fb_health:

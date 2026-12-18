@@ -1109,7 +1109,13 @@ def _run_ai_for_store(store: Store, cfg: dict, force: bool = False) -> dict:
     clause = (
         ""
         if force
-        else "WHERE ai_evaluated=0 AND score >= 22 ORDER BY score DESC, published_at DESC, created_at DESC LIMIT 60"
+        else """WHERE ai_evaluated=0 AND score >= 22
+        ORDER BY
+            CASE WHEN datetime(CASE WHEN published_at != '' THEN published_at ELSE created_at END) >= datetime('now', '-48 hours') THEN 1 ELSE 0 END DESC,
+            score DESC,
+            published_at DESC,
+            created_at DESC
+        LIMIT 60"""
     )
     rows = store.c.execute(
         f"SELECT uid, source, title, url, summary, published, tags, publisher, image FROM items {clause}"
@@ -1476,6 +1482,26 @@ def _backup_sqlite_db(cfg: dict, keep_days: int = 7) -> str:
                     old_f.unlink()
             except Exception:
                 pass
+        # Flush WAL right after backup to keep state.db-wal compact
+        try:
+            ck_conn = sqlite3.connect(str(db_path), timeout=20.0)
+            ck_conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+            ck_conn.close()
+        except Exception as exc:
+            LOG.warning("WAL checkpoint tras backup falló: %s", exc)
+        # Optional external mirror (USB / OneDrive / LAN folder) via SIPAC_EXTERNAL_BACKUP_DIR
+        ext_dir_raw = (os.environ.get("SIPAC_EXTERNAL_BACKUP_DIR") or "").strip()
+        if ext_dir_raw and dest.exists():
+            try:
+                import shutil
+                ext_dir = Path(ext_dir_raw)
+                ext_dir.mkdir(parents=True, exist_ok=True)
+                ext_dest = ext_dir / dest.name
+                if not ext_dest.exists():
+                    shutil.copy2(str(dest), str(ext_dest))
+                    LOG.info("Backup externo espejado en %s", ext_dest)
+            except Exception as exc:
+                LOG.warning("Copia de respaldo externo omitida: %s", exc)
         _LAST_BACKUP_DATE = today
         _LAST_BACKUP_FILE = dest.name
         return dest.name
@@ -1835,6 +1861,39 @@ async def security_middleware(request: Request, call_next):
                 path,
             )
 
+    # Optional LAN Operator PIN: keeps GET/SSE/images open for C4 read-only TVs while protecting mutations
+    if (
+        method in ("POST", "PUT", "PATCH", "DELETE")
+        and path.startswith("/api/")
+        and not _is_loopback_ip(client_ip)
+        and path not in ("/api/security/verify-pin", "/api/host-whatsapp/open-text")
+        and (
+            path.startswith("/api/items/")
+            or path.startswith("/api/watch-terms")
+            or path.startswith("/api/sources/")
+            or path.startswith("/api/ai/")
+            or path.startswith("/api/scan")
+            or path.startswith("/api/wa-config")
+            or path.startswith("/api/alert-channels")
+        )
+    ):
+        try:
+            _pin_st = _get_read_store(_load_cfg())
+            _pin_cfg = _pin_st.get_operator_pin_config()
+            if _pin_cfg["enabled"]:
+                _hdr_pin = (request.headers.get("x-operator-pin") or "").strip()
+                if not _pin_st.verify_operator_pin(_hdr_pin):
+                    _record_security_event(client_ip, method, path, 403, "Modo solo lectura: PIN de operador requerido")
+                    return _apply_security_headers(
+                        JSONResponse(
+                            status_code=403,
+                            content={"detail": "Equipo en modo solo lectura. Desbloquea con PIN de operador."},
+                        ),
+                        path,
+                    )
+        except Exception:
+            pass
+
     if method != "OPTIONS" and path.startswith("/api/"):
         if not _check_rate_limit(client_ip, method, path):
             _record_security_event(client_ip, method, path, 429, "Límite de frecuencia excedido")
@@ -1863,7 +1922,7 @@ app.add_middleware(
     allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|\[::1\]|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|26\.\d{1,3}\.\d{1,3}\.\d{1,3})(?::(5173|8000))?$",
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "X-Access-Key", "X-Operator", "Authorization"],
+    allow_headers=["Content-Type", "X-Access-Key", "X-Operator", "X-Operator-Pin", "Authorization"],
 )
 
 
@@ -2051,6 +2110,10 @@ def get_stats():
         "evaluated_count": data.get("ai_evaluated_count", 0),
     }
     data["intelligence"] = store.intelligence()
+    data["spikes"] = data["intelligence"].get("spikes", [])
+    data["ai_pending_count"] = int(
+        store.c.execute("SELECT COUNT(*) FROM items WHERE ai_evaluated=0 AND score >= 22").fetchone()[0]
+    )
     data["pending_suggestions_count"] = store.count_pending_suggested_sources()
     data["watch_terms_count"] = store.count_active_watch_terms()
     ac_raw = _read_alert_channels_raw(store)
@@ -2509,11 +2572,82 @@ def reevaluate_single_item_endpoint(uid: str, request: Request):
         store.close()
 
 
-@app.get("/api/audit-log")
-def get_audit_log(limit: int = Query(120, ge=1, le=500)):
-    cfg = _load_cfg()
-    store = _get_read_store(cfg)
-    return {"items": store.list_audit_log(limit)}
+def _is_loopback_ip(ip: str) -> bool:
+    clean = (ip or "").strip().lower()
+    if clean in ("127.0.0.1", "::1", "localhost", "testclient"):
+        return True
+    try:
+        return ipaddress.ip_address(clean).is_loopback
+    except ValueError:
+        return False
+
+
+def _run_ai_backfill_batch(cfg: dict, limit: int = 60) -> dict:
+    store = _get_store(cfg)
+    try:
+        status = get_ai_status(cfg)
+        if not status.get("configured"):
+            return {"ok": False, "evaluated": 0, "configured": False, "message": "Proveedor IA no configurado"}
+        rows = store.c.execute(
+            """SELECT uid, source, title, url, summary, published, tags, publisher, image
+            FROM items WHERE ai_evaluated=0 AND score >= 22
+            ORDER BY score DESC, datetime(CASE WHEN published_at != '' THEN published_at ELSE created_at END) DESC
+            LIMIT ?""",
+            (int(limit),),
+        ).fetchall()
+        batch = []
+        for r in rows:
+            d = dict(r)
+            try:
+                d["tags"] = json.loads(d.get("tags") or "[]")
+            except Exception:
+                d["tags"] = []
+            batch.append(d)
+        if not batch:
+            return {"ok": True, "evaluated": 0, "configured": True}
+        evals = evaluate_batch(batch, cfg, batch_size=20)
+        updated = 0
+        for uid, res in (evals or {}).items():
+            try:
+                store.update_ai_eval(
+                    uid,
+                    res["score"],
+                    res["axis"],
+                    res["place"],
+                    res["reason"],
+                    res["wa_brief"],
+                    scope=res.get("scope", "Informativo"),
+                    criteria=res.get("criteria"),
+                    breakdown=res.get("breakdown"),
+                    raw_ai_score=res.get("raw_ai_score"),
+                )
+                updated += 1
+            except Exception:
+                continue
+        return {"ok": True, "evaluated": updated, "requested": len(batch), "configured": True}
+    finally:
+        store.close()
+
+
+def _get_ai_pending_count(cfg: dict) -> int:
+    st = _get_read_store(cfg)
+    return int(st.c.execute("SELECT COUNT(*) FROM items WHERE ai_evaluated=0 AND score >= 22").fetchone()[0])
+
+
+from routes.operations import build_operations_router
+
+app.include_router(
+    build_operations_router(
+        load_cfg=lambda: _load_cfg(),
+        get_store=lambda c: _get_store(c),
+        get_read_store=lambda c: _get_read_store(c),
+        get_real_client_ip=lambda r: _get_real_client_ip(r),
+        is_loopback_ip=lambda ip: _is_loopback_ip(ip),
+        run_ai_backfill=lambda c, lim: _run_ai_backfill_batch(c, lim),
+        invalidate_stats_cache=lambda: _invalidate_stats_cache(),
+        get_ai_pending_count=lambda c: _get_ai_pending_count(c),
+    )
+)
 
 
 

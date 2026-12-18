@@ -2339,7 +2339,8 @@ def apply_calibration_guards(
             if is_cyber_alert:
                 is_csam = any(_matches_rule_needle(norm_content, k) for k in ("pornografia infantil", "caldo de pollo", "explotacion sexual infantil", "csam"))
                 is_editorial_cyber = any(_matches_rule_needle(norm_content, k) for k in _CYBER_NON_INCIDENT_EDITORIAL)
-                has_mx_cyber_rel = is_cyber_mx or (place in COAHUILA_MUNICIPALITIES) or any(_matches_rule_needle(norm_content, k) for k in _CYBER_MX_RELEVANCE)
+                is_coah_cyber_place = (not is_cyber_mx) and (place in COAHUILA_MUNICIPALITIES)
+                has_mx_cyber_rel = is_cyber_mx or is_coah_cyber_place or any(_matches_rule_needle(norm_content, k) for k in _CYBER_MX_RELEVANCE)
                 is_active_worm_zero = any(_matches_rule_needle(norm_content, k) for k in ("self-spreading worm", "actively exploited", "zero-day", "0-day", "cisa kev", "remote code execution", "rce"))
                 is_widely_exploited_breach = any(_matches_rule_needle(norm_content, k) for k in ("widely targeted", "active exploitation", "nemesiis")) and any(_matches_rule_needle(norm_content, k) for k in ("data breach", "exploited", "steal customer", "credentials"))
                 is_massive_breach = (
@@ -2356,11 +2357,11 @@ def apply_calibration_guards(
                 )
                 spec_bonus = min(4, max(metrics["tactical_specificity"], cyber_spec))
 
-                if is_editorial_cyber and not is_csam and not (place in COAHUILA_MUNICIPALITIES and has_mx_cyber_rel):
+                if is_editorial_cyber and not is_csam and not (is_coah_cyber_place and has_mx_cyber_rel):
                     score = max(54, min(score, 66))
                     scope_norm = "Informativo"
                     crit_list.insert(0, "Análisis / Resumen Ciberseguridad")
-                elif is_csam or (place in COAHUILA_MUNICIPALITIES and (is_mx_cyber_alert or is_ransomware_incident or has_mx_cyber_rel)):
+                elif is_csam or (is_coah_cyber_place and (is_mx_cyber_alert or is_ransomware_incident or has_mx_cyber_rel)):
                     score = max(score, 90 + min(5, spec_bonus))
                     crit_list.insert(0, "Ciberincidente Crítico Local")
                 elif is_active_worm_zero:
@@ -2796,7 +2797,8 @@ def apply_calibration_guards(
                 for k in ("pornografia infantil", "caldo de pollo", "explotacion sexual infantil", "csam")
             )
             is_editorial_c = any(_matches_rule_needle(norm_content, k) for k in _CYBER_NON_INCIDENT_EDITORIAL)
-            has_mx_c = is_cyber_mx or (place in COAHUILA_MUNICIPALITIES) or any(_matches_rule_needle(norm_content, k) for k in _CYBER_MX_RELEVANCE)
+            is_coah_c = (not is_cyber_mx) and (place in COAHUILA_MUNICIPALITIES)
+            has_mx_c = is_cyber_mx or is_coah_c or any(_matches_rule_needle(norm_content, k) for k in _CYBER_MX_RELEVANCE)
             is_active_zero_c = any(
                 _matches_rule_needle(norm_content, k)
                 for k in ("self-spreading worm", "actively exploited", "zero-day", "0-day", "cisa kev", "remote code execution", "rce")
@@ -2820,15 +2822,15 @@ def apply_calibration_guards(
                 + (1 if place in COAHUILA_MUNICIPALITIES else 0)
             )
             c_bonus = min(4, max(metrics["tactical_specificity"], cyber_spec_c))
-            if is_editorial_c and not is_csam_c and not (place in COAHUILA_MUNICIPALITIES and has_mx_c):
+            if is_editorial_c and not is_csam_c and not (is_coah_c and has_mx_c):
                 score = max(54, min(score, 66))
                 scope_norm = "Informativo"
                 crit_list.insert(0, "Análisis / Resumen Ciberseguridad")
-            elif is_csam_c or (place in COAHUILA_MUNICIPALITIES and (has_mx_c or is_breach_c)):
+            elif is_csam_c or (is_coah_c and (has_mx_c or is_breach_c)):
                 score = max(score, 90 + min(5, c_bonus))
                 if scope_norm in ("Informativo", "Individual", "Múltiple"):
                     scope_norm = "Colectivo"
-                crit_list.insert(0, "Ciberincidente Crítico Local" if place in COAHUILA_MUNICIPALITIES else "Alerta Crítica: Menor en Riesgo")
+                crit_list.insert(0, "Ciberincidente Crítico Local" if is_coah_c else "Alerta Crítica: Menor en Riesgo")
             elif is_active_zero_c:
                 score = max(score, 89 + min(5, c_bonus))
                 if scope_norm in ("Informativo", "Individual"):
@@ -3332,22 +3334,25 @@ def score_item(item, cfg) -> int:
         published=getattr(item, "published", "") or "",
     )
     if is_cyber_mx:
+        is_prev_tip = "Recomendación preventiva Ciber MX" in final_criteria
         has_crit_mx = any(
             _matches_rule_needle(norm_content, k)
             for k in (
                 "pornografia infantil", "csam", "caldo de pollo",
-                "robo de whatsapp", "whatsapp", "financiera fraudulenta",
-                "montadeudas", "secuestro virtual", "alerta nacional",
-                "campana de fraude", "suplantacion masiva", "datos personales",
+                "filtracion masiva", "filtracion de bases de datos",
+                "ransomware", "zero-day", "0-day",
+                "financiera fraudulenta", "montadeudas", "secuestro virtual",
             )
         )
         has_cyber_rule = any(m in _CYBER_RULE_LABELS for m in item.matched)
-        if has_crit_mx and has_cyber_rule:
+        if not is_prev_tip and has_crit_mx and has_cyber_rule:
             final_score = max(final_score, 86)
-        elif has_cyber_rule and "Recomendación preventiva Ciber MX" not in final_criteria:
+        elif has_cyber_rule and not is_prev_tip:
             final_score = max(final_score, 68)
+        elif is_prev_tip:
+            final_score = max(56, min(final_score, 66))
         else:
-            final_score = max(final_score, 45)
+            final_score = max(min(final_score, 62), 38)
         item.axis = "Cibernéticas MX"
         item.place = place
 

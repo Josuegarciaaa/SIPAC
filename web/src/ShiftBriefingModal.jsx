@@ -388,14 +388,33 @@ export default function ShiftBriefingModal({
         </div>
 
         <div className="modal-foot" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => setDraftText(generatedText)}
-          >
-            <ClipboardList size={13} aria-hidden="true" />
-            <span>Regenerar texto</span>
-          </button>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setDraftText(generatedText)}
+            >
+              <ClipboardList size={13} aria-hidden="true" />
+              <span>Regenerar texto</span>
+            </button>
+            <a
+              className="btn btn-outline"
+              href={`/api/shift-handover?format=csv&hours=${windowMode === "pinned" ? 12 : Number(windowMode)}`}
+              download
+              title="Descargar acta de relevo compatible con Microsoft Excel (CSV UTF-8)"
+            >
+              <span>CSV (Excel)</span>
+            </a>
+            <a
+              className="btn btn-outline"
+              href={`/api/shift-handover?format=html&hours=${windowMode === "pinned" ? 12 : Number(windowMode)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Abrir acta de relevo imprimible en HTML (sin PDF)"
+            >
+              <span>Acta HTML</span>
+            </a>
+          </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button type="button" className="btn btn-outline" onClick={handleCopy}>
               {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
