@@ -5442,8 +5442,16 @@ export default function App() {
                     <Cpu size={12} aria-hidden="true" />
                     <span>Evaluación multicriterio</span>
                   </span>
-                  <span className={`pie__status-pill ${stats.ai?.ok ? "ok" : ""}`}>
+                  <span
+                    className={`pie__status-pill ${stats.ai?.ok ? "ok" : ""}`}
+                    title={
+                      (stats.ai_pending_count || 0) > 0
+                        ? `Cola IA pendiente: ${stats.ai_pending_count} notas (usa Ctrl+K → Evaluar lote pendiente con IA)`
+                        : "Cola IA al día"
+                    }
+                  >
                     {stats.ai?.ok ? "IA + Reglas Locales" : "Reglas Coahuila"}
+                    {(stats.ai_pending_count || 0) > 0 ? ` · ${stats.ai_pending_count} pend.` : ""}
                   </span>
                 </div>
 

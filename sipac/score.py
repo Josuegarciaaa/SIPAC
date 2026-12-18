@@ -204,6 +204,10 @@ _COAHUILA_CONTEXT = (
     "fiscalia de coahuila",
     "fiscalia general del estado de coahuila",
     "fge coahuila",
+    "uadec",
+    "ua de c",
+    "ut coahuila",
+    "dif coahuila",
     "gobierno de coahuila",
     "ssp coahuila",
     "policia estatal de coahuila",
@@ -2395,7 +2399,12 @@ def apply_calibration_guards(
                 is_csam = any(_matches_rule_needle(norm_content, k) for k in ("pornografia infantil", "caldo de pollo", "explotacion sexual infantil", "csam"))
                 is_editorial_cyber = any(_matches_rule_needle(norm_content, k) for k in _CYBER_NON_INCIDENT_EDITORIAL)
                 is_coah_cyber_place = (not is_cyber_mx) and (place in COAHUILA_MUNICIPALITIES)
-                has_mx_cyber_rel = is_cyber_mx or is_coah_cyber_place or any(_matches_rule_needle(norm_content, k) for k in _CYBER_MX_RELEVANCE)
+                has_mx_cyber_rel = (
+                    is_cyber_mx
+                    or is_coah_cyber_place
+                    or any(_matches_rule_needle(norm_content, k) for k in _CYBER_MX_RELEVANCE)
+                    or any(_matches_rule_needle(norm_content, k) for k in ("alerta fge", "fge alerta", "fiscalia alerta"))
+                )
                 is_active_worm_zero = any(
                     _matches_rule_needle(norm_content, k)
                     for k in (
@@ -3112,7 +3121,7 @@ def apply_calibration_guards(
         if "Alerta: Narcomanta Coahuila" not in crit_list:
             crit_list.insert(0, "Alerta: Narcomanta Coahuila")
     elif (
-        place in COAHUILA_MUNICIPALITIES or has_coah_anchor
+        place in COAHUILA_MUNICIPALITIES or has_coah_anchor or ("coahuila" in tag_set)
     ) and any(
         k in norm_content for k in ("fiscalia alerta", "ssp alerta", "policia cibernetica alerta", "alertan por fraude", "alerta fge", "fge alerta", "fge coahuila alerta")
     ) and any(k in norm_content for k in ("extorsion", "extorsiones", "fraude", "fraudes", "llamadas telefonicas", "multas de transito", "rentas de cabanas", "cabanas")):
@@ -3121,6 +3130,24 @@ def apply_calibration_guards(
             scope_norm = "Colectivo"
         if "Alerta Oficial Local: Extorsión/Fraude" not in crit_list:
             crit_list.insert(0, "Alerta Oficial Local: Extorsión/Fraude")
+    elif (place in COAHUILA_MUNICIPALITIES or has_coah_anchor) and any(
+        k in norm_content for k in ("venta por facebook", "marketplace", "compra venta en facebook", "compra en facebook")
+    ) and any(
+        k in norm_content for k in ("pierde su vehiculo", "estafa", "estafan", "fraude", "robo", "despojan", "asaltan")
+    ):
+        score = max(score, 72)
+        if scope_norm in ("Informativo", "Individual"):
+            scope_norm = "Múltiple"
+        if "Fraude / Robo por plataforma" not in crit_list:
+            crit_list.insert(0, "Fraude / Robo por plataforma")
+    elif (place in COAHUILA_MUNICIPALITIES or has_coah_anchor) and any(
+        k in norm_content for k in ("abuso de menores", "abuso contra menor", "abuso sexual infantil", "presunto abuso de menores")
+    ):
+        score = max(score, 76)
+        if scope_norm in ("Informativo", "Individual"):
+            scope_norm = "Colectivo"
+        if "Presunto abuso de menores" not in crit_list:
+            crit_list.insert(0, "Presunto abuso de menores")
     elif ("fge entrega" in norm_content or "fge coahuila" in norm_content) and "abuso" in norm_content and any(k in norm_content for k in ("menor", "menores", "nino", "nina")):
         score = max(score, 80)
         scope_norm = "Colectivo"
