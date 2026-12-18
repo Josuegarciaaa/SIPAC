@@ -201,6 +201,9 @@ export default function ExpedienteDrawer({
               <div className="exp-head__row">
                 <span className={`exp-prio-pill ${prio.tone}`}>
                   {prio.label} · {item.score}/100
+                  {typeof item.effective_score === "number" && item.effective_score !== item.score
+                    ? ` (Hoy: ${item.effective_score})`
+                    : ""}
                 </span>
                 <span className="exp-folio mono">#{folio}</span>
                 {isPinned && <span className="exp-st-pill exp-st-pill--pin">Fijada</span>}

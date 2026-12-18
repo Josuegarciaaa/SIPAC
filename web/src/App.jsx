@@ -900,7 +900,11 @@ const NewsCard = memo(function NewsCard({
             type="button"
             className={`score-stamp ${prio.tone}`}
             onClick={() => onOpenDetail(item)}
-            title="Ver expediente y desglose multicriterio"
+            title={
+              typeof item.effective_score === "number" && item.effective_score !== item.score
+                ? `Severidad base ${item.score}/100 · Prioridad operativa actual (frescura/fuente): ${item.effective_score}/100 — Clic para expediente`
+                : "Ver expediente y desglose multicriterio"
+            }
           >
             <span className="score-stamp__lvl">{prio.label}</span>
             <span className="score-stamp__num">{item.score}</span>

@@ -35,6 +35,9 @@ GOLDEN_CASES = [
     ("vacante_empleo_batta", "Facebook — Saltillo", "¿Estás en búsqueda de empleo? Grupo Batta solicita: PROMOTOR SR para sucursal Saltillo", "Sueldo base y prestaciones de ley.", ["Facebook", "coahuila_native"], 0, 20),
     ("stub_publicacion_detectada", "Facebook — Saltillo News", "Publicación detectada · Saltillo News", "Contenido breve sin titular.", ["Facebook", "coahuila_native"], 0, 20),
     ("ruido_internacional", "Revista Global", "Receta tradicional de pasta italiana con albahaca fresca", "Consejos culinarios para cocinar.", ["Web"], 0, 25),
+    ("cisa_kev_catalog", "Web RSS — CISA", "CISA Adds 10 Known Exploited Vulnerabilities to Catalog", "Federal cybersecurity advisory on active flaws.", ["WebRSS", "Ciberseguridad", "cyber_intel"], 88, 99),
+    ("alcalde_pr_coordinacion", "Web RSS — A Tiempo TV", "Alcalde de Ramos Arizpe destaca coordinación en seguridad", "Reconoció el trabajo conjunto con el gobernador Manolo Jiménez y el fiscal Federico Fernández para preservar la tranquilidad.", ["WebRSS", "coahuila_native"], 45, 70),
+    ("alerta_fge_cabanas", "Web RSS — Coahuila", "Alerta FGE por fraudes en redes sociales con falsas ofertas de cabañas", "Fiscalía General del Estado alerta a ciudadanos en Coahuila.", ["WebRSS", "Ciberseguridad", "coahuila_native"], 76, 90),
     ("frontera_homonimo", "Web Nacional", "Refuerzan la frontera norte de México con patrullajes", "Cobertura migratoria nacional.", ["Web"], 0, 30),
 ]
 

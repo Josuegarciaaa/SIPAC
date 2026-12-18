@@ -974,6 +974,10 @@ _INSTITUTIONAL_PR_MED = (
     "presenta su informe",
     "expo coahuila",
     "rodeo de manolo",
+    "reconocio el trabajo conjunto",
+    "destaca coordinacion",
+    "preservar la tranquilidad",
+    "trabajo conjunto",
     "presencia policial y videovigilancia refuerzan",
     "asegura tenerlos todos resueltos",
     "encabeza gobernador la",
@@ -2396,7 +2400,7 @@ def apply_calibration_guards(
                     _matches_rule_needle(norm_content, k)
                     for k in (
                         "self-spreading worm", "actively exploited", "zero-day", "0-day",
-                        "cisa kev", "remote code execution", "rce", "now exploiting",
+                        "cisa kev", "known exploited vulnerabilities", "remote code execution", "rce", "now exploiting",
                         "ransomware gangs now", "ransomware gangs using", "exploited in zero-day",
                         "exploited in the wild", "auth bypass flaw",
                     )
@@ -2406,7 +2410,7 @@ def apply_calibration_guards(
                     any(_matches_rule_needle(norm_content, k) for k in ("million", "millones", "1.7m", "passport", "identity data", "payroll", "supply chain attack", "leaked database"))
                     and any(_matches_rule_needle(norm_content, k) for k in ("breach", "filtracion", "exposes", "discloses", "data", "attack"))
                 )
-                is_mx_cyber_alert = is_cyber_mx or any(_matches_rule_needle(norm_content, k) for k in ("amidci", "policia cibernetica", "cert-mx", "financiera fraudulenta", "montadeudas", "robo de whatsapp", "clonacion de voz"))
+                is_mx_cyber_alert = is_cyber_mx or any(_matches_rule_needle(norm_content, k) for k in ("amidci", "policia cibernetica", "cert-mx", "financiera fraudulenta", "montadeudas", "robo de whatsapp", "clonacion de voz", "alerta fge", "fge alerta", "fiscalia alerta"))
                 is_ransomware_incident = any(_matches_rule_needle(norm_content, k) for k in ("ransomware", "data breach", "discloses data breach", "warns customers of data breach", "filtracion de datos"))
                 cyber_spec = (
                     (1 if any(k in norm_content for k in ("self-spreading", "actively exploited", "active exploitation", "widely targeted", "out-of-band")) else 0)
@@ -2912,7 +2916,7 @@ def apply_calibration_guards(
                 _matches_rule_needle(norm_content, k)
                 for k in (
                     "self-spreading worm", "actively exploited", "zero-day", "0-day",
-                    "cisa kev", "remote code execution", "rce", "now exploiting",
+                    "cisa kev", "known exploited vulnerabilities", "remote code execution", "rce", "now exploiting",
                     "ransomware gangs now", "ransomware gangs using", "exploited in zero-day",
                     "exploited in the wild", "auth bypass flaw",
                 )
