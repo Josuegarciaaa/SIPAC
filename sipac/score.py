@@ -1840,6 +1840,10 @@ _CYBER_MX_RELEVANCE = (
     "unam",
     "infonavit",
     "mercado libre",
+    "seguros atlas",
+    "gnp",
+    "qualitas",
+    "aseguradora mexicana",
     "mercado pago",
     "amidci",
     "cert-mx",
@@ -2679,7 +2683,7 @@ def apply_calibration_guards(
         has_explosion = any(_matches_rule_needle(norm_content, k) for k in ("explosion", "estallido", "fuga de gas"))
         has_fire = any(_matches_rule_needle(norm_content, k) for k in ("incendio", "se incendia", "consume incendio", "voraz incendio", "llamas"))
         has_fire_death = any(_matches_rule_needle(norm_content, k) for k in ("muere", "mueren", "fallece", "fallecio", "sin vida", "calcinad", "recien nacido", "personas sin vida"))
-        has_fire_evac = any(_matches_rule_needle(norm_content, k) for k in ("evacuan", "desalojan", "dif", "escuela", "hospital", "restaurante", "bombero", "lesionad", "herid", "intoxicad"))
+        has_fire_evac = any(_matches_rule_needle(norm_content, k) for k in ("evacuan", "desalojan", "dif", "escuela", "hospital", "restaurante", "bombero", "lesionad", "herid", "intoxicad", "rescatan", "rescate", "mujer embarazada"))
         if has_explosion and (has_fire_death or metrics["headcount"] >= 5) and not is_historical_ephem:
             score = max(score, 90 if metrics["headcount"] >= 10 else 88)
             scope_norm = "Masivo"
@@ -2696,12 +2700,31 @@ def apply_calibration_guards(
             crit_list.insert(0, "Incendio fatal local")
         elif has_fire and has_fire_evac and not is_historical_ephem:
             has_evac_or_public = any(_matches_rule_needle(norm_content, k) for k in ("evacuan", "desalojan", "dif", "escuela", "hospital", "restaurante"))
-            score = max(score, 72 if has_evac_or_public else 68)
-            if any(_matches_rule_needle(norm_content, k) for k in ("evacuan", "desalojan")):
+            has_vulnerable_rescue = "rescatan" in norm_content and any(k in norm_content for k in ("embarazada", "menor", "menores", "nino", "nina", "bebe"))
+            score = max(score, 80 if has_vulnerable_rescue else (72 if has_evac_or_public else 68))
+            if has_vulnerable_rescue or any(_matches_rule_needle(norm_content, k) for k in ("evacuan", "desalojan")):
                 scope_norm = "Colectivo"
             elif scope_norm == "Informativo":
                 scope_norm = "Individual"
-            crit_list.insert(0, "Incendio / Evacuación local")
+            crit_list.insert(0, "Incendio con rescate de vulnerables" if has_vulnerable_rescue else "Incendio / Evacuación local")
+
+        has_armed_robbery = (
+            any(_matches_rule_needle(norm_content, k) for k in ("sujetos armados", "a mano armada", "hombres armados", "comando armado"))
+            and "asalt" in norm_content
+        )
+        has_blade_robbery = (
+            any(_matches_rule_needle(norm_content, k) for k in ("cuchillo", "machete", "punal", "navaja", "arma blanca"))
+            and "asalt" in norm_content
+        )
+        if has_armed_robbery:
+            score = max(score, 84)
+            scope_norm = "Colectivo"
+            crit_list.insert(0, "Asalto a mano armada")
+        elif has_blade_robbery:
+            score = max(score, 76)
+            if scope_norm in ("Informativo", "Individual"):
+                scope_norm = "Múltiple"
+            crit_list.insert(0, "Asalto con arma blanca")
 
         has_blade_attack = any(_matches_rule_needle(norm_content, k) for k in ("machetazo", "machetazos", "atacan a machetazos", "apunalad", "navajead", "arma blanca"))
         if has_blade_attack:
@@ -2993,6 +3016,11 @@ def apply_calibration_guards(
             score = max(62, min(score if score >= 62 else 65, 68))
             scope_norm = "Informativo"
             crit_list.insert(0, "Boletín / Informe de Mando")
+        elif top_guard_kind == "text_cmd" and not has_real_crisis:
+            is_mando_pr_only = True
+            score = max(55, min(score, 66))
+            scope_norm = "Informativo"
+            crit_list.insert(0, "Mención operativa sin crisis")
         elif is_pol_top_target and is_pol_dispute_only and not has_real_crisis:
             score = max(68, min(score if score >= 68 else 74, 78))
             scope_norm = "Colectivo"
@@ -3044,22 +3072,40 @@ def apply_calibration_guards(
             if "Objetivo Top Guardia" not in crit_list:
                 crit_list.insert(0, "Objetivo Top Guardia")
 
-    # Guard 8B: Coahuila Narcomanta & Official Local Extortion/Fraud Alerts
-    if any(k in norm_content for k in ("narcomanta", "narcomantas")) and (
+    # Guard 8B: Coahuila Narcomanta, Official Local Extortion/Fraud Alerts & Non-threat App Feature Guard
+    is_app_feature_news = any(
+        k in norm_content
+        for k in ("whatsapp plus", "llega en pruebas", "calidad original", "nueva funcion", "novedades de whatsapp", "modo oscuro en whatsapp")
+    ) and not any(
+        k in norm_content
+        for k in ("estafa", "fraude", "hack", "phishing", "malware", "virus", "suplant", "robo", "alerta", "breach", "cve-", "ransomware")
+    )
+    if is_app_feature_news:
+        score = min(score, 24)
+        scope_norm = "Informativo"
+        crit_list = ["Noticia tech sin amenaza"]
+    elif any(k in norm_content for k in ("narcomanta", "narcomantas")) and (
         has_coah_anchor or any(k in norm_content for k in ("manolo jimenez", "federico fernandez", "coahuila"))
     ):
         score = max(score, 85)
         scope_norm = "Masivo"
         if "Alerta: Narcomanta Coahuila" not in crit_list:
             crit_list.insert(0, "Alerta: Narcomanta Coahuila")
-    elif place in COAHUILA_MUNICIPALITIES and any(
-        k in norm_content for k in ("fiscalia alerta", "ssp alerta", "policia cibernetica alerta", "alertan por fraude")
-    ) and any(k in norm_content for k in ("extorsion", "extorsiones", "fraude", "fraudes", "llamadas telefonicas", "multas de transito", "rentas de cabanas")):
+    elif (
+        place in COAHUILA_MUNICIPALITIES or has_coah_anchor
+    ) and any(
+        k in norm_content for k in ("fiscalia alerta", "ssp alerta", "policia cibernetica alerta", "alertan por fraude", "alerta fge", "fge alerta", "fge coahuila alerta")
+    ) and any(k in norm_content for k in ("extorsion", "extorsiones", "fraude", "fraudes", "llamadas telefonicas", "multas de transito", "rentas de cabanas", "cabanas")):
         score = max(score, 82)
         if scope_norm in ("Informativo", "Individual"):
             scope_norm = "Colectivo"
         if "Alerta Oficial Local: Extorsión/Fraude" not in crit_list:
             crit_list.insert(0, "Alerta Oficial Local: Extorsión/Fraude")
+    elif ("fge entrega" in norm_content or "fge coahuila" in norm_content) and "abuso" in norm_content and any(k in norm_content for k in ("menor", "menores", "nino", "nina")):
+        score = max(score, 80)
+        scope_norm = "Colectivo"
+        if "Extradición / Abuso de menores (FGE)" not in crit_list:
+            crit_list.insert(0, "Extradición / Abuso de menores (FGE)")
 
     # Guard 9: Strict Coahuila Territorial Gate (non-cyber MUST mention Coahuila or a Coahuila municipality/anchor)
     if not is_cyber_item and not has_coah_anchor and not is_top_guard:
@@ -3601,7 +3647,9 @@ def build_calibrated_breakdown(
         for k in (
             "alerta amber", "protocolo alba", "jovencita desaparece", "menor desaparecid",
             "captaron huyendo", "amenaza de tiroteo", "balacera", "enfrentamiento",
-            "denuncian financiera", "en estos momentos", "profugo",
+            "denuncian financiera", "en estos momentos", "profugo", "ransomware",
+            "zero-day", "0-day", "cisa", "machete", "cuchillo", "sujetos armados",
+            "alerta fge", "narcomanta", "rescatan", "incendio",
         )
     ):
         urg_raw = 16.0

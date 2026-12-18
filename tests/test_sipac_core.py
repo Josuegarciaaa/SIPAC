@@ -149,6 +149,52 @@ class ScoreCoreTests(unittest.TestCase):
         s = score_item(it, {})
         self.assertGreaterEqual(s, 85)
 
+    def test_whatsapp_feature_news_not_cyber_alert(self):
+        it = Item(
+            uid="t_wa_plus",
+            source="Web RSS — Tech",
+            title="¿Fotos en calidad original en WhatsApp? Llega en pruebas para WhatsApp Plus",
+            url="https://example.com/wa-plus",
+            summary="Nueva función en fase de pruebas para enviar imágenes sin compresión.",
+            tags=["WebRSS", "Ciberseguridad", "cyber_intel"],
+        )
+        s = score_item(it, {})
+        self.assertLessEqual(s, 30)
+
+    def test_police_charity_event_not_critical(self):
+        it = Item(
+            uid="t_pcc_joy",
+            source="Facebook — Coahuila",
+            title="Elementos de la Policía Civil Coahuila llevan alegría a los niños de la Escuela",
+            url="https://example.com/pcc",
+            summary="Policía estatal entrega juguetes y realiza actividad comunitaria en Saltillo.",
+            tags=["Facebook", "coahuila_native"],
+        )
+        s = score_item(it, {})
+        self.assertLess(s, 68)
+
+    def test_armed_robbery_and_blade_robbery_boosted(self):
+        it = Item(
+            uid="t_armed_rob",
+            source="Web RSS — Torreón",
+            title="Sujetos Armados Asaltan Sindicato del Ayuntamiento en Torreón, Coahuila",
+            url="https://example.com/asalto",
+            summary="Movilización policiaca tras asalto a mano armada en Torreón.",
+            tags=["WebRSS", "Coahuila", "coahuila_native"],
+        )
+        self.assertGreaterEqual(score_item(it, {}), 80)
+
+    def test_fire_rescue_vulnerable_victims_boosted(self):
+        it = Item(
+            uid="t_fire_vuln",
+            source="Web RSS — Ramos Arizpe",
+            title="Rescatan a mujer embarazada, dos menores y un hombre de incendio en la colonia Analco",
+            url="https://example.com/incendio",
+            summary="Bomberos logran poner a salvo a familia en Ramos Arizpe, Coahuila.",
+            tags=["WebRSS", "Coahuila", "coahuila_native"],
+        )
+        self.assertGreaterEqual(score_item(it, {}), 76)
+
     def test_shooting_school_threat_escalates_to_100(self):
         it = Item(
             uid="t_shoot_100",
