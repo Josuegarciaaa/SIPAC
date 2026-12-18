@@ -48,6 +48,7 @@ from score import (
     annotate_corroboration,
     apply_calibration_guards,
     build_calibrated_breakdown,
+    compute_effective_score,
     compute_hybrid_score,
     detect_all_explicit_municipalities,
     detect_explicit_municipality,
@@ -1190,11 +1191,13 @@ def _run_ai_for_store(store: Store, cfg: dict, force: bool = False) -> dict:
                 criteria=ev.get("criteria", []),
                 breakdown=ev.get("breakdown"),
                 raw_ai_score=ev.get("raw_ai_score"),
+                det_score=ev.get("det_score"),
             )
             saved_ai += 1
 
     try:
-        evaluate_batch(batch, cfg, batch_size=20, on_chunk=_save_chunk)
+        fb_examples = store.get_turn_feedback_examples(6)
+        evaluate_batch(batch, cfg, batch_size=20, on_chunk=_save_chunk, feedback_examples=fb_examples)
     except Exception as exc:
         LOG.warning("Evaluación IA parcial/fallida (%d guardadas): %s", saved_ai, exc)
         if saved_ai == 0 and not force:
@@ -2263,6 +2266,18 @@ def get_items(
         items = [it for it in items if it.get("watch_hits")]
     if only_corroborated:
         items = [it for it in items if (it.get("corroborated_count") or 1) >= 2]
+    now_ep = time.time()
+    for it in items:
+        it["effective_score"] = compute_effective_score(it, now_epoch=now_ep)
+    if sort == "recent_relevant":
+        items.sort(
+            key=lambda it: (
+                1 if (int(it.get("score") or 0) >= 100 and it.get("status") not in ("dispatched", "dismissed")) else 0,
+                int(it.get("effective_score") or 0),
+                str(it.get("published_at") or it.get("created_at") or ""),
+            ),
+            reverse=True,
+        )
     result = {"items": items, "count": len(items)}
     with _ITEMS_CACHE_LOCK:
         if len(_ITEMS_CACHE) >= 96:
@@ -2605,7 +2620,7 @@ def _run_ai_backfill_batch(cfg: dict, limit: int = 60) -> dict:
             batch.append(d)
         if not batch:
             return {"ok": True, "evaluated": 0, "configured": True}
-        evals = evaluate_batch(batch, cfg, batch_size=20)
+        evals = evaluate_batch(batch, cfg, batch_size=20, feedback_examples=store.get_turn_feedback_examples(6))
         updated = 0
         for uid, res in (evals or {}).items():
             try:
@@ -2620,6 +2635,7 @@ def _run_ai_backfill_batch(cfg: dict, limit: int = 60) -> dict:
                     criteria=res.get("criteria"),
                     breakdown=res.get("breakdown"),
                     raw_ai_score=res.get("raw_ai_score"),
+                    det_score=res.get("det_score"),
                 )
                 updated += 1
             except Exception:

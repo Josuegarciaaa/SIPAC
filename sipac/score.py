@@ -3072,7 +3072,19 @@ def apply_calibration_guards(
             if "Objetivo Top Guardia" not in crit_list:
                 crit_list.insert(0, "Objetivo Top Guardia")
 
-    # Guard 8B: Coahuila Narcomanta, Official Local Extortion/Fraud Alerts & Non-threat App Feature Guard
+    # Guard 8B: Stub headlines, job postings, Coahuila Narcomanta, Official Local Alerts & Non-threat App Features
+    is_stub_or_job = bool(
+        re.match(r"^publicaci[oó]n detectada\s*[·\-:]", (title or "").strip(), flags=re.I)
+        or any(
+            k in norm_content
+            for k in (
+                "busqueda de empleo", "estamos contratando", "solicita promotor",
+                "solicita: promotor", "vacante disponible", "vacantes disponibles",
+                "sueldo base", "prestaciones de ley", "unete a nuestro equipo",
+                "postulate", "promotor sr", "promotor de ventas",
+            )
+        )
+    )
     is_app_feature_news = any(
         k in norm_content
         for k in ("whatsapp plus", "llega en pruebas", "calidad original", "nueva funcion", "novedades de whatsapp", "modo oscuro en whatsapp")
@@ -3080,7 +3092,11 @@ def apply_calibration_guards(
         k in norm_content
         for k in ("estafa", "fraude", "hack", "phishing", "malware", "virus", "suplant", "robo", "alerta", "breach", "cve-", "ransomware")
     )
-    if is_app_feature_news:
+    if is_stub_or_job:
+        score = min(score, 16)
+        scope_norm = "Informativo"
+        crit_list = ["Vacante / Titular genérico"]
+    elif is_app_feature_news:
         score = min(score, 24)
         scope_norm = "Informativo"
         crit_list = ["Noticia tech sin amenaza"]
@@ -4011,7 +4027,7 @@ def annotate_corroboration(items: list[dict], image_hashes: dict[str, int] | Non
         leader_score = int(leader.get("score") or 0)
         leader_scope = leader.get("scope") or ""
 
-        # Apply corroboration uplift to non-informative multi-source events
+        # Apply corroboration uplift to non-informative multi-source events (skip stubs/jobs)
         if corro_count >= 2 and leader_score >= 45 and leader_scope != "Informativo":
             boost = 5 if corro_count >= 3 else 3
             max_cap = 100 if leader_score >= 100 else (84 if leader_scope == "Individual" and leader_score <= 84 else 98)
@@ -4073,3 +4089,44 @@ def annotate_corroboration(items: list[dict], image_hashes: dict[str, int] | Non
                     it["criteria"] = crit[:5]
 
     return items
+
+
+def source_trust_delta(source: str) -> int:
+    """Return small source reliability calibration (-3..+3) for scoring tie-breaks."""
+    low = _norm(source or "")
+    if any(
+        k in low
+        for k in ("cisa", "alerta amber", "protocolo alba", "fiscalia", "fge", "ssp coahuila", "cert-mx", "incibe")
+    ):
+        return 3
+    if any(k in low for k in ("virales", "memes", "humor", "farandula", "espectaculos")):
+        return -3
+    return 0
+
+
+def compute_effective_score(item: dict, now_epoch: float | None = None) -> int:
+    """Compute freshness-adjusted operational score for sorting without altering stored base score."""
+    base = max(0, min(100, int(item.get("score") or 0)))
+    if base >= 100 or bool(item.get("pinned")):
+        return base
+    crit_low = " ".join(str(c) for c in (item.get("criteria") or [])).lower()
+    if "búsqueda activa de menor" in crit_low or "alerta amber" in crit_low or "protocolo alba" in crit_low:
+        return base
+    ts_raw = item.get("published_at") or item.get("created_at") or ""
+    ep = _parse_ts_epoch_cached(str(ts_raw))
+    if ep is None:
+        return base
+    now_ep = float(now_epoch) if now_epoch is not None else datetime.now(timezone.utc).timestamp()
+    age_h = max(0.0, (now_ep - ep) / 3600.0)
+    if age_h < 12.0:
+        decay = 0
+    elif age_h < 24.0:
+        decay = 1
+    elif age_h < 48.0:
+        decay = 3
+    elif age_h < 72.0:
+        decay = 6
+    else:
+        decay = 10
+    trust = source_trust_delta(str(item.get("source") or "")) if base >= 40 else 0
+    return max(0, min(99, base - decay + trust))

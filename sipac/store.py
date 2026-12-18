@@ -232,6 +232,7 @@ class Store:
             breakdown TEXT DEFAULT '{}',
             ai_evaluated INTEGER DEFAULT 0,
             ai_raw_score INTEGER DEFAULT NULL,
+            det_score INTEGER DEFAULT NULL,
             media TEXT DEFAULT '',
             search_blob TEXT DEFAULT '',
             operator_note TEXT DEFAULT '',
@@ -253,6 +254,7 @@ class Store:
             "breakdown TEXT DEFAULT '{}'",
             "ai_evaluated INTEGER DEFAULT 0",
             "ai_raw_score INTEGER DEFAULT NULL",
+            "det_score INTEGER DEFAULT NULL",
             "media TEXT DEFAULT ''",
             "search_blob TEXT DEFAULT ''",
             "operator_note TEXT DEFAULT ''",
@@ -602,8 +604,10 @@ class Store:
         criteria: list[str] | None = None,
         breakdown: dict | None = None,
         raw_ai_score: int | None = None,
+        det_score: int | None = None,
     ):
         raw_val = int(raw_ai_score if raw_ai_score is not None else score)
+        det_val = int(det_score) if det_score is not None else None
         criteria_json = json.dumps([c for c in (criteria or []) if c], ensure_ascii=False)
         with _DB_WRITE_LOCK:
             cur_row = self.c.execute(
@@ -626,18 +630,37 @@ class Store:
                 breakdown_json = json.dumps(breakdown, ensure_ascii=False)
                 self.c.execute(
                     """UPDATE items
-                    SET score=?, ai_raw_score=?, axis=?, place=?, ai_reason=?, wa_brief=?, scope=?, criteria=?, breakdown=?, search_blob=?, ai_evaluated=1
+                    SET score=?, ai_raw_score=?, det_score=COALESCE(?, det_score), axis=?, place=?, ai_reason=?, wa_brief=?, scope=?, criteria=?, breakdown=?, search_blob=?, ai_evaluated=1
                     WHERE uid=?""",
-                    (int(score), raw_val, axis, place, reason, wa_brief, scope or "", criteria_json, breakdown_json, blob_val, uid),
+                    (int(score), raw_val, det_val, axis, place, reason, wa_brief, scope or "", criteria_json, breakdown_json, blob_val, uid),
                 )
             else:
                 self.c.execute(
                     """UPDATE items
-                    SET score=?, ai_raw_score=?, axis=?, place=?, ai_reason=?, wa_brief=?, scope=?, criteria=?, search_blob=?, ai_evaluated=1
+                    SET score=?, ai_raw_score=?, det_score=COALESCE(?, det_score), axis=?, place=?, ai_reason=?, wa_brief=?, scope=?, criteria=?, search_blob=?, ai_evaluated=1
                     WHERE uid=?""",
-                    (int(score), raw_val, axis, place, reason, wa_brief, scope or "", criteria_json, blob_val, uid),
+                    (int(score), raw_val, det_val, axis, place, reason, wa_brief, scope or "", criteria_json, blob_val, uid),
                 )
             self.c.commit()
+
+    def get_turn_feedback_examples(self, limit: int = 6) -> list[dict]:
+        """Return recent operator-curated items (dispatched/dismissed/manual override) as few-shot calibration examples."""
+        lim = max(1, min(12, int(limit)))
+        rows = self.c.execute(
+            """SELECT title, score, status, criteria FROM items
+            WHERE status IN ('dispatched', 'dismissed')
+               OR criteria LIKE '%Ajuste táctico de guardia%'
+            ORDER BY datetime(CASE WHEN published_at != '' THEN published_at ELSE created_at END) DESC
+            LIMIT ?""",
+            (lim,),
+        ).fetchall()
+        out = []
+        for r in rows:
+            st = r["status"] or ""
+            if "Ajuste táctico de guardia" in (r["criteria"] or ""):
+                st = "ajuste_manual"
+            out.append({"title": _clean_html_text(r["title"] or ""), "score": int(r["score"] or 0), "status": st})
+        return out
 
     def update_item_status(self, uid: str, status: str, operator: str = "") -> bool:
         """Persist patrol workflow state ('detected', 'reviewed', 'dispatched', 'published', 'dismissed')."""

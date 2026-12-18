@@ -87,10 +87,12 @@ _SYSTEM_PROMPT = (
     "disparos o enfrentamiento armado en Coahuila (deben recibir score `100`, CRÍTICO MÁXIMO). NUNCA bajes por debajo de `86-98` "
     "terrorismo/explosivos, Alerta Amber/Protocolo Alba/menor desaparecido, "
     "pornografía infantil/CSAM, secuestro, financiera fraudulenta en Coahuila o filtración masiva/ransomware.\n"
-    "- OBJETIVOS TOP DE GUARDIA: Toda nota que mencione a **Ricardo Mejía Berdeja ('Tigre Mejía'), Tania Flores, "
+    "- OBJETIVOS TOP DE GUARDIA (ESTRATIFICADO): Si la nota menciona a **Ricardo Mejía Berdeja ('Tigre Mejía'), Tania Flores, "
     "Antonio 'Tony' Flores, o Comandantes / Mandos Estatales de Coahuila (Comandante Jaguar, Capitán Hugo, "
-    "Comandante Varela, Federico Fernández, mandos de Policía Estatal)** DEBE permanecer en **`88-96` (CRÍTICO)**; "
-    "NUNCA la rebajes por ser opinión, grilla o seguimiento político.\n"
+    "Comandante Varela, Federico Fernández)** — SIN confundir homónimos extranjeros (ej. Ricardo Mejía Cano / Colombia): "
+    "(a) Proceso penal, denuncia, despido por mordidas, abuso o hecho violento activo -> `85-94`; "
+    "(b) Disputa/columna política sin delito activo -> `68-78`; "
+    "(c) Informe anual, balance de seguridad, reconocimiento institucional o saludo personal -> `58-68` (NO 85+).\n"
     "- Si la nota viene en inglés (BleepingComputer, CISA, Unit42, Talos, Ransomware.live, etc.), tradúcela "
     "y sintetízala en ESPAÑOL operativo mexicano conservando el CVE, grupo de ransomware o plataforma afectada.\n\n"
     "ESTILO OPERATIVO SIN RELLENO (PROHIBIDO SONAR A IA):\n"
@@ -320,7 +322,13 @@ def _extract_json_array(raw_text: str) -> list[dict[str, Any]]:
     text = (raw_text or "").strip()
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.I | re.S).strip()
-    data = json.loads(text)
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        m = re.search(r"\[.*\]", text, flags=re.S)
+        if not m:
+            raise
+        data = json.loads(m.group(0))
     if isinstance(data, dict):
         for k in ("items", "results", "evaluations", "data"):
             if isinstance(data.get(k), list):
@@ -343,6 +351,25 @@ def _is_retryable_exc(exc: Exception) -> bool:
     return False
 
 
+_GEMINI_RESPONSE_SCHEMA = {
+    "type": "ARRAY",
+    "items": {
+        "type": "OBJECT",
+        "properties": {
+            "uid": {"type": "STRING"},
+            "score": {"type": "INTEGER"},
+            "scope": {"type": "STRING"},
+            "criteria": {"type": "ARRAY", "items": {"type": "STRING"}},
+            "axis": {"type": "STRING"},
+            "place": {"type": "STRING"},
+            "reason": {"type": "STRING"},
+            "wa_brief": {"type": "STRING"},
+        },
+        "required": ["uid", "score", "scope", "axis", "place", "reason", "wa_brief"],
+    },
+}
+
+
 def _call_gemini(prompt_json: str, api_key: str, model: str) -> list[dict[str, Any]]:
     candidates = [model] + [m for m in _GEMINI_FALLBACK_MODELS if m != model]
     payload = {
@@ -351,6 +378,7 @@ def _call_gemini(prompt_json: str, api_key: str, model: str) -> list[dict[str, A
         "generationConfig": {
             "temperature": 0.1,
             "responseMimeType": "application/json",
+            "responseSchema": _GEMINI_RESPONSE_SCHEMA,
         },
     }
     last_exc: Exception | None = None
@@ -442,11 +470,19 @@ def _eval_with_provider(
     batch_size: int,
     cfg: dict[str, Any] | None = None,
     on_chunk: Callable[[dict[str, dict[str, Any]]], None] | None = None,
+    feedback_examples: list[dict[str, Any]] | None = None,
 ) -> dict[str, dict[str, Any]]:
     results: dict[str, dict[str, Any]] = {}
     items_by_uid = {it["uid"]: it for it in items}
     cfg_dict = cfg or {}
     det_cache = {it["uid"]: _det_baseline(it, cfg_dict) for it in items}
+    fb_prefix = ""
+    if feedback_examples:
+        fb_lines = [
+            f"- [{ex.get('status') or 'ajuste'}] score={ex.get('score')} | {(ex.get('title') or '')[:90]}"
+            for ex in feedback_examples[:6]
+        ]
+        fb_prefix = "EJEMPLOS REALES DEL TURNO (calibración reciente):\n" + "\n".join(fb_lines) + "\n\nEVALÚA:\n"
     for idx, start in enumerate(range(0, len(items), batch_size)):
         if idx > 0 and len(items) > batch_size:
             time.sleep(0.45)
@@ -466,7 +502,7 @@ def _eval_with_provider(
                     "summary": (it.get("summary") or "")[:380],
                 }
             )
-        prompt_json = json.dumps(compact, ensure_ascii=False)
+        prompt_json = fb_prefix + json.dumps(compact, ensure_ascii=False)
         if prov == "gemini":
             rows = _call_gemini(prompt_json, api_key, model)
         elif prov == "groq":
@@ -528,8 +564,13 @@ def _eval_with_provider(
                 raw_scope = det_scope
             raw_criteria = row.get("criteria") if isinstance(row.get("criteria"), list) else det_criteria
 
+            # Outlier damping when AI drifts wildly (>=28 pts) from calibrated deterministic baseline
+            if abs(raw_score - det_score) >= 28 and 18 < det_score < 95:
+                reconciled_ai = int(round(0.55 * raw_score + 0.45 * det_score))
+            else:
+                reconciled_ai = raw_score
             score, scope, criteria = compute_hybrid_score(
-                ai_score=raw_score,
+                ai_score=reconciled_ai,
                 det_score=det_score,
                 title=item_title,
                 summary=item_summary,
@@ -560,6 +601,7 @@ def _eval_with_provider(
             ev_obj = {
                 "score": score,
                 "raw_ai_score": raw_score,
+                "det_score": det_score,
                 "scope": scope,
                 "criteria": criteria,
                 "breakdown": breakdown,
@@ -581,6 +623,7 @@ def evaluate_batch(
     cfg: dict[str, Any] | None = None,
     batch_size: int = 15,
     on_chunk: Callable[[dict[str, dict[str, Any]]], None] | None = None,
+    feedback_examples: list[dict[str, Any]] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Evaluate items via configured AI providers with automatic fallback and chunked persistence."""
     providers = list_configured_providers(cfg)
@@ -596,7 +639,14 @@ def evaluate_batch(
         label = PROVIDER_DEFAULTS[prov]["label"]
         try:
             res = _eval_with_provider(
-                prov, api_key, model, remaining, batch_size, cfg=cfg, on_chunk=on_chunk
+                prov,
+                api_key,
+                model,
+                remaining,
+                batch_size,
+                cfg=cfg,
+                on_chunk=on_chunk,
+                feedback_examples=feedback_examples,
             )
             collected.update(res)
             _PROVIDER_STATUS[prov] = {
