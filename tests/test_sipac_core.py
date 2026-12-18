@@ -65,6 +65,54 @@ class ScoreCoreTests(unittest.TestCase):
         self.assertEqual(it.axis, "Cibernéticas MX")
         self.assertLess(s, 68)
 
+    def test_ricardo_mejia_colombia_homonym_not_top_guard(self):
+        it = Item(
+            uid="t_mejia_co",
+            source="X / Twitter — Ricardo Mejía Berdeja en X",
+            title='"¿Se equivocó De la Espriella con Fedegan?" Por: Ricardo Mejía Cano, gerente de Saladejuntas Consultores',
+            url="https://x.com/test/status/1",
+            summary="Opinión sobre ganadería en Colombia.",
+            tags=["X", "coahuila_native"],
+        )
+        s = score_item(it, {})
+        self.assertLess(s, 70)
+
+    def test_federico_informe_pr_capped_below_critical(self):
+        it = Item(
+            uid="t_ff_pr",
+            source="El Coahuilense",
+            title="Presenta Federico Fernández su segundo informe de gestión y reporta 745 cateos coordinados",
+            url="https://example.com/informe",
+            summary="Reconoce Manolo Jiménez labor de Federico Fernández al frente de Fiscalía de Coahuila.",
+            tags=["WebRSS", "Coahuila", "coahuila_native"],
+        )
+        s = score_item(it, {})
+        self.assertLessEqual(s, 74)
+
+    def test_cisa_ransomware_active_exploitation_high(self):
+        it = Item(
+            uid="t_cisa_rw",
+            source="Web RSS — BleepingComputer",
+            title="CISA: Ransomware gangs now exploiting VMware auth bypass flaw",
+            url="https://example.com/cisa",
+            summary="Active exploitation observed targeting enterprise servers.",
+            tags=["WebRSS", "Ciberseguridad", "cyber_intel"],
+        )
+        s = score_item(it, {})
+        self.assertGreaterEqual(s, 88)
+
+    def test_narcomanta_coahuila_authority_alert(self):
+        it = Item(
+            uid="t_narco",
+            source="Web RSS — Coahuila",
+            title="Exhiben a Manolo Jiménez en presuntas narcomantas colocadas en Culiacán",
+            url="https://example.com/manta",
+            summary="Reportan mensajes dirigidos al gobernador de Coahuila.",
+            tags=["WebRSS", "Coahuila", "coahuila_native"],
+        )
+        s = score_item(it, {})
+        self.assertGreaterEqual(s, 80)
+
     def test_shooting_school_threat_escalates_to_100(self):
         it = Item(
             uid="t_shoot_100",

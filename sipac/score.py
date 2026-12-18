@@ -960,6 +960,20 @@ _INSTITUTIONAL_PR_MED = (
     "informe de seguridad",
     "presentamos los resultados",
     "fortalecieron las acciones",
+    "segundo informe",
+    "primer informe",
+    "informe de gestion",
+    "cifra historica a la baja",
+    "baja historica en homicidios",
+    "cero secuestros en coahuila",
+    "reconoce manolo jimenez labor",
+    "construimos la mejor fiscalia",
+    "la mejor fiscalia",
+    "nadie por encima de la ley",
+    "resultados en materia de seguridad",
+    "presenta su informe",
+    "expo coahuila",
+    "rodeo de manolo",
     "presencia policial y videovigilancia refuerzan",
     "asegura tenerlos todos resueltos",
     "encabeza gobernador la",
@@ -1730,7 +1744,11 @@ def matches_top_guard_target(
     if has_coah_anchor is None:
         has_coah_anchor, _ = has_explicit_coahuila_anchor(title, summary)
 
-    if any(_matches_rule_needle(norm_txt, k) for k in ("ricardo mejia", "mejia berdeja", "tigre mejia", "tigremejia")):
+    is_colombian_mejia = any(
+        k in norm_txt
+        for k in ("ricardo mejia cano", "fedegan", "de la espriella", "saladejuntas", "petro", "bogota")
+    )
+    if not is_colombian_mejia and any(_matches_rule_needle(norm_txt, k) for k in ("ricardo mejia", "mejia berdeja", "tigre mejia", "tigremejia")):
         return True, "Objetivo Top: Ricardo Mejía", "text_named"
     if any(_matches_rule_needle(norm_txt, k) for k in ("tania flores", "tania vanessa flores")):
         return True, "Objetivo Top: Tania Flores", "text_named"
@@ -2341,7 +2359,15 @@ def apply_calibration_guards(
                 is_editorial_cyber = any(_matches_rule_needle(norm_content, k) for k in _CYBER_NON_INCIDENT_EDITORIAL)
                 is_coah_cyber_place = (not is_cyber_mx) and (place in COAHUILA_MUNICIPALITIES)
                 has_mx_cyber_rel = is_cyber_mx or is_coah_cyber_place or any(_matches_rule_needle(norm_content, k) for k in _CYBER_MX_RELEVANCE)
-                is_active_worm_zero = any(_matches_rule_needle(norm_content, k) for k in ("self-spreading worm", "actively exploited", "zero-day", "0-day", "cisa kev", "remote code execution", "rce"))
+                is_active_worm_zero = any(
+                    _matches_rule_needle(norm_content, k)
+                    for k in (
+                        "self-spreading worm", "actively exploited", "zero-day", "0-day",
+                        "cisa kev", "remote code execution", "rce", "now exploiting",
+                        "ransomware gangs now", "ransomware gangs using", "exploited in zero-day",
+                        "exploited in the wild", "auth bypass flaw",
+                    )
+                )
                 is_widely_exploited_breach = any(_matches_rule_needle(norm_content, k) for k in ("widely targeted", "active exploitation", "nemesiis")) and any(_matches_rule_needle(norm_content, k) for k in ("data breach", "exploited", "steal customer", "credentials"))
                 is_massive_breach = (
                     any(_matches_rule_needle(norm_content, k) for k in ("million", "millones", "1.7m", "passport", "identity data", "payroll", "supply chain attack", "leaked database"))
@@ -2801,7 +2827,12 @@ def apply_calibration_guards(
             has_mx_c = is_cyber_mx or is_coah_c or any(_matches_rule_needle(norm_content, k) for k in _CYBER_MX_RELEVANCE)
             is_active_zero_c = any(
                 _matches_rule_needle(norm_content, k)
-                for k in ("self-spreading worm", "actively exploited", "zero-day", "0-day", "cisa kev", "remote code execution", "rce")
+                for k in (
+                    "self-spreading worm", "actively exploited", "zero-day", "0-day",
+                    "cisa kev", "remote code execution", "rce", "now exploiting",
+                    "ransomware gangs now", "ransomware gangs using", "exploited in zero-day",
+                    "exploited in the wild", "auth bypass flaw",
+                )
             )
             is_widely_c = any(_matches_rule_needle(norm_content, k) for k in ("widely targeted", "active exploitation", "nemesiis")) and any(_matches_rule_needle(norm_content, k) for k in ("data breach", "exploited", "steal customer", "credentials"))
             is_massive_c = any(
@@ -2878,9 +2909,17 @@ def apply_calibration_guards(
         has_real_crisis = has_hard_crime or any(
             _matches_rule_needle(norm_content, k)
             for k in (
-                "causa penal", "penal femenil", "proceso penal", "tortura", "cateo",
+                "causa penal", "penal femenil", "proceso penal", "tortura",
                 "detencion", "detienen", "abuso", "fosas", "amenaza",
                 "orden de aprehension", "extorsion", "armas", "droga", "capturan",
+                "dan de baja", "mordidas", "vinculan a proceso",
+            )
+        )
+        is_pol_dispute_only = any(
+            _matches_rule_needle(norm_content, k)
+            for k in (
+                "pide auditoria", "expo coahuila", "rodeo de manolo", "regreso a medias",
+                "ausente", "columna", "opinion", "carta abierta", "invitacion",
             )
         )
         if not is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
@@ -2888,6 +2927,18 @@ def apply_calibration_guards(
             score = max(62, min(score if score >= 62 else 65, 68))
             scope_norm = "Informativo"
             crit_list.insert(0, "Boletín / Informe de Mando")
+        elif is_pol_top_target and is_pol_dispute_only and not has_real_crisis:
+            score = max(68, min(score if score >= 68 else 74, 78))
+            scope_norm = "Colectivo"
+            crit_list.insert(0, "Seguimiento Político Top Guardia")
+            if top_guard_label and top_guard_label not in crit_list:
+                crit_list.insert(0, top_guard_label)
+        elif is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
+            score = max(64, min(score if score >= 64 else 70, 74))
+            scope_norm = "Informativo"
+            crit_list.insert(0, "Declaración / Seguimiento Top Guardia")
+            if top_guard_label and top_guard_label not in crit_list:
+                crit_list.insert(0, top_guard_label)
         else:
             has_security_context = has_crisis_or_penal or any(
                 _matches_rule_needle(norm_content, k)
@@ -2897,35 +2948,52 @@ def apply_calibration_guards(
                 has_coah_anchor and any(_matches_rule_needle(norm_title, k) for k in PRIORITY_GUARD_COMMANDER_TERMS)
             )
             if top_guard_kind == "source" and not has_crisis_or_penal:
-                score = 85 + (2 if has_security_context else 0) + (1 if len(title.strip()) > 28 else 0)
-            elif in_headline and has_crisis_or_penal:
+                score = 80 + (2 if has_security_context else 0) + (1 if len(title.strip()) > 28 else 0)
+            elif in_headline and has_real_crisis:
                 score = (
-                    93
+                    90
                     + (1 if place in COAHUILA_MUNICIPALITIES else 0)
-                    + (1 if has_hard_crime else 0)
+                    + (2 if has_hard_crime else 0)
                     + (1 if len(title.strip()) > 30 else 0)
                 )
             elif is_pol_top_target:
                 score = (
-                    87
+                    84
                     + (1 if in_headline else 0)
                     + (1 if place in COAHUILA_MUNICIPALITIES else 0)
-                    + (1 if has_security_context else 0)
+                    + (2 if has_real_crisis else 0)
                 )
             else:
                 score = (
-                    89
+                    84
                     + (1 if in_headline else 0)
                     + (1 if place in COAHUILA_MUNICIPALITIES else 0)
-                    + (1 if has_security_context else 0)
+                    + (2 if has_real_crisis else 0)
                 )
-            score = min(96, max(85, score))
+            score = min(94, max(78, score))
             if scope_norm in ("Informativo", "Individual"):
                 scope_norm = "Colectivo"
             if top_guard_label and top_guard_label not in crit_list:
                 crit_list.insert(0, top_guard_label)
             if "Objetivo Top Guardia" not in crit_list:
                 crit_list.insert(0, "Objetivo Top Guardia")
+
+    # Guard 8B: Coahuila Narcomanta & Official Local Extortion/Fraud Alerts
+    if any(k in norm_content for k in ("narcomanta", "narcomantas")) and (
+        has_coah_anchor or any(k in norm_content for k in ("manolo jimenez", "federico fernandez", "coahuila"))
+    ):
+        score = max(score, 85)
+        scope_norm = "Masivo"
+        if "Alerta: Narcomanta Coahuila" not in crit_list:
+            crit_list.insert(0, "Alerta: Narcomanta Coahuila")
+    elif place in COAHUILA_MUNICIPALITIES and any(
+        k in norm_content for k in ("fiscalia alerta", "ssp alerta", "policia cibernetica alerta")
+    ) and any(k in norm_content for k in ("extorsion", "extorsiones", "fraude", "llamadas telefonicas")):
+        score = max(score, 82)
+        if scope_norm in ("Informativo", "Individual"):
+            scope_norm = "Colectivo"
+        if "Alerta Oficial Local: Extorsión/Fraude" not in crit_list:
+            crit_list.insert(0, "Alerta Oficial Local: Extorsión/Fraude")
 
     # Guard 9: Strict Coahuila Territorial Gate (non-cyber MUST mention Coahuila or a Coahuila municipality/anchor)
     if not is_cyber_item and not has_coah_anchor and not is_top_guard:
