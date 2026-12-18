@@ -1028,7 +1028,7 @@ def extract_victim_and_evidence_metrics(norm_content: str) -> dict[str, int]:
     headcount = 1
     for m in re.finditer(
         r"\b([2-9]|[1-9]\d+|dos|ambos|ambas|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|decenas|cientos|miles|varios|varias|multiples)\s+"
-        r"(?:detenid|personas|victimas|lesionad|herid|menores|ninos|ninas|mujeres|hombres|jovenes|muertos|fallecid|cuerpos|afectad|defraudad|alumnos|estudiantes|familias|ciudadanos|empleadas|comerciantes|pacientes)",
+        r"(?:detenid|personas|victimas|lesionad|herid|menores|ninos|ninas|mujeres|hombres|jovenes|muertos|fallecid|cuerpos|afectad|defraudad|alumnos|estudiantes|familias|ciudadanos|empleadas|comerciantes|pacientes|maestros|jubilados|ahorradores|trabajadores|clientes|inversionistas|socios)",
         norm_content,
     ):
         tok = m.group(1)
@@ -1040,10 +1040,20 @@ def extract_victim_and_evidence_metrics(norm_content: str) -> dict[str, int]:
         k in norm_content
         for k in (
             "tres muertos",
+            "cuatro muertos",
+            "cinco muertos",
             "tres personas sin vida",
             "mujer embarazada y dos menores",
             "comerciantes denuncian",
             "empleadas",
+            "maestros jubilados",
+            "ahorradores",
+            "decenas de victimas",
+            "cientos de victimas",
+            "cien denuncias",
+            "100 denuncias",
+            "multiples victimas",
+            "decenas de denuncias",
         )
     ):
         headcount = max(headcount, 3)
@@ -2175,13 +2185,32 @@ def apply_calibration_guards(
         _matches_rule_needle(norm_content, k)
         for k in ("alerta amber", "protocolo alba", "comision de busqueda")
     )
+    has_violent_death_override = any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("asesinato", "homicidio", "necropsia", "feminicidio", "ejecutado", "hallan sin vida", "localizan sin vida", "hallan cuerpo")
+    )
     is_non_human_missing = (
         any(_matches_rule_needle(norm_content, k) for k in _NON_HUMAN_MISSING_TERMS)
         and not has_official_search
+        and not has_hard_crime
+        and not has_violent_death_override
+        and any(
+            _matches_rule_needle(norm_content, k)
+            for k in ("se perdio", "extravia", "extraviad", "mascota", "perrito", "gatito", "lomito", "se busca", "desaparecid", "buscan a ")
+        )
+    )
+    is_cultural_search_call = any(
+        _matches_rule_needle(norm_content, k)
+        for k in (
+            "memoria historica", "reconstruir la memoria", "documental", "casting",
+            "testimonios", "participar en", "vacantes", "buscan talento", "bolsa de trabajo",
+            "cronistas", "relatos historicos",
+        )
     )
     is_active_missing_coah = (
         not is_resolved_missing
         and not is_non_human_missing
+        and not is_cultural_search_call
         and (not is_external or ext_mentions_coah)
         and (place in COAHUILA_MUNICIPALITIES or place == "COAHUILA" or has_coah_anchor)
         and any(
@@ -2577,6 +2606,9 @@ def apply_calibration_guards(
                 "volcadura",
                 "choca contra",
                 "choque",
+                "impacto frontal",
+                "autobus",
+                "contra trailer",
                 "ferrocarril",
                 "locomotora",
                 "vias del tren",
@@ -2599,7 +2631,16 @@ def apply_calibration_guards(
     )
     if is_traffic_only and has_coah_anchor:
         is_minor_victim = any(_matches_rule_needle(norm_content, k) for k in ("menor de", "nino", "nina", "camino a la escuela", "hija de 9"))
-        has_death = any(_matches_rule_needle(norm_content, k) for k in ("muere", "mueren", "fallece", "fallecio", "fallecieron", "fallecida", "sin vida", "pierde la vida", "perdieron la vida", "murio", "deja tres", "tres muertos", "fatal accidente", "fallecido en fatal"))
+        has_death = any(
+            _matches_rule_needle(norm_content, k)
+            for k in (
+                "muere", "mueren", "muerto", "muertos", "fallece", "fallecio",
+                "fallecieron", "fallecida", "fallecido", "fallecidos", "sin vida",
+                "pierde la vida", "perdieron la vida", "murio", "deja tres",
+                "tres muertos", "cuatro muertos", "cinco muertos", "fatal accidente",
+                "fallecido en fatal", "victimas mortales", "victima mortal",
+            )
+        )
         has_injured = any(_matches_rule_needle(norm_content, k) for k in ("lesionad", "herid", "hospitalizad", "prensado", "carambola", "al hospital"))
         has_flee = any(_matches_rule_needle(norm_content, k) for k in ("fuga", "huyo", "escapa", "intencional", "abuelita"))
         if (metrics["headcount"] >= 3 and has_death) or (metrics["headcount"] >= 10 and has_injured):
@@ -2724,9 +2765,28 @@ def apply_calibration_guards(
         and not is_political
         and not is_opinion
     )
+    is_police_chief_misconduct = (
+        any(
+            _matches_rule_needle(norm_content, k)
+            for k in (
+                "exdirector de policia", "exdirector de la policia", "director de la policia",
+                "director de policia", "exmando policiaco", "exmando policial",
+                "mando policial", "director de seguridad",
+            )
+        )
+        and any(
+            _matches_rule_needle(norm_content, k)
+            for k in ("violacion", "abuso sexual", "detienen", "destituyen", "imputan", "vinculan", "prision", "acoso")
+        )
+    )
+    if is_police_chief_misconduct and has_coah_anchor:
+        score = max(score, 84)
+        scope_norm = "Colectivo"
+        if "Conducta grave de mando policial" not in crit_list:
+            crit_list.insert(0, "Conducta grave de mando policial")
     if is_urgent_missing_life and not is_external:
         score = max(score, 90 if "captaron huyendo" in norm_content else 88)
-    if scope_norm == "Individual" and not (is_urgent_missing_life or is_active_kidnap or is_top_guard or is_minor_fire_death):
+    if scope_norm == "Individual" and not (is_urgent_missing_life or is_active_kidnap or is_top_guard or is_minor_fire_death or is_police_chief_misconduct):
         score = min(score, 82)
         if not any("individual" in c.lower() for c in crit_list):
             crit_list.append("Hecho individual (tope Alto)")
@@ -2837,7 +2897,11 @@ def apply_calibration_guards(
             is_widely_c = any(_matches_rule_needle(norm_content, k) for k in ("widely targeted", "active exploitation", "nemesiis")) and any(_matches_rule_needle(norm_content, k) for k in ("data breach", "exploited", "steal customer", "credentials"))
             is_massive_c = any(
                 _matches_rule_needle(norm_content, k)
-                for k in ("million", "millones", "1.7m", "passport", "identity data", "payroll", "supply chain attack", "leaked database", "financiera fraudulenta", "montadeudas")
+                for k in (
+                    "million", "millones", "1.7m", "passport", "identity data", "payroll",
+                    "supply chain attack", "leaked database", "financiera fraudulenta",
+                    "montadeudas", "desaparece financiera", "fraude a maestros", "con sus ahorros",
+                )
             )
             is_breach_c = any(
                 _matches_rule_needle(norm_content, k)
@@ -2920,6 +2984,8 @@ def apply_calibration_guards(
             for k in (
                 "pide auditoria", "expo coahuila", "rodeo de manolo", "regreso a medias",
                 "ausente", "columna", "opinion", "carta abierta", "invitacion",
+                "que bonita foto", "confio plenamente", "bendiciones", "siempre contigo",
+                "feliz cumpleanos", "orgullosamente", "pronto estaras libre",
             )
         )
         if not is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
@@ -2948,7 +3014,7 @@ def apply_calibration_guards(
                 has_coah_anchor and any(_matches_rule_needle(norm_title, k) for k in PRIORITY_GUARD_COMMANDER_TERMS)
             )
             if top_guard_kind == "source" and not has_crisis_or_penal:
-                score = 80 + (2 if has_security_context else 0) + (1 if len(title.strip()) > 28 else 0)
+                score = 70 + (2 if has_security_context else 0) + (1 if len(title.strip()) > 28 else 0)
             elif in_headline and has_real_crisis:
                 score = (
                     90
@@ -2970,7 +3036,7 @@ def apply_calibration_guards(
                     + (1 if place in COAHUILA_MUNICIPALITIES else 0)
                     + (2 if has_real_crisis else 0)
                 )
-            score = min(94, max(78, score))
+            score = min(94, max(70, score))
             if scope_norm in ("Informativo", "Individual"):
                 scope_norm = "Colectivo"
             if top_guard_label and top_guard_label not in crit_list:
@@ -2987,8 +3053,8 @@ def apply_calibration_guards(
         if "Alerta: Narcomanta Coahuila" not in crit_list:
             crit_list.insert(0, "Alerta: Narcomanta Coahuila")
     elif place in COAHUILA_MUNICIPALITIES and any(
-        k in norm_content for k in ("fiscalia alerta", "ssp alerta", "policia cibernetica alerta")
-    ) and any(k in norm_content for k in ("extorsion", "extorsiones", "fraude", "llamadas telefonicas")):
+        k in norm_content for k in ("fiscalia alerta", "ssp alerta", "policia cibernetica alerta", "alertan por fraude")
+    ) and any(k in norm_content for k in ("extorsion", "extorsiones", "fraude", "fraudes", "llamadas telefonicas", "multas de transito", "rentas de cabanas")):
         score = max(score, 82)
         if scope_norm in ("Informativo", "Individual"):
             scope_norm = "Colectivo"

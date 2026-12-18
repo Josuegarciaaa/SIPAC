@@ -113,6 +113,42 @@ class ScoreCoreTests(unittest.TestCase):
         s = score_item(it, {})
         self.assertGreaterEqual(s, 80)
 
+    def test_cultural_search_not_missing_person(self):
+        it = Item(
+            uid="t_cult_search",
+            source="El Coahuilense",
+            title="Buscan a adultos mayores para reconstruir la memoria histórica de Saltillo rumbo a su aniversario",
+            url="https://example.com/memoria",
+            summary="Convocatoria cultural para recopilar relatos históricos y testimonios en Saltillo.",
+            tags=["WebRSS", "Coahuila", "coahuila_native"],
+        )
+        s = score_item(it, {})
+        self.assertLess(s, 50)
+
+    def test_murder_with_pet_word_not_downgraded(self):
+        it = Item(
+            uid="t_murder_gato",
+            source="Facebook — Noticias PN",
+            title="#PiedrasNegras | Confirman asesinato de un sexagenario en la colonia Morelos",
+            url="https://example.com/asesinato",
+            summary="La necropsia confirmó la causa de muerte; salió en una bicicleta y hallaron un gato cerca.",
+            tags=["Facebook", "coahuila_native"],
+        )
+        s = score_item(it, {})
+        self.assertGreaterEqual(s, 65)
+
+    def test_collective_fatal_bus_crash_is_critical(self):
+        it = Item(
+            uid="t_crash_fatal",
+            source="Web RSS — Saltillo",
+            title="Impacto frontal de autobús contra tráiler deja 5 muertos y 11 lesionados en la Saltillo-Zacatecas",
+            url="https://example.com/choque",
+            summary="Cuerpos de rescate acuden al accidente vial múltiple en carretera a Saltillo.",
+            tags=["WebRSS", "Coahuila", "coahuila_native"],
+        )
+        s = score_item(it, {})
+        self.assertGreaterEqual(s, 85)
+
     def test_shooting_school_threat_escalates_to_100(self):
         it = Item(
             uid="t_shoot_100",
