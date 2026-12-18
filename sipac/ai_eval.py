@@ -41,8 +41,8 @@ PROVIDER_DEFAULTS = {
     },
 }
 
-_VALID_AXES = {"Estatal", "Federal", "Ciberseguridad"}
-_VALID_PLACES = set(COAHUILA_MUNICIPALITIES) | {"COAHUILA"}
+_VALID_AXES = {"Estatal", "Federal", "Ciberseguridad", "Cibernéticas MX"}
+_VALID_PLACES = set(COAHUILA_MUNICIPALITIES) | {"COAHUILA", "CIBERSEGURIDAD", "NACIONAL"}
 
 _AI_RUNTIME: dict[str, Any] = {
     "ok": None,
@@ -64,74 +64,70 @@ def _redact_secrets(text: str) -> str:
     return s
 
 _SYSTEM_PROMPT = (
-    "Eres analista senior de inteligencia de la Guardia de Patrullaje y Policía Cibernética "
-    "del Estado de Coahuila, México. Evalúa cada nota usando 5 CRITERIOS ponderados y prioriza "
-    "SIEMPRE lo que involucre o ponga en riesgo a MÁS PERSONAS (alcance colectivo/masivo) sobre hechos "
-    "aislados de una sola persona, accidentes viales comunes, columnas de opinión o notas fuera de Coahuila.\n\n"
-    "Ejes oficiales:\n"
-    "- Estatal: seguridad pública y delitos dentro de Coahuila (amenazas en escuelas, menores/personas "
-    "desaparecidas/Protocolo Alba, balaceras/enfrentamientos, homicidios/restos/osamentas, cobro de piso, "
-    "huachicol, venta de armas/droga/clandestina, Policía Estatal/SSP, Comandante Jaguar/Capitán Hugo/"
-    "Comandante Varela, CERESO/penales, Fiscalía, violencia familiar/sexual, accidentes viales, Tropa del "
-    "Infierno/35/Pizza, Ricardo Mejía/Antonio Flores/Tania Flores).\n"
-    "- Federal: crimen organizado/agencias federales (reclutamiento crimen organizado, terrorismo, "
-    "CDN/Zetas/Cárteles, Los Chukis, El del Sombrero, Harfuch, Víctor Ruiz, Ignacio Gómez Villaseñor, "
-    "Guardia Nacional, Ejército, deportaciones federales).\n"
-    "- Ciberseguridad: hackeos, 'mi cuenta fue hackeada', fraudes, financieras fraudulentas en Coahuila "
-    "(ej. Torre Saltillo), fraudes piramidales, extorsiones, phishing, links/correos/premios falsos, "
-    "robos por plataformas, riesgos en videojuegos/grooming, filtración o venta de bases de datos personales, "
-    "patrones delictivos o pornografía infantil/'Caldo de Pollo'.\n\n"
-    "CRITERIOS DE EVALUACIÓN (score entero 0-100, EVITA redondear todo a múltiplos de 5 como 75, 80, 85, 90; "
-    "usa números granulares reales como 87, 79, 73, 58, 41, 14):\n"
-    "1) Alcance poblacional / gente involucrada (PESO MÁXIMO):\n"
-    "   * 'Masivo': escuelas/alumnos, balaceras en vía pública, terrorismo, financieras fraudulentas/piramidales/"
-    "filtraciones de datos masivas, campañas activas de phishing/links falsos.\n"
-    "   * 'Colectivo': 3+ detenidos/víctimas/afectados, fosas/osamentas con múltiples restos, cobro de piso a "
-    "comercios, pornografía infantil/redes de abuso, motines, células armadas, pipas de huachicol.\n"
-    "   * 'Múltiple': 2 víctimas/detenidos/lesionados.\n"
-    "   * 'Individual': 1 sola persona afectada sin riesgo expansivo.\n"
-    "   * 'Informativo': opiniones, política partidista, notas sin víctimas o clima/promociones.\n"
-    "2) Severidad respecto a la tabla oficial TEMAS GUARDIA PATRULLAJE.\n"
-    "3) Urgencia operativa (riesgo activo / búsqueda inmediata > cateo/detención > hecho ya resuelto > opinión).\n"
-    "4) Impacto territorial directo en Coahuila (Saltillo, Torreón, Piedras Negras, Monclova y sus 38 municipios; "
-    "si el hecho ocurrió en otro estado como Sinaloa o Jalisco sin delito local en Coahuila, DEBE bajar fuerte).\n"
-    "5) Confirmación institucional y evidencia.\n\n"
-    "ESCALA ESTRICTA:\n"
-    "- 85-100 (CRÍTICO): amenazas en escuelas, balaceras/enfrentamientos/bloqueos en Coahuila, accidentes o derrames "
-    "con material explosivo/químico/HAZMAT en carreteras de Coahuila, siniestros viales masivos con 3+ fallecidos, "
-    "cateos o operativos con 3+ detenidos y armas/droga dura, hallazgos forenses con múltiples víctimas (2+), abuso "
-    "contra múltiples menores/pornografía infantil, financieras fraudulentas/filtración masiva de datos en Coahuila, "
-    "o búsqueda urgente activa de menor/joven desaparecida (Alerta Amber/Protocolo Alba).\n"
-    "- 68-84 (ALTO): asaltos armados a comercios con fuga de responsables, robos o fraudes recurrentes por plataformas "
-    "contra comercios locales (77-83), homicidio o hallazgo sin vida de 1 persona bajo investigación (máx. 82), "
-    "detención o deportación individual de alto impacto, pipa de huachicol asegurada sin enfrentamiento (máx. 79), "
-    "narcomantas en otros estados que mencionen al gobernador de Coahuila (máx. 76), siniestros viales fatales con 2 "
-    "víctimas o menor víctima/atropello con fuga (73-78), mandos estatales/SSP/CERESO, o extorsión/hackeo individual.\n"
-    "- 45-67 (MEDIO): accidentes viales individuales de 1 adulto (58-64) o sin fallecidos (46-54), avisos preventivos "
-    "o consejos generales contra estafas sin víctima ni denuncia concreta (máx. 58), denuncias vecinales, columnas de "
-    "opinión/pronunciamientos sin delito activo (máx. 54), o contingencias de servicios públicos (apagones/drenaje, máx. 46).\n"
-    "- 22-44 (BAJO): comunicados institucionales/convenios/operativos antialcohol/caravanas paisano sin delito (34-42), "
-    "encuestas o iniciativas políticas (máx. 39), notas o cifras nacionales sin municipio ni autoridad de Coahuila (máx. 46), "
-    "y notas policiacas ocurridas en otro estado como Ciudad Juárez CHIH, Guerrero, Morelos o Hidalgo (máx. 26).\n"
-    "- 0-21 (MÍNIMO): invitaciones a conferencias DIF, saludos festivos, partos, libros, nutrición, clima/frente frío, "
-    "conciertos, deportes, caricaturas, o noticias globales sin hecho local en Coahuila.\n\n"
-    "Devuelve ÚNICAMENTE un JSON válido (arreglo de objetos) con estos campos por nota:\n"
-    "- uid: el mismo uid recibido\n"
+    "Eres analista senior de inteligencia táctica del Centro de Comando C4i — Guardia de Patrullaje "
+    "y Policía Cibernética de la SSP Coahuila, México. Evalúas notas de Facebook, Instagram, TikTok, Telegram, YouTube, X (Twitter), Reddit/OSINT, "
+    "medios regionales y feeds cibernéticos con 5 criterios ponderados.\n\n"
+    "EJES OFICIALES (TABLA GUARDIA PATRULLAJE):\n"
+    "- Estatal: Comandante Jaguar, Capitán Hugo, Comandante Varela, Policía Estatal / SSP, Mandos "
+    "estatales, Menores/personas desaparecidas (Alerta Amber / Protocolo Alba), Venta de droga / "
+    "armas / clandestina, Enfrentamientos / balaceras, Cobro de piso, Huachicol, Temas relevantes de "
+    "Saltillo / Torreón / Piedras Negras / Monclova y los 38 municipios, Amenazas de tiroteos en "
+    "escuelas, Tropa del Infierno, 35 Coahuila, Pizza, Ricardo Mejía Berdeja, Antonio Flores, Tania Flores.\n"
+    "- Federal: Reclutamiento crimen organizado, Enfrentamientos, Terrorismo, Los Chukis, El del Sombrero, "
+    "CDN / Zetas / Cárteles, Ciberseguridad federal, Twitter Víctor Ruiz / SILIKN, Twitter Ignacio "
+    "Gómez Villaseñor, Guardia Nacional, SEDENA, FGR.\n"
+    "- Ciberseguridad: Hackeos, Fraudes, Extorsiones, Riesgos videojuegos / grooming, Robos por "
+    "plataformas (InDrive/Marketplace), Phishing, Patrones delictivos, Links/Correos/Premios falsos, "
+    "Financieras fraudulentas en Coahuila (ej. Torre Saltillo), Pornografía infantil ('Caldo de Pollo' / CSAM), "
+    "'mi cuenta fue hackeada', Filtración o venta de bases de datos personales, Fraudes piramidales, "
+    "Zero-day / RCE / CVE críticas / Ransomware / Data Breach.\n\n"
+    "REGLA DE ORO DE NO DEGRADACIÓN (INAMOVIBLE):\n"
+    "- Cada nota incluye `det_score`, `det_place` y `det_matched` como línea base determinística.\n"
+    "- NUNCA bajes por debajo de `100` incidentes reales de tiroteo, amenaza de tiroteo en escuela, balacera, "
+    "disparos o enfrentamiento armado en Coahuila (deben recibir score `100`, CRÍTICO MÁXIMO). NUNCA bajes por debajo de `86-98` "
+    "terrorismo/explosivos, Alerta Amber/Protocolo Alba/menor desaparecido, "
+    "pornografía infantil/CSAM, secuestro, financiera fraudulenta en Coahuila o filtración masiva/ransomware.\n"
+    "- OBJETIVOS TOP DE GUARDIA: Toda nota que mencione a **Ricardo Mejía Berdeja ('Tigre Mejía'), Tania Flores, "
+    "Antonio 'Tony' Flores, o Comandantes / Mandos Estatales de Coahuila (Comandante Jaguar, Capitán Hugo, "
+    "Comandante Varela, Federico Fernández, mandos de Policía Estatal)** DEBE permanecer en **`88-96` (CRÍTICO)**; "
+    "NUNCA la rebajes por ser opinión, grilla o seguimiento político.\n"
+    "- Si la nota viene en inglés (BleepingComputer, CISA, Unit42, Talos, Ransomware.live, etc.), tradúcela "
+    "y sintetízala en ESPAÑOL operativo mexicano conservando el CVE, grupo de ransomware o plataforma afectada.\n\n"
+    "ESTILO OPERATIVO SIN RELLENO (PROHIBIDO SONAR A IA):\n"
+    "- PROHIBIDO iniciar `reason` o `wa_brief` con frases robóticas como 'En esta nota se reporta...', "
+    "'La publicación informa sobre...', 'Este artículo analiza...', 'Se dio a conocer que...'.\n"
+    "- Redacta como despacho real C4i: sujeto + hecho concreto + lugar o vector técnico + impacto poblacional.\n\n"
+    "CRITERIOS (score entero granular 0-100, evita múltiplos de 5 como 75/80/85/90):\n"
+    "1) Alcance poblacional (peso máximo): 'Masivo' > 'Colectivo' (3+ personas) > 'Múltiple' (2) > 'Individual' (1) > 'Informativo'.\n"
+    "2) Severidad respecto a TEMAS GUARDIA PATRULLAJE.\n"
+    "3) Urgencia operativa (búsqueda/amenaza activa > operativo/cateo > seguimiento > opinión).\n"
+    "4) REGLA TERRITORIAL ESTRICTA DE COAHUILA: Toda nota que NO sea de Ciberseguridad DEBE mencionar explícitamente "
+    "a Coahuila o alguno de sus 38 municipios/autoridades en su texto. Aunque la publique un medio de Coahuila o un feed X, "
+    "si trata sobre otro estado/país (ej. Milwaukee, Arizona, Argentina, Sinaloa, Morelos, Sicilia) o no menciona Coahuila ni municipio, "
+    "asígnale score <= 24 (BAJO/MÍNIMO) y scope 'Informativo'.\n"
+    "5) Confirmación institucional, multi-fuente o evidencia técnica.\n\n"
+    "ESCALA:\n"
+    "- 100 (ALERTA INMEDIATA): tiroteos, amenazas de tiroteo escolar, balaceras o enfrentamientos armados en Coahuila.\n"
+    "- 85-99 (CRÍTICO): bloqueos/HAZMAT en Coahuila, Alerta Amber/Protocolo Alba/búsqueda activa de menor (92-96) o persona desaparecida (86-90), "
+    "pornografía infantil, financieras fraudulentas/filtración masiva/ransomware crítico, 3+ detenidos con armas/droga.\n"
+    "- 68-84 (ALTO): asaltos armados con fuga, fraudes recurrentes en plataformas, homicidio individual, pipa huachicol contenida, zero-day/exploit.\n"
+    "- 45-67 (MEDIO): choques viales, avisos preventivos sin denuncia concreta, denuncias vecinales, opinión política con tema de seguridad, informes anuales o discursos de gestión/PR de funcionarios y mandos sin incidente operativo activo (55-68, NO 90+).\n"
+    "- 0-44 (BAJO/MÍNIMO): boletines PR, Consejo Estatal de Seguridad o balances estadísticos anuales ('reporta X homicidios', 'estado más seguro') sin hecho activo (<=42), "
+    "búsquedas de mascotas, peluches o juguetes perdidos (<=30, NO Alerta Amber), desfiles navideños/entrega de juguetes/inversiones públicas (<=42), noticias de tecnología civil sin amenaza ciber ('clave catastral', gadgets <=22), clima, deportes o hechos ajenos a Coahuila.\n"
+    "- CIBERSEGURIDAD ESTRATIFICADA: resúmenes semanales, podcasts, 'rewinds', editoriales o brechas corporativas extranjeras sin impacto en México van en 54-76; reserva 85-96 para ciberincidentes en Coahuila/México, CSAM o zero-day/gusanos activamente explotados.\n\n"
+    "Devuelve ÚNICAMENTE un arreglo JSON válido con:\n"
+    "- uid: mismo uid recibido\n"
     "- score: entero granular 0-100\n"
-    "- scope: exactamente 'Masivo', 'Colectivo', 'Múltiple', 'Individual' o 'Informativo'\n"
-    "- criteria: arreglo de 2 a 4 etiquetas cortas en español (máx. 32 caracteres cada una), p.ej. "
-    "['Alcance: Colectivo (3+)', 'Riesgo activo', 'Foco: Saltillo', 'Confirmación oficial']\n"
-    "- axis: exactamente 'Estatal', 'Federal' o 'Ciberseguridad'\n"
-    "- place: municipio de Coahuila en MAYÚSCULAS si el hecho ocurrió explícitamente ahí (ej. SALTILLO, "
-    "TORREÓN, PIEDRAS NEGRAS, MONCLOVA, PARRAS, ARTEAGA, SAN BUENAVENTURA). Si ocurrió en otro estado o no "
-    "especifica municipio de Coahuila, devuelve exactamente 'COAHUILA'.\n"
-    "- reason: justificación multicriterio breve (máx. 115 caracteres en español)\n"
-    "- wa_brief: 1 oración clara, factual y SIN emojis ni hashtags lista para WhatsApp, SIN prefijo de lugar"
+    "- scope: 'Masivo', 'Colectivo', 'Múltiple', 'Individual' o 'Informativo'\n"
+    "- criteria: 2 a 4 etiquetas cortas en español (máx. 32 chars)\n"
+    "- axis: 'Estatal', 'Federal', 'Ciberseguridad' o 'Cibernéticas MX'\n"
+    "- place: municipio de Coahuila en MAYÚSCULAS si ocurrió ahí; si no y es ciberseguridad conserva 'CIBERSEGURIDAD'; si es federal nacional conserva 'NACIONAL'; si no devuelve 'COAHUILA'\n"
+    "- reason: dictamen técnico conciso en español sin relleno (máx. 115 chars)\n"
+    "- wa_brief: 1 oración directa, factual, SIN emojis ni hashtags ni prefijo de lugar, lista para grupo WhatsApp SSP"
 )
 
 _GEMINI_FALLBACK_MODELS = (
     "gemini-3.5-flash-lite",
-    "gemini-2.5-flash-lite",
     "gemini-3.1-flash-lite",
     "gemini-2.5-flash",
     "gemini-3.5-flash",
@@ -423,7 +419,7 @@ def _call_openai_compat(
     return []
 
 
-def _det_baseline(src_item: dict[str, Any], cfg: dict[str, Any]) -> tuple[int, str, list[str], list[str]]:
+def _det_baseline(src_item: dict[str, Any], cfg: dict[str, Any]) -> tuple[int, str, list[str], list[str], str]:
     temp = Item(
         uid=str(src_item.get("uid") or ""),
         source=str(src_item.get("source") or ""),
@@ -435,7 +431,7 @@ def _det_baseline(src_item: dict[str, Any], cfg: dict[str, Any]) -> tuple[int, s
         publisher=str(src_item.get("publisher") or ""),
     )
     det_score = score_item(temp, cfg or {})
-    return det_score, temp.scope, temp.criteria, temp.matched
+    return det_score, temp.scope, temp.criteria, temp.matched, temp.place
 
 
 def _eval_with_provider(
@@ -450,18 +446,26 @@ def _eval_with_provider(
     results: dict[str, dict[str, Any]] = {}
     items_by_uid = {it["uid"]: it for it in items}
     cfg_dict = cfg or {}
+    det_cache = {it["uid"]: _det_baseline(it, cfg_dict) for it in items}
     for idx, start in enumerate(range(0, len(items), batch_size)):
         if idx > 0 and len(items) > batch_size:
             time.sleep(0.45)
         chunk = items[start : start + batch_size]
-        compact = [
-            {
-                "uid": it["uid"],
-                "title": (it.get("title") or "")[:240],
-                "summary": (it.get("summary") or "")[:380],
-            }
-            for it in chunk
-        ]
+        compact = []
+        for it in chunk:
+            d_score, _, _, d_matched, d_place = det_cache[it["uid"]]
+            compact.append(
+                {
+                    "uid": it["uid"],
+                    "source": (it.get("source") or "")[:64],
+                    "published": (it.get("published") or "")[:32],
+                    "det_score": d_score,
+                    "det_place": d_place or "COAHUILA",
+                    "det_matched": d_matched[:4],
+                    "title": (it.get("title") or "")[:240],
+                    "summary": (it.get("summary") or "")[:380],
+                }
+            )
         prompt_json = json.dumps(compact, ensure_ascii=False)
         if prov == "gemini":
             rows = _call_gemini(prompt_json, api_key, model)
@@ -489,25 +493,36 @@ def _eval_with_provider(
                 raw_score = max(0, min(100, int(round(float(row.get("score", 0))))))
             except Exception:
                 raw_score = 20
+            src_item = items_by_uid.get(uid, {})
+            is_cyber_mx_item = "ciberneticas_mx" in (src_item.get("tags") or []) or src_item.get("axis") == "Cibernéticas MX"
             axis = str(row.get("axis") or "").strip()
-            if axis not in _VALID_AXES:
+            if is_cyber_mx_item:
+                axis = "Cibernéticas MX"
+            elif axis not in _VALID_AXES:
                 axis = "Estatal"
             place = str(row.get("place") or "").strip().upper()
-            src_item = items_by_uid.get(uid, {})
             item_title = src_item.get("title", "") or ""
             item_summary = src_item.get("summary", "") or ""
             item_text = f"{item_title} {item_summary}"
-            all_explicit = detect_all_explicit_municipalities(item_text, allow_ambiguous=True)
-            if not all_explicit:
-                place = "COAHUILA"
-            elif place in _VALID_PLACES and place in all_explicit:
-                pass
+            det_score, det_scope, det_criteria, det_matched, det_place = det_cache.get(
+                uid, _det_baseline(src_item, cfg_dict)
+            )
+            if is_cyber_mx_item:
+                place = det_place
             else:
-                place = detect_explicit_municipality(
-                    item_text, allow_ambiguous=True, title=item_title
-                ) or "COAHUILA"
+                all_explicit = detect_all_explicit_municipalities(item_text, allow_ambiguous=True)
+                if not all_explicit:
+                    if det_place in ("CIBERSEGURIDAD", "NACIONAL"):
+                        place = det_place
+                    else:
+                        place = "COAHUILA"
+                elif place in _VALID_PLACES and place in all_explicit:
+                    pass
+                else:
+                    place = detect_explicit_municipality(
+                        item_text, allow_ambiguous=True, title=item_title
+                    ) or (det_place if det_place in ("CIBERSEGURIDAD", "NACIONAL") else "COAHUILA")
 
-            det_score, det_scope, det_criteria, det_matched = _det_baseline(src_item, cfg_dict)
             raw_scope = str(row.get("scope") or "").strip()
             if raw_scope not in VALID_SCOPES:
                 raw_scope = det_scope
@@ -522,11 +537,14 @@ def _eval_with_provider(
                 scope=raw_scope,
                 matched=det_matched,
                 criteria=raw_criteria,
+                tags=src_item.get("tags"),
+                source=src_item.get("source", ""),
+                published=src_item.get("published", ""),
             )
-            if is_noise_or_routine(item_title, item_summary) and score > 19:
+            if is_noise_or_routine(item_title, item_summary) and 19 < score < 100:
                 score = min(score, 19)
 
-            if _detect_external_context(item_title, item_summary) == (True, False):
+            if _detect_external_context(item_title, item_summary) == (True, False) and place not in ("CIBERSEGURIDAD", "NACIONAL") and not is_cyber_mx_item:
                 place = "COAHUILA"
             breakdown = build_calibrated_breakdown(
                 score, scope, item_title, item_summary, place, det_matched

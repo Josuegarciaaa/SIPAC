@@ -101,6 +101,13 @@ export default defineConfig({
             const cleanIp = rawRemote.startsWith("::ffff:") ? rawRemote.slice(7) : rawRemote;
             proxyReq.setHeader("x-forwarded-for", cleanIp);
           });
+          proxy.on("proxyRes", (proxyRes, req, res) => {
+            if (req.url && req.url.startsWith("/api/stream")) {
+              res.setHeader("X-Accel-Buffering", "no");
+              res.setHeader("Cache-Control", "no-cache, no-transform");
+              proxyRes.headers["cache-control"] = "no-cache, no-transform";
+            }
+          });
         },
       },
     },

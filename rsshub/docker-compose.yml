@@ -10,14 +10,17 @@ services:
     mem_limit: 768m
     pids_limit: 128
     ports:
-      - '127.0.0.1:1200:1200'
+      - '127.0.0.1:${RSSHUB_HOST_PORT:-18120}:1200'
     environment:
       NODE_ENV: production
       CACHE_TYPE: redis
       CACHE_EXPIRE: 900
+      CACHE_CONTENT_EXPIRE: 3600
+      REQUEST_RETRY: 1
       REDIS_URL: 'redis://redis:6379/'
       PLAYWRIGHT_CDP_ENDPOINT: 'ws://browserless:3000?token=${BROWSERLESS_TOKEN:-rsshub}'
       PUPPETEER_WS_ENDPOINT: 'ws://browserless:3000?token=${BROWSERLESS_TOKEN:-rsshub}'
+      TWITTER_AUTH_TOKEN: '${TWITTER_AUTH_TOKEN:-}'
     healthcheck:
       test: ['CMD', 'curl', '-f', 'http://localhost:1200/healthz']
       interval: 30s
@@ -37,9 +40,9 @@ services:
     pids_limit: 256
     environment:
       TOKEN: '${BROWSERLESS_TOKEN:-rsshub}'
-      CONCURRENT: '6'
+      CONCURRENT: '8'
       QUEUED: '100'
-      TIMEOUT: '60000'
+      TIMEOUT: '45000'
 
   redis:
     image: redis:alpine

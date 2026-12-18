@@ -8,7 +8,7 @@ Centro de monitoreo Táctico C4i para la **Guardia Estatal y Policía Cibernéti
 
 - **128 Fuentes en 5 Regiones + Ciberincidentes + Federal:** Cobertura en **Sureste**, **Laguna**, **Centro**, **Carbonífera** y **Norte** (38 municipios), además de **Farándula / Tendencias**, fuentes de **Incidentes Cibernéticos** (`SILIKN`, `ESET`, `Kaspersky ES`, `Policía Cibernética`, `CONDUSEF`, `PROFECO`, `Ciberseguridad LATAM`, `Segu-Info`, `The Hacker News`, `RedesZone`, `MuySeguridad`, `Krebs`, `Dark Reading`, `Infosecurity`) y **Patrullaje Federal** (`Guardia Nacional`, `FGR`).
 - **Doble Tubería de Recolección (cada 5 min):**
-  - *Facebook vía RSSHub Docker (`127.0.0.1:1200`):* rotación en bloques balanceados con caché Redis (`900s`) para prevenir límites de tasa en GraphQL sin perder frescura.
+  - *Facebook vía RSSHub Docker (`127.0.0.1:8120`):* rotación en bloques balanceados con caché Redis (`900s`) para prevenir límites de tasa en GraphQL sin perder frescura.
   - *Portales Web XML Directos:* escaneo paralelo completo en cada ciclo sin depender de Facebook.
 - **Motor Híbrido de Score Inteligente:**
   - Reglas determinísticas alineadas a los ejes **Estatal**, **Federal**, **Ciberseguridad** y **Tendencias / Viral / Farándula** (`0–100` con desglose en 5 dimensiones: Alcance poblacional, Severidad, Urgencia, Territorio Coahuila y Confirmación).
@@ -77,4 +77,4 @@ npm run dev
 
 - Panel web local: `http://127.0.0.1:5173`
 - Acceso desde otros equipos en red local / VPN: URL e IP mostradas en consola y en el botón **Red Local (QR)** de la cabecera.
-- Instancia local RSSHub: `http://127.0.0.1:1200`
+- Instancia local RSSHub: `http://127.0.0.1:8120`

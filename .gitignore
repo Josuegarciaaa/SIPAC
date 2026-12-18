@@ -10,6 +10,7 @@ sipac/state.db*
 **/*.db-wal
 **/*.db-shm
 sipac/media_cache/
+sipac/backups/
 sipac/.clipboard_stage.png
 *.log
 .DS_Store

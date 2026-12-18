@@ -73,7 +73,7 @@ _ABBREV_END_RE = re.compile(
 _SENTENCE_SPLIT_RE = re.compile(
     r"(?<!\bDip)(?<!\bLic)(?<!\bIng)(?<!\bDr)(?<!\bDra)(?<!\bSr)(?<!\bSra)(?<!\bCol)(?<!\bAv)(?<=[.!?])\s+"
 )
-_TRACKING_PARAMS = frozenset({"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "mibextid"})
+_TRACKING_PARAMS = frozenset({"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "mibextid", "igsh", "igshid"})
 
 
 def clean_seo_noise(text: str) -> str:
@@ -206,7 +206,16 @@ def _clean_title_and_publisher(raw_title: str, default_pub: str = "") -> tuple[s
 
 def _extract_rss_image(entry) -> str:
     for media in entry.get("media_content", []) or []:
+        mtype = (media.get("type") or "").lower()
+        mmedium = (media.get("medium") or "").lower()
         url = html.unescape((media.get("url") or "").strip())
+        if (
+            (mtype and not mtype.startswith("image/"))
+            or mmedium in ("video", "audio")
+            or "youtube.com/v/" in url.lower()
+            or ".swf" in url.lower()
+        ):
+            continue
         if _is_valid_image(url):
             return url
     for thumb in entry.get("media_thumbnail", []) or []:
@@ -334,7 +343,7 @@ def fetch_og_image(url: str) -> str:
         with httpx.Client(
             http2=True,
             follow_redirects=True,
-            timeout=7.0,
+            timeout=6.0,
             headers=BROWSER_HEADERS,
         ) as client:
             r = client.get(target)
@@ -353,7 +362,7 @@ def _enrich_single(item: Item) -> Item:
     return item
 
 
-def enrich_items(items: list[Item], max_workers: int = 8) -> list[Item]:
+def enrich_items(items: list[Item], max_workers: int = 12) -> list[Item]:
     """Resolve Google News URLs and extract images concurrently."""
     if not items:
         return items
@@ -369,29 +378,276 @@ def enrich_items(items: list[Item], max_workers: int = 8) -> list[Item]:
 
 _AUTO_SHARD_LOCK = threading.Lock()
 _AUTO_SHARD_IDX = 0
+_GNEWS_SEM = threading.Semaphore(4)
+_HOST_SEMS_LOCK = threading.Lock()
+_HOST_SEMS: dict[str, threading.Semaphore] = {}
 
 
-def _fetch_rss_entries(feed):
-    url = (feed.get("url") or "").replace("://localhost:1200/", "://127.0.0.1:1200/")
-    limit = int(feed.get("limit", 25))
-    is_local_rsshub = "://127.0.0.1:1200/" in url
-    if is_local_rsshub:
-        time.sleep(0.25)
+def _get_host_sem(host: str) -> threading.Semaphore:
+    key = (host or "").lower().strip()
+    with _HOST_SEMS_LOCK:
+        sem = _HOST_SEMS.get(key)
+        if sem is None:
+            sem = threading.Semaphore(2)
+            _HOST_SEMS[key] = sem
+        return sem
+
+
+RSSHUB_BASE_URL = os.getenv("RSSHUB_BASE_URL", "http://127.0.0.1:18120").rstrip("/")
+
+
+def _is_local_rsshub_url(url: str) -> bool:
+    u = url or ""
+    return (
+        "://127.0.0.1:18120/" in u
+        or "://localhost:18120/" in u
+        or "://127.0.0.1:8120/" in u
+        or "://localhost:8120/" in u
+        or "://127.0.0.1:1200/" in u
+        or "://localhost:1200/" in u
+        or f"{RSSHUB_BASE_URL}/" in u
+    )
+
+
+def _normalize_rsshub_url(url: str) -> str:
+    u = url or ""
+    for prefix in (
+        "http://127.0.0.1:18120",
+        "http://localhost:18120",
+        "http://127.0.0.1:8120",
+        "http://localhost:8120",
+        "http://127.0.0.1:1200",
+        "http://localhost:1200",
+    ):
+        if u.startswith(prefix + "/") or u == prefix:
+            return RSSHUB_BASE_URL + u[len(prefix):]
+    return u
+
+
+_TELEGRAM_CHANNEL_URL_RE = re.compile(
+    r"(?:^https?://(?:www\.)?t\.me/(?:s/)?|^https?://(?:127\.0\.0\.1|localhost):\d+/telegram/channel/)([A-Za-z0-9_]{3,64})(?:[/?#].*)?$",
+    re.I,
+)
+
+
+def _extract_telegram_channel_handle(url: str) -> str:
+    """Extract public Telegram channel handle from t.me or local RSSHub Telegram URLs."""
+    m = _TELEGRAM_CHANNEL_URL_RE.match((url or "").strip())
+    if not m:
+        return ""
+    handle = m.group(1).strip()
+    if handle.lower() in ("joinchat", "addstickers", "share", "proxy", "socks", "iv"):
+        return ""
+    return handle
+
+
+def _parse_telegram_public_html(handle: str, html_text: str, limit: int) -> list[dict]:
+    """Parse https://t.me/s/<handle> HTML messages into feedparser-compatible entry dicts."""
+    if not html_text or "tgme_widget_message_wrap" not in html_text:
+        return []
+
+    avatar_img = ""
+    m_og = re.search(
+        r'<meta\s+property=["\']og:image["\']\s+content=["\']([^"\']+)["\']',
+        html_text,
+        re.I,
+    )
+    if m_og and _is_valid_image(m_og.group(1).strip()):
+        avatar_img = html.unescape(m_og.group(1).strip())
+    if not avatar_img:
+        m_av = re.search(
+            r'tgme_page_photo_image[^>]*>\s*<img[^>]+src=["\']([^"\']+)["\']',
+            html_text,
+            re.I,
+        )
+        if m_av and _is_valid_image(m_av.group(1).strip()):
+            avatar_img = html.unescape(m_av.group(1).strip())
+
+    blocks = html_text.split('<div class="tgme_widget_message_wrap')
+    entries: list[dict] = []
+    for blk in reversed(blocks[1:]):
+        m_post = re.search(r'data-post=["\']([^"\']+)["\']', blk)
+        if not m_post:
+            continue
+        post_id = m_post.group(1).strip()
+        link = f"https://t.me/{post_id}"
+
+        m_time = re.search(r'<time[^>]+datetime=["\']([^"\']+)["\']', blk)
+        published = m_time.group(1).strip() if m_time else ""
+
+        m_txt = re.search(
+            r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>',
+            blk,
+            re.S,
+        )
+        raw_txt = m_txt.group(1) if m_txt else ""
+        if not raw_txt:
+            m_lp = re.search(
+                r'<div class="tgme_widget_message_link_preview_title[^"]*"[^>]*>(.*?)</div>',
+                blk,
+                re.S,
+            )
+            raw_txt = m_lp.group(1) if m_lp else ""
+        if not raw_txt:
+            continue
+
+        txt_spaced = re.sub(r"<br\s*/?>", "\n", raw_txt, flags=re.I)
+        txt_plain = html.unescape(re.sub(r"<[^>]+>", " ", txt_spaced))
+        lines = [re.sub(r"\s+", " ", ln).strip() for ln in txt_plain.splitlines()]
+        lines = [ln for ln in lines if ln]
+        full_text = " ".join(lines).strip()
+        if len(full_text) < 12:
+            continue
+
+        first_line = lines[0] if lines else full_text
+        first_sent = re.split(r"(?<=[.!?])\s+", first_line, maxsplit=1)[0]
+        title = (first_sent if len(first_sent) >= 20 else first_line)[:150].strip()
+        if len(title) < 12:
+            title = full_text[:150].strip()
+
+        img_url = ""
+        m_img = re.search(
+            r"(?:tgme_widget_message_photo_wrap|link_preview_image|tgme_widget_message_video_thumb)[^>]*style=[\"'][^\"']*background-image:url\([\"']?([^\"')]+)[\"']?\)",
+            blk,
+            re.I,
+        )
+        if m_img:
+            cand = html.unescape(m_img.group(1).strip())
+            if _is_valid_image(cand):
+                img_url = cand
+        if not img_url and avatar_img:
+            img_url = avatar_img
+
+        entry = {
+            "link": link,
+            "title": title,
+            "summary": full_text[:600],
+            "published": published,
+            "media_content": [{"url": img_url, "type": "image/jpeg"}] if img_url else [],
+        }
+        entries.append(entry)
+        if len(entries) >= limit:
+            break
+    return entries
+
+
+def _fetch_telegram_channel_direct(feed: dict, handle: str, limit: int):
+    """Fetch public Telegram channel posts directly from https://t.me/s/<handle> without Docker."""
+    url = f"https://t.me/s/{handle}"
     try:
+        with _get_host_sem("t.me"):
+            time.sleep(0.12)
+            with httpx.Client(
+                follow_redirects=True,
+                timeout=12.0,
+                headers={
+                    "User-Agent": BROWSER_UA,
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "Accept-Language": "es-MX,es;q=0.9",
+                },
+            ) as client:
+                r = client.get(url)
+        if r.status_code != 200:
+            return feed, [], "error", f"HTTP {r.status_code}"
+        entries = _parse_telegram_public_html(handle, r.text, limit)
+        return feed, entries, ("ok" if entries else "empty"), ""
+    except Exception as exc:
+        return feed, [], "error", type(exc).__name__
+
+
+def _parse_feed_payload(feed, payload, limit: int):
+    if payload:
+        p = feedparser.parse(payload)
+        if p.entries:
+            return feed, p.entries[:limit], "ok", ""
+    return feed, [], "empty", ""
+
+
+def _fetch_rss_entries(feed, bypass_gnews_sem: bool = False):
+    raw_url = feed.get("url") or ""
+    limit = int(feed.get("limit", 25))
+    tg_handle = _extract_telegram_channel_handle(raw_url)
+    if tg_handle:
+        return _fetch_telegram_channel_direct(feed, tg_handle, limit)
+    is_local_rsshub = _is_local_rsshub_url(raw_url)
+    url = _normalize_rsshub_url(raw_url)
+    is_gnews = "news.google.com" in url.lower()
+    host = urlparse(url).netloc.lower()
+    if is_local_rsshub and not bypass_gnews_sem:
+        time.sleep(0.85)
+
+    def _run_httpx():
         with httpx.Client(
             http2=is_local_rsshub,
             follow_redirects=True,
-            timeout=22.0 if is_local_rsshub else 10.0,
-            headers=BROWSER_HEADERS if is_local_rsshub else {"User-Agent": "Mozilla/5.0"},
+            timeout=14.0 if is_local_rsshub else 12.0,
+            headers=BROWSER_HEADERS
+            if is_local_rsshub
+            else {
+                "User-Agent": BROWSER_UA,
+                "Accept": "application/rss+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8",
+                "Accept-Language": "es-MX,es;q=0.9",
+            },
         ) as client:
-            r = client.get(url)
-            if r.status_code == 200 and r.text:
-                p = feedparser.parse(r.text)
-                if p.entries:
-                    return feed, p.entries[:limit]
-    except Exception:
-        pass
-    return feed, []
+            if is_gnews and not bypass_gnews_sem:
+                with _GNEWS_SEM:
+                    time.sleep(0.35)
+                    return client.get(url)
+            if not is_local_rsshub and not bypass_gnews_sem and host:
+                time.sleep(0.12)
+            return client.get(url)
+
+    def _try_once():
+        last_err = ""
+        try:
+            r = _run_httpx()
+            if r.status_code == 200:
+                return _parse_feed_payload(feed, r.text, limit)
+            last_err = f"HTTP {r.status_code}"
+            should_fallback = not is_local_rsshub and (r.status_code in {403, 406, 429} or r.status_code >= 500)
+        except Exception as exc:
+            last_err = type(exc).__name__
+            should_fallback = not is_local_rsshub and any(
+                k in last_err for k in ("Timeout", "RemoteProtocolError", "ConnectError", "ReadError")
+            )
+
+        if should_fallback:
+            try:
+                if is_gnews:
+                    time.sleep(0.5)
+                fb = requests.get(
+                    url,
+                    timeout=20,
+                    headers={
+                        "User-Agent": "curl/8.7.1",
+                        "Accept": "application/rss+xml, application/xml, text/xml, */*;q=0.8",
+                    },
+                    allow_redirects=True,
+                )
+                if fb.status_code == 200:
+                    return _parse_feed_payload(feed, fb.content or fb.text, limit)
+                last_err = f"HTTP {fb.status_code}"
+            except Exception as fb_exc:
+                last_err = type(fb_exc).__name__
+
+        return feed, [], "error", last_err
+
+    if not is_local_rsshub and not bypass_gnews_sem and host:
+        with _get_host_sem(host):
+            return _try_once()
+    return _try_once()
+
+
+def probe_single_rss_feed(feed: dict) -> dict:
+    """Test a single RSS/RSSHub feed on demand and return live health telemetry."""
+    _, entries, status, err = _fetch_rss_entries(feed, bypass_gnews_sem=True)
+    return {
+        "source_name": feed.get("name", ""),
+        "url": feed.get("url", ""),
+        "status": status,
+        "items_count": len(entries),
+        "error": err,
+    }
 
 
 def _build_rss_items(feed, entries, store):
@@ -575,8 +831,211 @@ def _from_facebook_pages(cfg, store):
     return out
 
 
-def collect(cfg, store, manual: bool = True):
-    """Collect unseen candidate items concurrently from RSS, Facebook Pages, KEV, and NVD."""
+_4CHAN_OSINT_KEYWORDS = (
+    "coahuila",
+    "saltillo",
+    "torreon",
+    "monclova",
+    "piedras negras",
+    "mexico",
+    "cartel",
+    "ransomware",
+    "data breach",
+    "database leak",
+    "breachforums",
+    "zero-day",
+    "0day",
+    "cve-",
+    "phishing",
+    "infostealer",
+    "lockbit",
+    "exploit",
+    "malware",
+    "botnet",
+    "ddos",
+    "hacked",
+    "filtracion",
+    "cyberattack",
+)
+
+
+def _from_4chan_osint(cfg, store):
+    """Collect security/OSINT threads matching target keywords from read-only 4chan catalog API."""
+    chan_cfg = cfg.get("sources", {}).get("osint_4chan", {})
+    if not chan_cfg.get("enabled"):
+        return []
+    boards = [str(b).strip().lower() for b in (chan_cfg.get("boards") or ["g", "news"]) if str(b).strip()]
+    limit_per_board = int(chan_cfg.get("limit_per_board", 8))
+    out = []
+    for board in boards:
+        try:
+            r = requests.get(
+                f"https://a.4cdn.org/{board}/catalog.json",
+                headers={"User-Agent": UA},
+                timeout=10,
+            )
+            if r.status_code != 200:
+                continue
+            pages = r.json()
+        except Exception:
+            continue
+        added = 0
+        for page in pages[:5]:
+            for t in page.get("threads", []):
+                no = t.get("no")
+                if not no:
+                    continue
+                sub = clean_seo_noise(re.sub(r"<[^>]+>", " ", html.unescape(t.get("sub") or "")))
+                com = clean_seo_noise(re.sub(r"<[^>]+>", " ", html.unescape(t.get("com") or "")))
+                combined = f"{sub} {com}".strip()
+                if not combined:
+                    continue
+                low = combined.lower()
+                if not any(kw in low for kw in _4CHAN_OSINT_KEYWORDS):
+                    continue
+                uid = store.uid("4chan", board, str(no))
+                if store.seen(uid):
+                    continue
+                title = (sub or com.split(".")[0] or f"Hilo OSINT /{board}/")[:145].strip()
+                ts_val = t.get("time")
+                pub_iso = (
+                    datetime.fromtimestamp(int(ts_val), tz=timezone.utc).isoformat()
+                    if ts_val
+                    else ""
+                )
+                out.append(
+                    Item(
+                        uid=uid,
+                        source=f"4chan — /{board}/ OSINT",
+                        title=title,
+                        url=f"https://boards.4chan.org/{board}/thread/{no}",
+                        summary=com[:500],
+                        published=pub_iso,
+                        tags=["Reddit", "OSINT", "Foros", "4chan", "Ciberseguridad", "cyber_intel"],
+                        image="sipac://card",
+                        publisher=f"4chan /{board}/",
+                    )
+                )
+                added += 1
+                if added >= limit_per_board:
+                    break
+            if added >= limit_per_board:
+                break
+    return out
+
+
+def _norm_ascii(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", str(text or ""))
+    return "".join(ch for ch in nfkd if not unicodedata.combining(ch)).lower()
+
+
+def _from_reddit_arctic(cfg, store):
+    """Collect real-time Reddit submissions via Arctic Shift API for Coahuila & Security subreddits."""
+    rd_cfg = cfg.get("sources", {}).get("reddit_arctic", {})
+    if not rd_cfg.get("enabled"):
+        return []
+    sub_cfgs = rd_cfg.get("subreddits") or []
+    default_days = max(1, int(rd_cfg.get("lookback_days", 4)))
+    out = []
+    for entry in sub_cfgs:
+        sub = str(entry.get("subreddit") or "").strip()
+        if not sub:
+            continue
+        limit = int(entry.get("limit", 15))
+        src_name = entry.get("name") or f"Reddit — r/{sub} (En Vivo)"
+        tags = list(entry.get("tags") or ["Reddit", "OSINT"])
+        raw_kws = [ _norm_ascii(k) for k in (entry.get("filter_keywords") or []) if str(k).strip() ]
+
+        posts = []
+        for idx_try, (days_win, lim_win) in enumerate(((default_days, limit), (2, min(limit, 12)))):
+            try:
+                r = requests.get(
+                    "https://arctic-shift.photon-reddit.com/api/posts/search",
+                    params={
+                        "subreddit": sub,
+                        "limit": lim_win,
+                        "after": f"{days_win}d",
+                        "sort": "desc",
+                    },
+                    headers={"User-Agent": UA},
+                    timeout=10,
+                )
+                if r.status_code == 200:
+                    posts = r.json().get("data") or []
+                    break
+                if r.status_code == 422 and idx_try == 0:
+                    time.sleep(0.7)
+                    continue
+                break
+            except Exception:
+                if idx_try == 0:
+                    time.sleep(0.5)
+                    continue
+                break
+
+        for p in posts:
+            post_id = str(p.get("id") or "").strip()
+            raw_title = (p.get("title") or "").strip()
+            if not post_id or not raw_title or raw_title in ("[removed]", "[deleted]"):
+                continue
+            raw_body = (p.get("selftext") or "").strip()
+            if raw_body in ("[removed]", "[deleted]"):
+                raw_body = ""
+            clean_title = clean_seo_noise(raw_title)[:150].strip()
+            clean_body = clean_seo_noise(re.sub(r"https?://\S+", " ", raw_body))[:520].strip()
+            if raw_kws:
+                haystack = _norm_ascii(f"{clean_title} {clean_body}")
+                if not any(kw in haystack for kw in raw_kws):
+                    continue
+            uid = store.uid("reddit_as", sub.lower(), post_id)
+            if store.seen(uid):
+                continue
+            permalink = str(p.get("permalink") or "").strip()
+            if permalink.startswith("/"):
+                link = f"https://www.reddit.com{permalink}"
+            else:
+                link = str(p.get("url") or f"https://www.reddit.com/r/{sub}/comments/{post_id}/")
+            raw_url = str(p.get("url") or "").strip()
+            thumb = str(p.get("thumbnail") or "").strip()
+            img_url = ""
+            if raw_url.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png", ".webp")) and _is_valid_image(raw_url):
+                img_url = raw_url
+            elif thumb.startswith("https://") and _is_valid_image(thumb):
+                img_url = thumb
+            ts_val = p.get("created_utc")
+            pub_iso = (
+                datetime.fromtimestamp(int(ts_val), tz=timezone.utc).isoformat()
+                if ts_val
+                else ""
+            )
+            out.append(
+                Item(
+                    uid=uid,
+                    source=src_name,
+                    title=clean_title,
+                    url=link,
+                    summary=clean_body,
+                    published=pub_iso,
+                    tags=tags,
+                    image=img_url,
+                    publisher=f"Reddit r/{sub}",
+                )
+            )
+        time.sleep(0.55)
+    return out
+
+
+def _direct_feed_priority(feed: dict) -> int:
+    tags = set(feed.get("tags") or [])
+    if tags & {"X", "Twitter", "Instagram", "IG", "TikTok", "Telegram", "YouTube", "YT", "Reddit", "OSINT"}:
+        return 0
+    if "Ciberseguridad" in tags or "cyber_intel" in tags:
+        return 1
+    return 2
+
+
+def collect(cfg, store, manual: bool = True, on_batch=None, on_health=None, health_map=None):
+    """Collect unseen candidate items concurrently: Phase 1 Facebook-first, Phase 2 X/Cyber/Web."""
     global _AUTO_SHARD_IDX
     items = []
     rss_feeds = [f for f in cfg["sources"].get("rss", []) if f.get("enabled", True)]
@@ -584,35 +1043,132 @@ def collect(cfg, store, manual: bool = True):
         rsshub_feeds = [
             f
             for f in rss_feeds
-            if "://127.0.0.1:1200/" in (f.get("url") or "")
-            or "://localhost:1200/" in (f.get("url") or "")
+            if _is_local_rsshub_url(f.get("url") or "")
+            and not _extract_telegram_channel_handle(f.get("url") or "")
         ]
-        direct_feeds = [f for f in rss_feeds if f not in rsshub_feeds]
+        direct_feeds = sorted(
+            [f for f in rss_feeds if f not in rsshub_feeds],
+            key=_direct_feed_priority,
+        )
 
+        # Phase 1: Facebook first (sharded rotation + smart cooldown backoff for chronic 503 feeds)
         if rsshub_feeds:
-            if not manual and len(rsshub_feeds) > 20:
-                num_shards = max(2, (len(rsshub_feeds) + 17) // 18)
+            if not manual and len(rsshub_feeds) > 10:
+                num_shards = max(2, (len(rsshub_feeds) + 9) // 10)
                 with _AUTO_SHARD_LOCK:
                     shard = _AUTO_SHARD_IDX % num_shards
+                    cycle_num = _AUTO_SHARD_IDX
                     _AUTO_SHARD_IDX += 1
-                selected_rsshub = rsshub_feeds[shard::num_shards]
+                shard_slice = rsshub_feeds[shard::num_shards]
+                if health_map:
+                    selected_rsshub = []
+                    for f in shard_slice:
+                        hrec = health_map.get(f.get("name", "")) or {}
+                        consec = int(hrec.get("consecutive_errors") or 0)
+                        if consec >= 10:
+                            # Retry chronically failing RSSHub routes only once every 8 cycles
+                            if (cycle_num + hash(f.get("name", ""))) % 8 != 0:
+                                continue
+                        elif consec >= 5:
+                            # Retry temporarily flaky routes every 3 cycles
+                            if (cycle_num + hash(f.get("name", ""))) % 3 != 0:
+                                continue
+                        selected_rsshub.append(f)
+                else:
+                    selected_rsshub = shard_slice
             else:
                 selected_rsshub = rsshub_feeds
+            fb_batch = []
+            fb_health = []
+            completed_fb = 0
             with ThreadPoolExecutor(max_workers=2) as pool:
-                for feed, entries in pool.map(_fetch_rss_entries, selected_rsshub):
-                    items += _build_rss_items(feed, entries, store)
+                futures = [pool.submit(_fetch_rss_entries, f) for f in selected_rsshub]
+                for fut in as_completed(futures):
+                    try:
+                        feed, entries, f_status, f_err = fut.result()
+                    except Exception:
+                        continue
+                    fb_health.append({
+                        "source_name": feed.get("name", ""),
+                        "url": feed.get("url", ""),
+                        "tags": feed.get("tags", []),
+                        "status": f_status,
+                        "items_count": len(entries),
+                        "error": f_err,
+                    })
+                    built = _build_rss_items(feed, entries, store)
+                    items.extend(built)
+                    fb_batch.extend(built)
+                    completed_fb += 1
+                    if on_batch and fb_batch and completed_fb % 4 == 0:
+                        on_batch(fb_batch, "facebook")
+                        fb_batch = []
+            if on_batch and fb_batch:
+                on_batch(fb_batch, "facebook")
+            if on_health and fb_health:
+                try:
+                    on_health(fb_health)
+                except Exception:
+                    pass
 
+        fb_pages_items = _from_facebook_pages(cfg, store)
+        if fb_pages_items:
+            items.extend(fb_pages_items)
+            if on_batch:
+                on_batch(fb_pages_items, "facebook")
+
+        # Phase 2: X / Twitter, Cybersecurity, and Direct Web RSS
         if direct_feeds:
-            with ThreadPoolExecutor(max_workers=8) as pool:
-                for feed, entries in pool.map(_fetch_rss_entries, direct_feeds):
-                    items += _build_rss_items(feed, entries, store)
-    items += _from_facebook_pages(cfg, store)
+            web_batch = []
+            web_health = []
+            completed_web = 0
+            with ThreadPoolExecutor(max_workers=16) as pool:
+                futures = [pool.submit(_fetch_rss_entries, f) for f in direct_feeds]
+                for fut in as_completed(futures):
+                    try:
+                        feed, entries, f_status, f_err = fut.result()
+                    except Exception:
+                        continue
+                    web_health.append({
+                        "source_name": feed.get("name", ""),
+                        "url": feed.get("url", ""),
+                        "tags": feed.get("tags", []),
+                        "status": f_status,
+                        "items_count": len(entries),
+                        "error": f_err,
+                    })
+                    built = _build_rss_items(feed, entries, store)
+                    items.extend(built)
+                    web_batch.extend(built)
+                    completed_web += 1
+                    if on_batch and web_batch and completed_web % 10 == 0:
+                        on_batch(web_batch, "x_cyber_web")
+                        web_batch = []
+            if on_batch and web_batch:
+                on_batch(web_batch, "x_cyber_web")
+            if on_health and web_health:
+                try:
+                    on_health(web_health)
+                except Exception:
+                    pass
+    else:
+        fb_pages_items = _from_facebook_pages(cfg, store)
+        if fb_pages_items:
+            items.extend(fb_pages_items)
+            if on_batch:
+                on_batch(fb_pages_items, "facebook")
+
+    extra_items = []
+    if cfg["sources"].get("reddit_arctic", {}).get("enabled"):
+        extra_items += _from_reddit_arctic(cfg, store)
+    if cfg["sources"].get("osint_4chan", {}).get("enabled"):
+        extra_items += _from_4chan_osint(cfg, store)
     if cfg["sources"].get("kev", {}).get("enabled"):
-        items += _from_kev(store, cfg["sources"]["kev"].get("lookback_days", 30))
+        extra_items += _from_kev(store, cfg["sources"]["kev"].get("lookback_days", 30))
     if cfg["sources"].get("nvd", {}).get("enabled"):
         n = cfg["sources"]["nvd"]
         api_key = n.get("api_key") or os.environ.get("NVD_API_KEY") or None
-        items += _from_nvd(
+        extra_items += _from_nvd(
             store,
             n.get("lookback_hours", 6),
             n.get("min_cvss", 7.0),
@@ -620,4 +1176,8 @@ def collect(cfg, store, manual: bool = True):
         )
         if not api_key:
             time.sleep(6)  # respeta el límite de NVD sin key
+    if extra_items:
+        items.extend(extra_items)
+        if on_batch:
+            on_batch(extra_items, "x_cyber_web")
     return items
