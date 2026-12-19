@@ -9,7 +9,13 @@ if str(SIPAC_DIR) not in sys.path:
     sys.path.insert(0, str(SIPAC_DIR))
 
 from models import Item
-from score import compute_effective_score, score_item
+from score import (
+    annotate_corroboration,
+    build_calibrated_breakdown,
+    compute_effective_score,
+    extract_pattern_signatures,
+    score_item,
+)
 
 
 # Curated labeled golden set: (label, source, title, summary, tags, min_score, max_score)
@@ -42,7 +48,29 @@ GOLDEN_CASES = [
     ("uadec_title_only_anchor", "Facebook Grupos — Saltillo", "Suma exdirector de la UAdeC denuncia por privación de la libertad", "", ["Facebook", "coahuila_native"], 80, 96),
     ("marketplace_pn_fraud", "Web RSS — El Coahuilense", "Hombre pierde su vehículo tras pactar una venta por Facebook en Piedras Negras", "", ["WebRSS", "Coahuila", "coahuila_native"], 68, 84),
     ("abuso_menores_pn", "Facebook — Piedras Negras", "Alcalde de Piedras Negras minimiza presunto abuso de menores", "", ["Facebook", "coahuila_native"], 72, 86),
+    ("grooming_saltillo_arrest", "Web RSS — Saltillo", "Usaba falsas ofertas de trabajo para contactar menores; así fue detenido un sujeto en Saltillo", "Investigación policial en Saltillo, Coahuila.", ["WebRSS", "coahuila_native"], 85, 96),
+    ("falsa_alerta_parras", "Facebook — Parras", "Falsa alerta de persona sin vida en Parras", "Autoridades confirman que resultó ser falsa alarma en Parras, Coahuila.", ["Facebook", "coahuila_native"], 0, 42),
+    ("funeral_ultimo_adios", "Facebook — Saltillo", "DAN EL ÚLTIMO ADIÓS A LA PEQUEÑA CITLALI, ENTRE LÁGRIMAS Y DOLOR EN SALTILLO", "Familiares y amigos acuden al sepelio en Saltillo, Coahuila.", ["Facebook", "coahuila_native"], 0, 49),
+    ("choque_2_adultos_1_menor", "Web RSS — Saltillo", "Mueren dos adultos y un menor de cuatro años en fatal accidente sobre la carretera a Saltillo", "Cuerpos de rescate acuden al siniestro vial en Coahuila.", ["WebRSS", "coahuila_native"], 85, 94),
+    ("disparo_contra_padre_san_pedro", "Web RSS — San Pedro", "Adolescente de 16 años dispara contra su padre tras discusión familiar en San Pedro, Coahuila", "Movilización policial en San Pedro, Coahuila.", ["WebRSS", "coahuila_native"], 85, 100),
+    ("eslogan_politico_top_guard", "Facebook — Ricardo Mejía Berdeja", "¡La democracia se defiende con hechos y sin miedo!", "Mensaje político para simpatizantes en Coahuila.", ["Facebook", "coahuila_native"], 50, 76),
+    ("acronis_hackers_exploit", "Web RSS — The Hacker News", "Hackers Exploit Two Acronis Backup Plugin Flaws Threatening Linux Hosting", "Active exploitation observed in the wild.", ["WebRSS", "Ciberseguridad", "cyber_intel"], 88, 96),
+    ("policia_ciber_coah_alerto", "Web RSS — Coahuila", "La Policía Cibernética de Coahuila alertó que los fraudes en línea y el robo de cuentas aumentan", "Autoridad estatal llama a extremar precauciones.", ["WebRSS", "Ciberseguridad", "coahuila_native"], 78, 90),
     ("frontera_homonimo", "Web Nacional", "Refuerzan la frontera norte de México con patrullajes", "Cobertura migratoria nacional.", ["Web"], 0, 30),
+    # --- Module 1: Polarity, Modality & Preventive Imperatives ---
+    ("baja_historica_homicidios_mando", "Web RSS — Coahuila", "Destaca Federico Fernández baja histórica en homicidios y cero secuestros en Coahuila", "Balance anual de incidencia delictiva.", ["WebRSS", "coahuila_native"], 54, 66),
+    ("disminuyen_extorsiones_virtuales", "Web RSS — Coahuila", "Disminuyen 30% extorsiones virtuales en Coahuila; plantea fiscal erradicarlas", "Informe de tendencias delictivas.", ["WebRSS", "coahuila_native"], 40, 56),
+    ("congreso_propuesta_penas", "Web RSS — Coahuila", "Ante el Congreso de Coahuila, diputados propusieron endurecer las penas por homicidio y privación de la libertad", "Iniciativa presentada en el pleno legislativo.", ["WebRSS", "coahuila_native"], 40, 56),
+    ("ciber_mx_cuidado_secuestro_virtual", "Policía Cibernética Aguascalientes", "¡CUIDADO CON EL SECUESTRO VIRTUAL!", "Aprende a identificar llamadas de engaño y no caigas en extorsión.", ["Facebook", "CiberneticasMX", "ciberneticas_mx", "cyber_intel"], 48, 64),
+    ("ciber_mx_evita_pago_94", "Policía Cibernética Estado de México", "Policía Cibernética mexiquense evita pago de 94% del dinero exigido en intentos de extorsión", "Balance de prevención estatal en EdoMéx.", ["Facebook", "CiberneticasMX", "ciberneticas_mx", "cyber_intel"], 50, 64),
+    ("tigre_mejia_asistencia_congreso", "Facebook — Ricardo Mejía Berdeja", "EL TIGRE MEJÍA TUVO EL 100% DE ASISTENCIA EN LAS SESIONES DE LA CÁMARA DE DIPUTADOS", "Reporte legislativo sin incidente penal.", ["Facebook", "coahuila_native"], 55, 73),
+    ("mando_baja_policias_mordidas", "Facebook — Coahuila", "¡Dan de baja a dos policías estatales en Coahuila por pedir mordidas!", "El secretario de Seguridad Pública Federico Fernández confirmó la sanción.", ["Facebook", "coahuila_native"], 85, 95),
+    # --- Module 4: Cyber CVE Stratification ---
+    ("cve_minor_apexcharts_xss", "Telegram — CVE Notify", "CVE-2026-155793 apexcharts.js 7.1.0 before 8.10.1 contains a cross-site scripting vulnerability", "Update to patched version 8.10.1.", ["Telegram", "Ciberseguridad", "cyber_intel"], 34, 46),
+    ("cve_major_fortinet_unauth_rce", "Telegram — CVE Notify", "CVE-2026-99999 Unauthenticated remote code execution vulnerability in Fortinet FortiOS", "Vendor recommends immediate patching.", ["Telegram", "Ciberseguridad", "cyber_intel"], 65, 82),
+    # --- Module 5: Incident Lifecycle Resolution ---
+    ("localizada_con_vida_coah", "Web RSS — Saltillo", "Localizan con vida a menor reportada desaparecida en Saltillo, Coahuila", "Autoridades desactivan alerta tras hallarla sana y salva.", ["WebRSS", "coahuila_native"], 52, 63),
+    ("carretera_abierta_sin_bloqueo", "X / Twitter — #Saltillo", "#ReporteVial Carretera Saltillo - Monterrey libre y cuota se encuentra abierta y opera con normalidad", "", ["X", "coahuila_native"], 32, 42),
 ]
 
 
@@ -77,6 +105,191 @@ class GoldenScoreTests(unittest.TestCase):
         self.assertEqual(compute_effective_score(pinned_old, now_ep), 88)
         self.assertEqual(compute_effective_score(minor_old, now_ep), 88)
         self.assertEqual(compute_effective_score(alert_100_old, now_ep), 100)
+
+    def test_cyber_mx_title_state_overrides_syndicated_feed(self):
+        it = Item(
+            uid="cyber_mx_override",
+            source="Web RSS — Cibernética San Luis Potosí",
+            title="Policía Cibernética mexiquense evita pago de 94% del dinero exigido en EdoMéx",
+            url="https://example.com/edomex",
+            summary="Autoridades del Estado de México frustraron extorsiones digitales.",
+            tags=["WebRSS", "CiberneticasMX", "ciberneticas_mx", "cyber_intel"],
+        )
+        score_item(it, {})
+        self.assertEqual(it.place, "ESTADO DE MÉXICO")
+
+    def test_breakdown_honesty_caps(self):
+        bd = build_calibrated_breakdown(
+            final_score=46,
+            scope="Informativo",
+            title="Nota comunitaria general sobre actividades en Saltillo",
+            summary="Sin corporación policial citada.",
+            place="SALTILLO",
+            matched=[],
+        )
+        self.assertEqual(sum(bd.values()), 46)
+        self.assertLess(bd["confirmacion"], 8)
+        self.assertLessEqual(bd["alcance"], 8)
+
+    def test_module2_sublocality_and_source_inferred_municipality(self):
+        it_trc = Item(
+            uid="m2_cuatro_caminos",
+            source="Facebook — Noticias Laguna",
+            title="AUTO ROBADO ESCONDÍA 2 KILOS DE CRISTAL EN CUATRO CAMINOS",
+            url="https://example.com/trc",
+            summary="",
+            tags=["Facebook", "coahuila_native"],
+        )
+        sc_trc = score_item(it_trc, {})
+        self.assertEqual(it_trc.place, "TORREÓN")
+        self.assertGreaterEqual(sc_trc, 76)
+
+        it_slw = Item(
+            uid="m2_col_republica",
+            source="Facebook Grupos — Saltillo",
+            title="Caen tres farderos por robo de mercancía en supermercado de la colonia República",
+            url="https://example.com/slw",
+            summary="",
+            tags=["Facebook", "coahuila_native"],
+        )
+        sc_slw = score_item(it_slw, {})
+        self.assertEqual(it_slw.place, "SALTILLO")
+        self.assertGreaterEqual(sc_slw, 45)
+
+    def test_module3_quantitative_magnitude_scaling(self):
+        small = Item(
+            uid="m3_small",
+            source="Web RSS — Saltillo",
+            title="Detienen a sujeto con 2 bolsitas de cristal en Saltillo, Coahuila",
+            url="https://example.com/m3s",
+            summary="",
+            tags=["WebRSS", "coahuila_native"],
+        )
+        kilos = Item(
+            uid="m3_kilos",
+            source="Web RSS — Saltillo",
+            title="Detienen a sujeto con 2 kilos de cristal en Saltillo, Coahuila",
+            url="https://example.com/m3k",
+            summary="",
+            tags=["WebRSS", "coahuila_native"],
+        )
+        mega = Item(
+            uid="m3_mega",
+            source="Web RSS — Saltillo",
+            title="Asegura Coahuila droga valuada en 12 millones de dólares en Saltillo",
+            url="https://example.com/m3m",
+            summary="",
+            tags=["WebRSS", "coahuila_native"],
+        )
+        s_small = score_item(small, {})
+        s_kilos = score_item(kilos, {})
+        s_mega = score_item(mega, {})
+        self.assertLess(s_small, s_kilos)
+        self.assertGreaterEqual(s_kilos, 78)
+        self.assertGreaterEqual(s_mega, 85)
+
+        fuel_big = Item(
+            uid="m3_fuel_big",
+            source="Web RSS — Torreón",
+            title="Aseguran pipa con 55,000 litros de combustible robado en Torreón, Coahuila",
+            url="https://example.com/fb",
+            summary="",
+            tags=["WebRSS", "coahuila_native"],
+        )
+        fuel_small = Item(
+            uid="m3_fuel_small",
+            source="Web RSS — Torreón",
+            title="Aseguran bidones de combustible robado en Torreón, Coahuila",
+            url="https://example.com/fs",
+            summary="",
+            tags=["WebRSS", "coahuila_native"],
+        )
+        self.assertGreater(score_item(fuel_big, {}), score_item(fuel_small, {}))
+
+    def test_module5_cluster_context_inheritance_and_lifecycle(self):
+        now = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+        items = [
+            {
+                "uid": "c1",
+                "source": "Web RSS — El Siglo de Torreón",
+                "title": "Buscan a joven María Fernanda desaparecida tras salir de su casa en San Pedro, Coahuila",
+                "summary": "Fiscalía activó ficha de búsqueda en San Pedro, Coahuila tras no regresar a su domicilio por la tarde en la colonia centro.",
+                "url": "https://example.com/c1",
+                "place": "SAN PEDRO",
+                "axis": "Estatal",
+                "score": 89,
+                "scope": "Colectivo",
+                "criteria": ["Búsqueda activa de persona"],
+                "matched": ["Menores / Personas desaparecidas"],
+                "published_at": (now - timedelta(hours=6)).isoformat(),
+            },
+            {
+                "uid": "c2",
+                "source": "Facebook — Noticias Coahuila",
+                "title": "Buscan a joven María Fernanda desaparecida tras salir de su casa en Coahuila",
+                "summary": "",
+                "url": "https://example.com/c2",
+                "place": "COAHUILA",
+                "axis": "Estatal",
+                "score": 84,
+                "scope": "Individual",
+                "criteria": [],
+                "matched": [],
+                "published_at": (now - timedelta(hours=5)).isoformat(),
+            },
+            {
+                "uid": "c3",
+                "source": "Web RSS — Coahuila Hoy",
+                "title": "Localizan con vida a joven María Fernanda desaparecida en San Pedro, Coahuila",
+                "summary": "Autoridades confirmaron que fue localizada sana y salva en San Pedro, Coahuila.",
+                "url": "https://example.com/c3",
+                "place": "SAN PEDRO",
+                "axis": "Estatal",
+                "score": 58,
+                "scope": "Informativo",
+                "criteria": ["Caso resuelto: Localizado con vida"],
+                "matched": ["Menores / Personas desaparecidas"],
+                "published_at": (now - timedelta(hours=1)).isoformat(),
+            },
+        ]
+        annotated = annotate_corroboration(items)
+        by_uid = {x["uid"]: x for x in annotated}
+        self.assertEqual(by_uid["c2"]["place"], "SAN PEDRO")
+        self.assertTrue(by_uid["c2"].get("inherited_place"))
+        self.assertTrue(bool(by_uid["c2"].get("cluster_summary")))
+        self.assertEqual(by_uid["c1"].get("cluster_lifecycle"), "resolved_closed")
+
+        eff_open = compute_effective_score(by_uid["c1"], now_epoch=now.timestamp())
+        self.assertLess(eff_open, by_uid["c1"]["score"])
+
+    def test_module6_patterns_and_affinity_effective_score(self):
+        sigs = dict(
+            extract_pattern_signatures(
+                "Denuncian fraude de financiera ANM Motors en Saltillo; usan número 844-123-4567 y sitio falso prestamoseguro.xyz",
+                "Afectados reportan estafa en la colonia Mirasierra",
+                place="SALTILLO",
+                matched=["Financieras fraudulentas", "Fraudes / Estafas"],
+            )
+        )
+        self.assertIn("tel:8441234567", sigs)
+        self.assertIn("dom:prestamoseguro.xyz", sigs)
+        self.assertIn("fin:anm_motors", sigs)
+
+        now_ep = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc).timestamp()
+        base_item = {
+            "title": "Denuncian fraude de financiera ANM Motors en Saltillo",
+            "summary": "Usa sitio falso prestamoseguro.xyz",
+            "source": "Facebook — RCG Media",
+            "axis": "Ciberseguridad",
+            "place": "SALTILLO",
+            "matched": ["Financieras fraudulentas"],
+            "score": 72,
+            "published_at": datetime(2026, 12, 19, 10, 0, tzinfo=timezone.utc).isoformat(),
+        }
+        aff = {"by_source_axis": {"Facebook — RCG Media|Ciberseguridad": 4.0}, "by_source": {}, "by_topic": {}}
+        pats = {"fin:anm_motors": {"label": "Entidad: ANM Motors", "clusters": 3, "sources": 3, "bonus": 10}}
+        eff = compute_effective_score(base_item, now_epoch=now_ep, affinity_profile=aff, patterns_72h=pats)
+        self.assertGreater(eff, 80)
 
 
 if __name__ == "__main__":

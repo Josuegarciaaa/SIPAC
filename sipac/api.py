@@ -44,7 +44,9 @@ from models import Item
 from score import (
     COAHUILA_MUNICIPALITIES,
     COAHUILA_REGIONS,
+    _compute_affinity_delta,
     _detect_external_context,
+    _match_best_pattern_72h,
     annotate_corroboration,
     apply_calibration_guards,
     build_calibrated_breakdown,
@@ -1027,12 +1029,12 @@ def _run_db_hygiene(store: Store, cfg: dict, recent_only: bool = True) -> dict:
             if tmp.place in ("CIBERSEGURIDAD", "NACIONAL") and place not in COAHUILA_MUNICIPALITIES:
                 place = tmp.place
             else:
-                has_coah, _ = has_explicit_coahuila_anchor(title, summary)
-                all_exp = detect_all_explicit_municipalities(f"{title} {summary}", allow_ambiguous=has_coah)
+                has_coah, _ = has_explicit_coahuila_anchor(title, summary, source=d["source"])
+                all_exp = detect_all_explicit_municipalities(f"{title} {summary}", allow_ambiguous=has_coah, source=d["source"])
                 if not all_exp:
                     place = "COAHUILA"
                 elif place not in all_exp:
-                    place = detect_explicit_municipality(f"{title} {summary}", allow_ambiguous=has_coah, title=title) or "COAHUILA"
+                    place = detect_explicit_municipality(f"{title} {summary}", allow_ambiguous=has_coah, title=title, source=d["source"]) or "COAHUILA"
                 if _detect_external_context(title, summary) == (True, False):
                     place = "COAHUILA"
             new_score, new_scope, new_crit = compute_hybrid_score(
@@ -1103,7 +1105,17 @@ def _run_db_hygiene(store: Store, cfg: dict, recent_only: bool = True) -> dict:
                 pending_updates,
             )
         )
-    return {"repaired": dedup.get("repaired", 0), "deduped": len(dedup.get("removed_uids", [])), "updated": len(pending_updates)}
+    cluster_inherited = 0
+    try:
+        cluster_inherited = store.reconcile_cluster_context(hours=96)
+    except Exception as exc:
+        LOG.warning("Reconciliación de contexto de clúster omitida: %s", exc)
+    return {
+        "repaired": dedup.get("repaired", 0),
+        "deduped": len(dedup.get("removed_uids", [])),
+        "updated": len(pending_updates),
+        "cluster_inherited": cluster_inherited,
+    }
 
 
 def _run_ai_for_store(store: Store, cfg: dict, force: bool = False) -> dict:
@@ -1196,7 +1208,7 @@ def _run_ai_for_store(store: Store, cfg: dict, force: bool = False) -> dict:
             saved_ai += 1
 
     try:
-        fb_examples = store.get_turn_feedback_examples(6)
+        fb_examples = store.get_turn_feedback_examples(8)
         evaluate_batch(batch, cfg, batch_size=20, on_chunk=_save_chunk, feedback_examples=fb_examples)
     except Exception as exc:
         LOG.warning("Evaluación IA parcial/fallida (%d guardadas): %s", saved_ai, exc)
@@ -1234,6 +1246,12 @@ def _execute_scan(include_seen: bool = True, only_with_image: bool = True, manua
             media_keep_days = max(1, int(cfg.get("media_cache_keep_days", max_age_days)))
             cutoff_iso = (datetime.now(timezone.utc) - timedelta(days=max_age_days)).isoformat()
             active_watch_terms = store.list_watch_terms(only_active=True)
+            scan_cfg = dict(cfg)
+            try:
+                scan_cfg["_affinity_profile"] = store.get_adaptive_affinity_profile()
+                scan_cfg["_patterns_72h"] = store.get_recurring_patterns_72h()
+            except Exception:
+                pass
 
             seen_titles = set()
             totals = {
@@ -1262,7 +1280,7 @@ def _execute_scan(include_seen: bool = True, only_with_image: bool = True, manua
                     if norm_title in seen_titles:
                         continue
                     seen_titles.add(norm_title)
-                    it.score = score_item(it, cfg)
+                    it.score = score_item(it, scan_cfg)
                     watch_hits = _match_watch_terms(
                         it.title, it.summary, it.source, it.place, active_watch_terms
                     )
@@ -2267,8 +2285,42 @@ def get_items(
     if only_corroborated:
         items = [it for it in items if (it.get("corroborated_count") or 1) >= 2]
     now_ep = time.time()
+    try:
+        aff_prof = store.get_adaptive_affinity_profile()
+        pat_72h = store.get_recurring_patterns_72h()
+    except Exception:
+        aff_prof = None
+        pat_72h = None
     for it in items:
-        it["effective_score"] = compute_effective_score(it, now_epoch=now_ep)
+        pat_hit = (
+            _match_best_pattern_72h(
+                str(it.get("title") or ""),
+                str(it.get("summary") or ""),
+                str(it.get("place") or ""),
+                it.get("matched") or [],
+                pat_72h,
+            )
+            if (pat_72h and int(it.get("score") or 0) >= 40)
+            else None
+        )
+        if pat_hit:
+            it["pattern_72h"] = pat_hit
+            crit_cur = list(it.get("criteria") or [])
+            if pat_hit["label"] not in crit_cur:
+                crit_cur.append(pat_hit["label"])
+                it["criteria"] = crit_cur[:5]
+        if aff_prof and int(it.get("score") or 0) >= 30:
+            ad = _compute_affinity_delta(
+                str(it.get("source") or ""),
+                str(it.get("axis") or ""),
+                it.get("matched") or [],
+                aff_prof,
+            )
+            if ad:
+                it["affinity_delta"] = ad
+        it["effective_score"] = compute_effective_score(
+            it, now_epoch=now_ep, affinity_profile=aff_prof, patterns_72h=pat_72h
+        )
     if sort == "recent_relevant":
         items.sort(
             key=lambda it: (
@@ -2620,7 +2672,7 @@ def _run_ai_backfill_batch(cfg: dict, limit: int = 60) -> dict:
             batch.append(d)
         if not batch:
             return {"ok": True, "evaluated": 0, "configured": True}
-        evals = evaluate_batch(batch, cfg, batch_size=20, feedback_examples=store.get_turn_feedback_examples(6))
+        evals = evaluate_batch(batch, cfg, batch_size=20, feedback_examples=store.get_turn_feedback_examples(8))
         updated = 0
         for uid, res in (evals or {}).items():
             try:

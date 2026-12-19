@@ -336,6 +336,22 @@ export default function ExpedienteDrawer({
                 {item.corroborated_states?.length >= 2 && (
                   <span className="kicker-states">×{item.corroborated_states.length} estados</span>
                 )}
+                {(item.cluster_lifecycle_label || (item.lifecycle_stage === "resolved_closed" ? item.lifecycle_label : "")) && (
+                  <span
+                    className="exp-st-pill exp-st-pill--rev"
+                    title="Estado de evolución del suceso en cobertura"
+                  >
+                    {item.cluster_lifecycle_label || item.lifecycle_label}
+                  </span>
+                )}
+                {item.pattern_72h?.label && (
+                  <span
+                    className="exp-st-pill exp-st-pill--pin"
+                    title={`Patrón reincidente detectado en ${item.pattern_72h.clusters} sucesos distintos / ${item.pattern_72h.sources} fuentes en 72h`}
+                  >
+                    {item.pattern_72h.label}
+                  </span>
+                )}
               </div>
 
               <div className="exp-hero__tools">
@@ -388,7 +404,16 @@ export default function ExpedienteDrawer({
                   <span className="mono">{formatDate(ts)}</span>
                 </div>
                 <h3 className="exp-article-title">{cleanTitle}</h3>
-                {cleanSummary && <p className="exp-article-summary">{cleanSummary}</p>}
+                {cleanSummary ? (
+                  <p className="exp-article-summary">{cleanSummary}</p>
+                ) : (
+                  item.cluster_summary && (
+                    <div className="reason-line" style={{ marginTop: 6 }}>
+                      <span className="reason-pill">Contexto clúster</span>
+                      <span>{stripEmojis(item.cluster_summary)}</span>
+                    </div>
+                  )
+                )}
                 {item.ai_reason && (
                   <div className="reason-line">
                     <span className="reason-pill">Dictamen</span>

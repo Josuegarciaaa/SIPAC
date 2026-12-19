@@ -151,6 +151,21 @@ _SCHEMA_INIT_DONE: set[str] = set()
 _DB_WRITE_LOCK = threading.RLock()
 _SHARED_WRITERS_LOCK = threading.Lock()
 _SHARED_WRITERS: dict[str, "Store"] = {}
+_INTEL_CACHE_LOCK = threading.Lock()
+_AFFINITY_CACHE: dict[str, tuple[float, dict]] = {}
+_PATTERNS_72H_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+def invalidate_learning_caches(path: str | None = None):
+    """Invalidate cached adaptive affinity profile and 72h recurring patterns."""
+    with _INTEL_CACHE_LOCK:
+        if path:
+            key = os.path.abspath(str(path))
+            _AFFINITY_CACHE.pop(key, None)
+            _PATTERNS_72H_CACHE.pop(key, None)
+        else:
+            _AFFINITY_CACHE.clear()
+            _PATTERNS_72H_CACHE.clear()
 
 
 class Store:
@@ -643,24 +658,272 @@ class Store:
                 )
             self.c.commit()
 
-    def get_turn_feedback_examples(self, limit: int = 6) -> list[dict]:
-        """Return recent operator-curated items (dispatched/dismissed/manual override) as few-shot calibration examples."""
-        lim = max(1, min(12, int(limit)))
-        rows = self.c.execute(
-            """SELECT title, score, status, criteria FROM items
-            WHERE status IN ('dispatched', 'dismissed')
-               OR criteria LIKE '%Ajuste táctico de guardia%'
-            ORDER BY datetime(CASE WHEN published_at != '' THEN published_at ELSE created_at END) DESC
+    def get_turn_feedback_examples(self, limit: int = 8) -> list[dict]:
+        """Return balanced operator-curated items (dispatched/boosted vs dismissed/lowered) for few-shot calibration."""
+        lim = max(2, min(14, int(limit)))
+        pos_lim = max(1, min(5, lim - 3 if lim >= 5 else (lim + 1) // 2))
+        neg_lim = max(1, lim - pos_lim)
+        ts_expr = "CASE WHEN published_at != '' THEN published_at ELSE created_at END"
+        pos_rows = self.c.execute(
+            f"""SELECT title, score, status, axis, place, criteria, det_score FROM items
+            WHERE status = 'dispatched' OR pinned = 1
+               OR (criteria LIKE '%Ajuste táctico de guardia%' AND (det_score IS NULL OR score >= det_score))
+            ORDER BY datetime({ts_expr}) DESC
             LIMIT ?""",
-            (lim,),
+            (pos_lim,),
         ).fetchall()
-        out = []
+        neg_rows = self.c.execute(
+            f"""SELECT title, score, status, axis, place, criteria, det_score FROM items
+            WHERE status = 'dismissed'
+               OR (criteria LIKE '%Ajuste táctico de guardia%' AND det_score IS NOT NULL AND score < det_score)
+            ORDER BY datetime({ts_expr}) DESC
+            LIMIT ?""",
+            (neg_lim,),
+        ).fetchall()
+        out: list[dict] = []
+        seen_t: set[str] = set()
+        for r, default_st in [(x, "dispatched") for x in pos_rows] + [(x, "dismissed") for x in neg_rows]:
+            title = _clean_html_text(r["title"] or "")
+            if not title or title in seen_t:
+                continue
+            seen_t.add(title)
+            st = r["status"] or default_st
+            if "Ajuste táctico de guardia" in (r["criteria"] or ""):
+                det_s = r["det_score"]
+                st = "subido_manual" if (det_s is None or int(r["score"] or 0) >= int(det_s)) else "bajado_manual"
+            out.append(
+                {
+                    "title": title,
+                    "score": int(r["score"] or 0),
+                    "status": st,
+                    "axis": r["axis"] or "Estatal",
+                    "place": r["place"] or "COAHUILA",
+                }
+            )
+        return out[:lim]
+
+    def get_adaptive_affinity_profile(self, ttl_sec: float = 60.0) -> dict:
+        """Compute Bayesian Laplace-smoothed (K=3.0) source/axis/topic affinity deltas from operator actions."""
+        key = os.path.abspath(self._path)
+        now = time.monotonic()
+        with _INTEL_CACHE_LOCK:
+            hit = _AFFINITY_CACHE.get(key)
+            if hit and (now - hit[0]) < ttl_sec:
+                return hit[1]
+
+        rows = self.c.execute(
+            """SELECT source, axis, status, pinned, score, det_score, matched, criteria
+            FROM items
+            WHERE status IN ('dispatched', 'reviewed', 'dismissed')
+               OR pinned = 1
+               OR criteria LIKE '%Ajuste táctico de guardia%'"""
+        ).fetchall()
+
+        sa_pos: dict[str, float] = {}
+        sa_neg: dict[str, float] = {}
+        s_pos: dict[str, float] = {}
+        s_neg: dict[str, float] = {}
+        t_pos: dict[str, float] = {}
+        t_neg: dict[str, float] = {}
+        curated_total = 0
+
         for r in rows:
             st = r["status"] or ""
-            if "Ajuste táctico de guardia" in (r["criteria"] or ""):
-                st = "ajuste_manual"
-            out.append({"title": _clean_html_text(r["title"] or ""), "score": int(r["score"] or 0), "status": st})
+            is_pin = bool(r["pinned"])
+            crit = r["criteria"] or ""
+            pos_w = 0.0
+            neg_w = 0.0
+            if st == "dispatched":
+                pos_w += 1.0
+            elif st == "reviewed":
+                pos_w += 0.5
+            elif st == "dismissed":
+                neg_w += 1.0
+            if is_pin:
+                pos_w += 0.8
+            if "Ajuste táctico de guardia" in crit and r["det_score"] is not None:
+                diff = int(r["score"] or 0) - int(r["det_score"] or 0)
+                if diff >= 8:
+                    pos_w += 0.9
+                elif diff <= -8:
+                    neg_w += 0.9
+            if pos_w <= 0 and neg_w <= 0:
+                continue
+            curated_total += 1
+            src = r["source"] or ""
+            ax = r["axis"] or "Estatal"
+            sa_k = f"{src}|{ax}"
+            sa_pos[sa_k] = sa_pos.get(sa_k, 0.0) + pos_w
+            sa_neg[sa_k] = sa_neg.get(sa_k, 0.0) + neg_w
+            s_pos[src] = s_pos.get(src, 0.0) + pos_w
+            s_neg[src] = s_neg.get(src, 0.0) + neg_w
+            try:
+                ms = json.loads(r["matched"] or "[]")
+            except Exception:
+                ms = []
+            for m in ms:
+                if m:
+                    t_pos[m] = t_pos.get(m, 0.0) + pos_w
+                    t_neg[m] = t_neg.get(m, 0.0) + neg_w
+
+        # Laplace smoothing with prior=0.55 and strength K=3.0
+        prior = 0.55
+        k_smooth = 3.0
+
+        def _delta_map(pm: dict[str, float], nm: dict[str, float], scale: float) -> dict[str, float]:
+            out: dict[str, float] = {}
+            for key_name in set(pm.keys()) | set(nm.keys()):
+                p = pm.get(key_name, 0.0)
+                n = nm.get(key_name, 0.0)
+                prob = (p + prior * k_smooth) / (p + n + k_smooth)
+                delta = round((prob - prior) * scale, 2)
+                if abs(delta) >= 0.35:
+                    out[key_name] = max(-6.0, min(6.0, delta))
+            return out
+
+        profile = {
+            "by_source_axis": _delta_map(sa_pos, sa_neg, 12.0),
+            "by_source": _delta_map(s_pos, s_neg, 10.0),
+            "by_topic": _delta_map(t_pos, t_neg, 7.0),
+            "curated_total": curated_total,
+        }
+        with _INTEL_CACHE_LOCK:
+            _AFFINITY_CACHE[key] = (now, profile)
+        return profile
+
+    def get_recurring_patterns_72h(self, ttl_sec: float = 90.0) -> dict[str, dict]:
+        """Detect entities, phone prefixes, fake lenders, domains, modus & zones recurring across distinct 72h incidents."""
+        from score import annotate_corroboration, extract_pattern_signatures
+
+        key = os.path.abspath(self._path)
+        now = time.monotonic()
+        with _INTEL_CACHE_LOCK:
+            hit = _PATTERNS_72H_CACHE.get(key)
+            if hit and (now - hit[0]) < ttl_sec:
+                return hit[1]
+
+        ts_expr = "CASE WHEN published_at != '' THEN published_at ELSE created_at END"
+        rows = self.c.execute(
+            f"""SELECT uid, source, title, url, summary, published_at, created_at, place, axis, score, scope, criteria, matched
+            FROM items
+            WHERE score >= 42
+              AND datetime({ts_expr}) >= datetime('now', '-72 hours')
+            ORDER BY score DESC, datetime({ts_expr}) DESC
+            LIMIT 850"""
+        ).fetchall()
+        dicts = []
+        for r in rows:
+            d = dict(r)
+            d["title"] = _clean_html_text(d.get("title") or "")
+            d["summary"] = _clean_html_text(d.get("summary") or "")[:320]
+            for col in ("criteria", "matched"):
+                try:
+                    d[col] = json.loads(d.get(col) or "[]")
+                except Exception:
+                    d[col] = []
+            dicts.append(d)
+
+        annotated = annotate_corroboration(dicts)
+        sig_clusters: dict[str, set[str]] = {}
+        sig_sources: dict[str, set[str]] = {}
+        sig_labels: dict[str, str] = {}
+
+        for it in annotated:
+            cid = it.get("cluster_id") or it["uid"]
+            src = it.get("source") or ""
+            sigs = extract_pattern_signatures(
+                it.get("title") or "",
+                it.get("summary") or "",
+                it.get("place") or "",
+                it.get("matched") or [],
+            )
+            for s_key, s_label in sigs:
+                sig_clusters.setdefault(s_key, set()).add(cid)
+                if src:
+                    sig_sources.setdefault(s_key, set()).add(src)
+                sig_labels.setdefault(s_key, s_label)
+
+        out: dict[str, dict] = {}
+        for s_key, cl_set in sig_clusters.items():
+            n_cl = len(cl_set)
+            n_src = len(sig_sources.get(s_key, set()))
+            is_high_signal = s_key.startswith(("tel:", "dom:", "fin:", "alias:"))
+            if (is_high_signal and n_cl >= 2) or (not is_high_signal and (n_cl >= 3 or (n_cl >= 2 and n_src >= 3))):
+                bonus = min(12, 6 + 2 * n_cl) if is_high_signal else min(9, 3 + 2 * n_cl)
+                out[s_key] = {
+                    "label": sig_labels[s_key],
+                    "clusters": n_cl,
+                    "sources": n_src,
+                    "bonus": bonus,
+                }
+
+        with _INTEL_CACHE_LOCK:
+            _PATTERNS_72H_CACHE[key] = (now, out)
         return out
+
+    def reconcile_cluster_context(self, hours: int = 96) -> int:
+        """Persist inherited verified Coahuila municipality & matched topics onto short/vague sibling posts."""
+        from score import COAHUILA_MUNICIPALITIES, annotate_corroboration
+
+        ts_expr = "CASE WHEN published_at != '' THEN published_at ELSE created_at END"
+        rows = self.c.execute(
+            f"""SELECT uid, source, title, url, summary, published_at, created_at, place, axis, score, scope, criteria, matched, tags, publisher, ai_reason
+            FROM items
+            WHERE score >= 22
+              AND datetime({ts_expr}) >= datetime('now', ?)
+            ORDER BY datetime({ts_expr}) DESC
+            LIMIT 1600""",
+            (f"-{int(hours)} hours",),
+        ).fetchall()
+        if not rows:
+            return 0
+        dicts = []
+        orig_map = {}
+        for r in rows:
+            d = dict(r)
+            d["title"] = _clean_html_text(d.get("title") or "")
+            d["summary"] = _clean_html_text(d.get("summary") or "")[:320]
+            for col in ("criteria", "matched", "tags"):
+                try:
+                    d[col] = json.loads(d.get(col) or "[]")
+                except Exception:
+                    d[col] = []
+            orig_map[d["uid"]] = (d.get("place") or "", json.dumps(d["matched"], ensure_ascii=False), json.dumps(d["criteria"], ensure_ascii=False))
+            dicts.append(d)
+
+        annotated = annotate_corroboration(dicts)
+        updates = []
+        for it in annotated:
+            uid = it["uid"]
+            old_p, old_m, old_c = orig_map[uid]
+            new_p = it.get("place") or old_p
+            if not it.get("inherited_place") or new_p not in COAHUILA_MUNICIPALITIES:
+                continue
+            new_m = json.dumps(it.get("matched") or [], ensure_ascii=False)
+            new_c = json.dumps(it.get("criteria") or [], ensure_ascii=False)
+            if new_p != old_p or new_m != old_m or new_c != old_c:
+                blob = _build_search_blob(
+                    it.get("title") or "",
+                    it.get("summary") or "",
+                    it.get("source") or "",
+                    it.get("ai_reason") or "",
+                    json.dumps(it.get("tags") or [], ensure_ascii=False),
+                    new_m,
+                    it.get("publisher") or "",
+                    new_p,
+                    it.get("scope") or "",
+                    new_c,
+                )
+                updates.append((new_p, new_m, new_c, blob, uid))
+        if updates:
+            self._run_write(
+                lambda: self.c.executemany(
+                    "UPDATE items SET place=?, matched=?, criteria=?, search_blob=? WHERE uid=?",
+                    updates,
+                )
+            )
+            invalidate_learning_caches(self._path)
+        return len(updates)
 
     def update_item_status(self, uid: str, status: str, operator: str = "") -> bool:
         """Persist patrol workflow state ('detected', 'reviewed', 'dispatched', 'published', 'dismissed')."""
@@ -676,7 +939,10 @@ class Store:
             else:
                 cur = self.c.execute("UPDATE items SET status=? WHERE uid=?", (status, uid))
             return cur.rowcount > 0
-        return bool(self._run_write(_op))
+        ok = bool(self._run_write(_op))
+        if ok:
+            invalidate_learning_caches(self._path)
+        return ok
 
     def set_item_note(self, uid: str, note: str, operator: str = "") -> bool:
         """Persist internal shift operator note for an item dossier."""
@@ -693,7 +959,10 @@ class Store:
                     (note, uid),
                 )
             return cur.rowcount > 0
-        return bool(self._run_write(_op))
+        ok = bool(self._run_write(_op))
+        if ok:
+            invalidate_learning_caches(self._path)
+        return ok
 
     def set_item_pinned(self, uid: str, pinned: bool, operator: str = "") -> bool:
         """Persist shift follow-up pin flag on an item without altering score/status."""
@@ -708,7 +977,10 @@ class Store:
             else:
                 cur = self.c.execute("UPDATE items SET pinned=? WHERE uid=?", (val, uid))
             return cur.rowcount > 0
-        return bool(self._run_write(_op))
+        ok = bool(self._run_write(_op))
+        if ok:
+            invalidate_learning_caches(self._path)
+        return ok
 
     def set_item_handled_by(self, uid: str, operator: str) -> bool:
         """Record which LAN operator last handled an item."""
@@ -718,7 +990,10 @@ class Store:
         def _op():
             cur = self.c.execute("UPDATE items SET handled_by=? WHERE uid=?", (op, uid))
             return cur.rowcount > 0
-        return bool(self._run_write(_op))
+        ok = bool(self._run_write(_op))
+        if ok:
+            invalidate_learning_caches(self._path)
+        return ok
 
     def set_item_manual_score(
         self,
@@ -767,7 +1042,10 @@ class Store:
                     (s_val, s_val, bd_json, crit_json, blob_val, uid),
                 )
             return cur.rowcount > 0
-        return bool(self._run_write(_op))
+        ok = bool(self._run_write(_op))
+        if ok:
+            invalidate_learning_caches(self._path)
+        return ok
 
     def log_audit_event(
         self,
@@ -1471,6 +1749,19 @@ class Store:
             ],
         }
 
+        try:
+            pat_map = self.get_recurring_patterns_72h()
+            recurring_top = sorted(
+                (
+                    {"key": k, **v}
+                    for k, v in pat_map.items()
+                ),
+                key=lambda x: (x["bonus"], x["clusters"], x["sources"]),
+                reverse=True,
+            )[:6]
+        except Exception:
+            recurring_top = []
+
         return {
             "hotspots_24h": hotspots_24h,
             "national_cyber_campaigns": national_cyber_campaigns,
@@ -1478,6 +1769,7 @@ class Store:
             "red_alerts": red_alerts,
             "velocity_2h": velocity_2h,
             "spikes": self.detect_spikes(),
+            "recurring_patterns_72h": recurring_top,
         }
 
     def prune(self, keep_days=10):
@@ -1751,7 +2043,10 @@ class Store:
                 (int(term_id),),
             )
             return (cur.rowcount or 0) > 0
-        return bool(self._run_write(_op))
+        ok = bool(self._run_write(_op))
+        if ok:
+            invalidate_learning_caches(self._path)
+        return ok
 
     def record_source_health_batch(self, records: list[dict]):
         """Upsert batch of live feed fetch telemetry into source_health."""

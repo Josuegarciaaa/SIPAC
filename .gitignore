@@ -12,6 +12,7 @@ sipac/state.db*
 sipac/media_cache/
 sipac/backups/
 sipac/.clipboard_stage.png
+web/.dev-server.lock
 *.log
 .DS_Store
 Thumbs.db

@@ -109,7 +109,7 @@ PATROL_RULES = (
     ("Fraudes / Estafas", "Ciberseguridad", 32, ("fraude", "fraudes", "estafa", "estafador", "defraud", "fraude digital", "fraude bancario", "estafas", "engano digital", "suplantacion", "clonacion de voz", "estafa telefonica")),
     ("Phishing / Links / Correos", "Ciberseguridad", 33, ("phishing", "links falsos", "link falso", "enlace falso", "correos falsos", "correo falso", "premios falsos", "premio falso", "smishing", "vishing", "ingenieria social", "enlaces falsos", "sitio falso", "pagina falsa", "mensaje falso", "sms falso")),
     ("Robos por plataformas", "Ciberseguridad", 31, ("robos por plataformas", "robo por plataforma", "marketplace", "transferencia falsa", "comprobante falso", "estafa en marketplace", "envios por indrive", "fraude en uber", "fraude en didi", "fraude en mercado libre")),
-    ("Riesgos videojuegos / Grooming", "Ciberseguridad", 33, ("riesgos videojuegos", "riesgo en videojuegos", "grooming", "acoso en roblox", "acoso en free fire", "acoso en fortnite", "videojuegos", "roblox", "free fire", "fortnite", "minecraft", "ciberacoso", "acoso digital", "control parental")),
+    ("Riesgos videojuegos / Grooming", "Ciberseguridad", 33, ("riesgos videojuegos", "riesgo en videojuegos", "grooming", "acoso en roblox", "acoso en free fire", "acoso en fortnite", "videojuegos", "roblox", "free fire", "fortnite", "minecraft", "ciberacoso", "acoso digital", "control parental", "contactar menores", "contactaba menores", "enganchar menores", "enganche de menores", "atraer menores", "acosar menores", "depredador sexual", "pederasta")),
     ("Patrones delictivos", "Ciberseguridad", 28, ("patron delictivo", "patrones delictivos", "modus operandi", "policia cibernetica", "unidad cibernetica", "guardia cibernetica", "alerta cibernetica", "forense digital", "amidci", "cert-mx", "silikn", "victor ruiz", "ignacio gomez villasenor", "ciberpatrullaje")),
     # --- TENDENCIAS / VIRAL / FARÁNDULA ---
     ("Tendencias / Viral / Farándula", "Estatal", 22, ("viral", "se vuelve viral", "tendencia", "espectaculos", "espectaculo", "farandula", "famosos", "concierto", "festival", "feria", "artista", "cantante", "actriz", "actor", "reality", "estreno", "cartelera", "teatro", "comediante", "influencer", "tiktoker", "youtuber", "celebridad", "alfombra roja", "gala", "polemica", "escandalo", "insolito", "curioso", "sorprende en redes", "causa furor", "conmueve en redes", "captan en video", "redes sociales")),
@@ -173,17 +173,79 @@ _STRICT_STATE_HOMONYMS = (
 )
 
 _SUBLOCALITY_TO_PLACE = (
-    (("colinas de santiago", "lucrecia solano", "colonia eva samano", "colonia asturias", "bulevar harold r. pape", "harold pape", "estancias de santa ana", "ahmsa"), "MONCLOVA"),
-    (("nueva rosita", "villa de cloete", "cloete", "en rosita", "de rosita", "rosita, coah"), "SAN JUAN DE SABINAS"),
-    (("palau", "barroteran", "minas de barroteran"), "MÚZQUIZ"),
-    (("agujita", "pasta de conchos"), "SABINAS"),
-    (("boquillas del carmen",), "OCAMPO"),
-    (("derramadero", "torre saltillo", "periferico luis echeverria", "colonia fundadores", "colonia bellavista", "rancho de pena", "penal femenil de saltillo", "cereso femenil", "teresitas", "saltillo 2000", "mirasierra", "lomas de lourdes", "bulevar venustiano carranza", "bulevar fundadores", "los chorros", "alameda saltillo"), "SALTILLO"),
-    (("sol de oriente", "linea verde", "ejido ana", "la joya torreon", "periferico raul lopez sanchez", "bulevar revolucion", "calzada colon", "abastos torreon", "alameda torreon"), "TORREÓN"),
-    (("real del valle", "bulevar miguel ramos arizpe"), "RAMOS ARIZPE"),
-    (("ampliacion praderas", "puente internacional ii", "puente internacional i", "puente internacional 2", "arroyo el soldado", "villa de fuente"), "PIEDRAS NEGRAS"),
-    (("presa de la amistad", "parque braulio fernandez"), "ACUÑA"),
+    # --- TORREÓN ---
+    (("cuatro caminos", "plaza cuatro caminos", "sol de oriente", "linea verde", "ejido ana", "la joya torreon", "periferico raul lopez sanchez", "raul lopez sanchez", "bulevar revolucion", "bulevar independencia", "bulevar diagonal reforma", "diagonal reforma", "bulevar constitucion", "calzada colon", "calzada cuauhtemoc", "calzada saltillo 400", "saltillo 400", "bulevar torreon-matamoros", "torreon-matamoros", "rodriguez triana", "bulevar mieleras", "parque industrial mieleras", "ciudad industrial torreon", "colonia las julietas", "las julietas", "residencial del nazas", "torreon jardin", "ampliacion la rosita", "colonia jacarandas", "fraccionamiento vinedos", "los vinedos", "residencial senderos", "colonia compresora", "nueva california", "las etnias", "fraccionamiento anna", "ejido la union", "ejido la partida", "ejido el tajito", "cristo de las noas", "cerro de las noas", "teleferico torreon", "territorio santos modelo", "abastos torreon", "alameda torreon", "puente plateado"), "TORREÓN"),
+    # --- SALTILLO ---
+    (("derramadero", "torre saltillo", "periferico luis echeverria", "luis echeverria alvarez", "colonia fundadores", "colonia bellavista", "rancho de pena", "penal femenil de saltillo", "cereso femenil", "teresitas", "colonia teresitas", "saltillo 2000", "mirasierra", "colonia mirasierra", "lomas de lourdes", "mision cerritos", "colonia guayulera", "la guayulera", "brisas del valle", "colonia las mitras", "colonia republica oriente", "colonia republica poniente", "colonia landin", "bulevar venustiano carranza", "bulevar fundadores", "bulevar eulalio gutierrez", "eulalio gutierrez", "bulevar nazario ortiz", "nazario ortiz garza", "bulevar musa de leon", "musa de leon", "bulevar otilio gonzalez", "otilio gonzalez", "bulevar antonio cardenas", "bulevar valdes sanchez", "valdes sanchez", "bulevar emilio arizpe", "vito alessio robles", "isidro lopez zertuche", "bulevar montessori", "calzada antonio narro", "biblioparque", "parque las maravillas", "alameda saltillo", "ejido huizachal", "carretera saltillo-zacatecas", "carretera zacatecas-saltillo", "saltillo-zacatecas", "zacatecas-saltillo"), "SALTILLO"),
+    # --- RAMOS ARIZPE ---
+    (("colonia analco", "manantiales del valle", "parque industrial ramos arizpe", "parque industrial santa maria", "blanca esthela", "parque industrial finsa", "real del valle", "bulevar miguel ramos arizpe", "bulevar plan de guadalupe", "ejido paredon"), "RAMOS ARIZPE"),
+    # --- ARTEAGA ---
+    (("san antonio de las alazanas", "los lirios", "los chorros", "tunel los chorros", "huachichil", "mesa de las tablas", "sierra de arteaga"), "ARTEAGA"),
+    # --- MONCLOVA ---
+    (("colinas de santiago", "lucrecia solano", "colonia eva samano", "colonia asturias", "bulevar harold r. pape", "harold r. pape", "harold pape", "bulevar pape", "estancias de santa ana", "ahmsa", "altos hornos de mexico", "colonia el pueblo", "ampliacion hipodromo", "avenida sidermex", "colonia obrera sur", "colonia obrera norte", "paseo monclova"), "MONCLOVA"),
+    # --- FRONTERA ---
+    (("colonia borja", "colonia la sierrita", "colonia occidental", "ejido 8 de enero"), "FRONTERA"),
+    # --- PIEDRAS NEGRAS ---
+    (("ampliacion praderas", "puente internacional ii", "puente internacional i", "puente internacional 2", "arroyo el soldado", "villa de fuente", "colonia acoros", "los acoros", "colonia ano 2000", "colonia suterm", "colonia mundo nuevo", "bulevar mendoza berrueto", "mendoza berrueto", "libramiento perez trevino", "perez trevino", "ejido piedras negras", "ejido el moral"), "PIEDRAS NEGRAS"),
+    # --- ACUÑA ---
+    (("presa de la amistad", "parque braulio fernandez", "colonia cedros", "altos de santa teresa", "colonia gachupines", "libramiento emilio mendoza", "bulevar gobierno de unidad", "puente internacional acuna"), "ACUÑA"),
+    # --- CARBONÍFERA / OTROS MUNICIPIOS ---
+    (("nueva rosita", "villa de cloete", "cloete", "en rosita", "de rosita", "rosita, coah", "paso del coyote"), "SAN JUAN DE SABINAS"),
+    (("agujita", "villa de agujita", "pasta de conchos", "rio sabinas"), "SABINAS"),
+    (("palau", "mineral de palau", "barroteran", "minas de barroteran", "las esperanzas", "tribu kikapoo", "negros mascogos"), "MÚZQUIZ"),
+    (("boquillas del carmen", "laguna del rey", "quimica del rey"), "OCAMPO"),
+    (("poza azul",), "CUATRO CIÉNEGAS"),
+    (("casa madero", "hacienda san lorenzo"), "PARRAS"),
+    (("termoelectrica carbon ii", "carbon ii"), "NAVA"),
+    (("ejido coyote", "congregacion hidalgo", "ejido hormiguero"), "MATAMOROS"),
+    (("ejido concordia", "ejido luchana", "ejido mayran"), "SAN PEDRO"),
+    (("estacion chavez", "ejido jaboncillo"), "FRANCISCO I. MADERO"),
 )
+
+# Colonias/vialidades that also exist in other Mexican cities; only resolve when paired with a Coahuila-local source
+_HOMONYMOUS_COAH_LOCALITIES: tuple[str, ...] = (
+    "colonia republica",
+    "colonia morelos",
+    "colonia tierra y libertad",
+    "colonia guadalupe",
+    "en la guadalupe",
+    "colonia bellavista",
+    "colonia vista hermosa",
+    "colonia jardines del valle",
+    "colonia buenos aires",
+    "colonia las flores",
+    "colonia obrera",
+    "colonia doctores",
+    "colonia roma",
+    "colonia latinoamericana",
+    "calzada madero",
+    "paseo de la reforma",
+    "ejido flores magon",
+)
+
+_SOURCE_MUNICIPALITY_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("piedras negras", "conexion pn", "rancherita", "np noticias", "super channel 12"), "PIEDRAS NEGRAS"),
+    (("ramos arizpe",), "RAMOS ARIZPE"),
+    (("nueva rosita", "factor nueva rosita"), "SAN JUAN DE SABINAS"),
+    (("sabinas", "carbonifera", "en la mira carbonifera"), "SABINAS"),
+    (("acuna", "ciudad acuna"), "ACUÑA"),
+    (("parras", "centro informativo parras"), "PARRAS"),
+    (("arteaga",), "ARTEAGA"),
+    (("monclova", "alerta roja monclova", "la voz de monclova", "periodico la voz", "nrt"), "MONCLOVA"),
+    (("torreon", "siglo de torreon", "laguna", "sol de la laguna", "dspm", "alerta laguna"), "TORREÓN"),
+    (("saltillo", "tele saltillo", "heraldo de saltillo", "el periodico de saltillo", "enlace 13"), "SALTILLO"),
+)
+
+
+def infer_source_municipality(source: str = "", publisher: str = "") -> str:
+    """Infer the primary Coahuila municipality of a local outlet/feed when the post omits the city name."""
+    norm_src = _norm(f"{source} {publisher}")
+    if not norm_src:
+        return ""
+    for needles, muni in _SOURCE_MUNICIPALITY_HINTS:
+        if any(n in norm_src for n in needles):
+            return muni
+    return ""
 
 _COAHUILA_CONTEXT = (
     "coahuila",
@@ -521,8 +583,10 @@ def _strip_false_places(norm_text: str) -> str:
     return _FALSE_PLACE_RE.sub(" ", norm_text)
 
 
-def detect_all_explicit_municipalities(text: str, allow_ambiguous: bool = True) -> list[str]:
-    """Return all Coahuila municipalities explicitly mentioned in text, ordered by earliest occurrence."""
+@lru_cache(maxsize=4096)
+def _detect_all_munis_cached(
+    text: str, allow_ambiguous: bool = True, source: str = "", publisher: str = ""
+) -> tuple[str, ...]:
     raw_norm = _norm(text)
     place_norm = _strip_false_places(raw_norm)
     found: list[tuple[int, str]] = []
@@ -532,7 +596,9 @@ def detect_all_explicit_municipalities(text: str, allow_ambiguous: bool = True) 
             continue
         best_pos = None
         for n in needles:
-            m = re.search(rf"\b{re.escape(n)}\b", place_norm)
+            if n not in place_norm:
+                continue
+            m = _word_re(n).search(place_norm)
             if m and (best_pos is None or m.start() < best_pos):
                 best_pos = m.start()
         if best_pos is not None:
@@ -543,7 +609,9 @@ def detect_all_explicit_municipalities(text: str, allow_ambiguous: bool = True) 
         for place, needles in _AMBIGUOUS_PLACES:
             best_pos = None
             for n in needles:
-                m = re.search(rf"\b{re.escape(n)}\b", place_norm)
+                if n not in place_norm:
+                    continue
+                m = _word_re(n).search(place_norm)
                 if m and (best_pos is None or m.start() < best_pos):
                     best_pos = m.start()
             if best_pos is not None:
@@ -562,7 +630,9 @@ def detect_all_explicit_municipalities(text: str, allow_ambiguous: bool = True) 
                 continue
             best_pos = None
             for n in needles:
-                m = re.search(rf"\b{re.escape(n)}\b", place_norm)
+                if n not in place_norm:
+                    continue
+                m = _word_re(n).search(place_norm)
                 if m and (best_pos is None or m.start() < best_pos):
                     best_pos = m.start()
             if best_pos is not None:
@@ -576,6 +646,19 @@ def detect_all_explicit_municipalities(text: str, allow_ambiguous: bool = True) 
                     found.append((pos, mapped_place))
                     break
 
+    if not found and not has_external_marker and (source or publisher):
+        has_hom_loc = any(h in raw_norm for h in _HOMONYMOUS_COAH_LOCALITIES)
+        if has_hom_loc:
+            inferred = infer_source_municipality(source, publisher)
+            if not inferred and any(
+                k in raw_norm for k in ("colonia republica", "calzada madero", "paseo de la reforma")
+            ):
+                pub_norm = _norm(f"{source} {publisher}")
+                if any(s in pub_norm for s in _COAHUILA_NATIVE_SOURCES):
+                    inferred = "SALTILLO"
+            if inferred:
+                found.append((0, inferred))
+
     found.sort(key=lambda pair: pair[0])
     seen: set[str] = set()
     ordered: list[str] = []
@@ -583,18 +666,29 @@ def detect_all_explicit_municipalities(text: str, allow_ambiguous: bool = True) 
         if place not in seen:
             seen.add(place)
             ordered.append(place)
-    return ordered
+    return tuple(ordered)
+
+
+def detect_all_explicit_municipalities(
+    text: str, allow_ambiguous: bool = True, source: str = "", publisher: str = ""
+) -> list[str]:
+    """Return all Coahuila municipalities explicitly mentioned in text, ordered by earliest occurrence."""
+    return list(_detect_all_munis_cached(text or "", allow_ambiguous, source or "", publisher or ""))
 
 
 def detect_explicit_municipality(
-    text: str, allow_ambiguous: bool = True, title: str = ""
+    text: str, allow_ambiguous: bool = True, title: str = "", source: str = "", publisher: str = ""
 ) -> str:
     """Return the primary Coahuila municipality explicitly mentioned (prioritizing title, then earliest mention)."""
     if title:
-        title_hits = detect_all_explicit_municipalities(title, allow_ambiguous=allow_ambiguous)
+        title_hits = detect_all_explicit_municipalities(
+            title, allow_ambiguous=allow_ambiguous, source=source, publisher=publisher
+        )
         if title_hits:
             return title_hits[0]
-    all_hits = detect_all_explicit_municipalities(text, allow_ambiguous=allow_ambiguous)
+    all_hits = detect_all_explicit_municipalities(
+        text, allow_ambiguous=allow_ambiguous, source=source, publisher=publisher
+    )
     return all_hits[0] if all_hits else ""
 
 
@@ -613,7 +707,7 @@ _CYBER_MX_STATE_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("GUERRERO", ("guerrero", "policia.cibernetica.gro", "sspgro", "chilpancingo", "acapulco")),
     ("YUCATÁN", ("yucatan", "sspyuc", "merida yucatan")),
     ("GUANAJUATO", ("guanajuato", "pazgobgente", "leon guanajuato", "irapuato", "celaya")),
-    ("VERACRUZ", ("veracruz", "spveracruz", "sp_veracruz", "xalapa", "boca del rio")),
+    ("VERACRUZ", ("veracruz", "spveracruz", "sp_veracruz", "xalapa", "boca del rio", "coatzacoalcos", "poza rica", "cordoba", "orizaba", "minatitlan", "tuxpan")),
     ("BAJA CALIFORNIA SUR", ("baja california sur", "la paz bcs", "los cabos")),
     ("BAJA CALIFORNIA", ("baja california", "seguridadciudadanabc", "tijuana", "mexicali", "ensenada")),
     ("ESTADO DE MÉXICO", ("estado de mexico", "edomex", "ss_edomex", "ssedomex", "policiaciberneticaedomex", "toluca", "ecatepec", "naucalpan")),
@@ -664,16 +758,38 @@ _CYBER_MX_HARD_OVERRIDE: tuple[str, ...] = (
 
 
 def detect_cyber_mx_state(source: str, title: str = "", summary: str = "") -> str:
-    """Identify the specific non-Coahuila Mexican state or CERT-MX unit for Cibernéticas MX items."""
+    """Identify the specific non-Coahuila Mexican state or CERT-MX unit, prioritizing explicit headline mentions."""
+    title_norm = _norm(title or "")
+    demonym_map = (
+        ("ESTADO DE MÉXICO", ("mexiquense", "edomex", "estado de mexico")),
+        ("JALISCO", ("jalisciense", "jalisco")),
+        ("AGUASCALIENTES", ("hidrocalid", "aguascalientes")),
+        ("PUEBLA", ("poblan", "puebla")),
+        ("VERACRUZ", ("veracruzan", "veracruz", "coatzacoalcos", "xalapa")),
+        ("CDMX", ("capitalin", "ssc cdmx", "cdmx", "ciudad de mexico")),
+    )
+    if title_norm:
+        for state, pats in demonym_map:
+            if any(_matches_rule_needle(title_norm, p) for p in pats):
+                return state
+        for state, pats in _CYBER_MX_STATE_PATTERNS:
+            if state == "CERT-MX":
+                continue
+            if any(_matches_rule_needle(title_norm, p) for p in pats):
+                return state
+
     src_norm = _norm(source or "")
     for state, pats in _CYBER_MX_STATE_PATTERNS:
         if state == "CERT-MX":
             continue
         if any(p in src_norm for p in pats):
             return state
-    txt_norm = _norm(f"{title} {summary}")
+    sum_norm = _norm(summary or "")
+    for state, pats in demonym_map:
+        if any(_matches_rule_needle(sum_norm, p) for p in pats):
+            return state
     for state, pats in _CYBER_MX_STATE_PATTERNS:
-        if any(_matches_rule_needle(txt_norm, p) for p in pats):
+        if any(_matches_rule_needle(sum_norm, p) for p in pats):
             return state
     if any(p in src_norm for p in ("cert-mx", "cert mx", "guardia nacional", "gn_mexico")):
         return "CERT-MX"
@@ -695,7 +811,9 @@ def detect_place(
     )
     has_ctx = is_coah_source or any(ctx in norm for ctx in _COAHUILA_CONTEXT)
 
-    explicit = detect_explicit_municipality(text, allow_ambiguous=has_ctx, title=title)
+    explicit = detect_explicit_municipality(
+        text, allow_ambiguous=has_ctx, title=title, source=source, publisher=publisher
+    )
     if explicit:
         return explicit
     if has_ctx:
@@ -864,6 +982,17 @@ _EXTERNAL_PLACES = (
     "morocco",
     "rumania",
     "romania",
+    "iran",
+    "mezquita",
+    "donato guerra",
+    "san blas",
+    "coatzacoalcos",
+    "minatitlan",
+    "tlalnepantla",
+    "nezahualcoyotl",
+    "chimalhuacan",
+    "cuautitlan",
+    "tehuacan",
     "#mundo",
     "#internacional",
 )
@@ -1043,6 +1172,23 @@ def extract_victim_and_evidence_metrics(norm_content: str) -> dict[str, int]:
         val = int(tok) if tok.isdigit() else _SPANISH_NUM_WORDS.get(tok, 2)
         if val > headcount:
             headcount = val
+
+    # Additive victim phrases like "dos adultos y un menor"
+    for m_add in re.finditer(
+        r"\b(\d+|un|una|dos|tres|cuatro|cinco)\s+(?:adultos?|personas?|mujeres?|hombres?|trabajadores?|jovenes)\s+y\s+"
+        r"(\d+|un|una|dos|tres|cuatro|cinco)\s+(?:menor(?:es)?|ninos?|ninas?|bebes?|lesionad\w*|herid\w*|muert\w*|fallecid\w*|adultos?|mujeres?|hombres?)",
+        norm_content,
+    ):
+        def _tok_num(t: str) -> int:
+            if t.isdigit():
+                return int(t)
+            if t in ("un", "una"):
+                return 1
+            return _SPANISH_NUM_WORDS.get(t, 1)
+
+        total_pair = _tok_num(m_add.group(1)) + _tok_num(m_add.group(2))
+        if total_pair > headcount:
+            headcount = total_pair
 
     if any(
         k in norm_content
@@ -1430,6 +1576,8 @@ def _is_opinion_piece(norm_content: str) -> bool:
 
 
 def _is_preventive_advisory(norm_content: str) -> bool:
+    if analyze_polarity_and_modality(norm_content, "")["is_preventive_imperative"]:
+        return True
     if not any(_matches_rule_needle(norm_content, k) for k in _PREVENTIVE_PHRASES):
         return False
     has_concrete_case = any(
@@ -1451,6 +1599,536 @@ def _is_preventive_advisory(norm_content: str) -> bool:
         )
     )
     return not has_concrete_case
+
+
+_POSITIVE_TREND_RE = re.compile(
+    r"\b(?:"
+    r"disminuy(?:e|en|o|eron)|disminucion\s+de|"
+    r"bajan\s+(?:los\s+|las\s+)?(?:delitos|homicidios|robos|extorsiones|secuestros|cifras|indices)|"
+    r"baja\s+historica|cifra\s+(?:historica\s+a\s+la\s+baja|mas\s+baja)|"
+    r"se\s+reduc(?:e|en|ieron)|reduccion\s+(?:de|del)|"
+    r"a\s+la\s+baja\s+(?:en|homicidios|delitos|robos|extorsiones)|"
+    r"(?:cero|0)\s+secuestros|100%\s+de\s+casos\s+resueltos|"
+    r"menor\s+incidencia\s+delictiva|indice\s+delictivo\s+a\s+la\s+baja|"
+    r"evit(?:a|o|an|aron)\s+(?:el\s+)?pago\s+de\s+\d+%?|"
+    r"evit(?:a|o|an|aron)\s+que\s+(?:las\s+)?victimas\s+de\s+extorsion\s+paguen|"
+    r"logr(?:a|o|an|aron)\s+prevenir\s+extorsiones\s+por|"
+    r"nunca\s+llego\s+a\s+los\s+delincuentes|"
+    r"frustr(?:a|o|an|aron)\s+extorsiones\s+por\s+[\d.,]+\s*(?:mil|millon)|"
+    r"aumentan\s+a\s+[\d.,]+\s*mil\s+\d*\s*(?:las\s+)?carpetas\s+de\s+investigacion|"
+    r"evita\s+policia\s+cibernetica\s+[\w\s]{0,24}(?:extorsion|3xt0r)"
+    r")\b"
+)
+_LEGISLATIVE_MODALITY_RE = re.compile(
+    r"\b(?:"
+    r"propus(?:o|ieron)\s+endurecer|propon(?:e|en)\s+endurecer|"
+    r"propon(?:e|en)\s+reforma|iniciativa\s+de\s+reforma|iniciativa\s+con\s+proyecto|"
+    r"iniciativa\s+para\s+sancionar|endurecer\s+las\s+penas\s+por|"
+    r"ante\s+el\s+congreso(?:\s+de\s+coahuila)?\s*,\s*diputad|"
+    r"recib(?:e|en)\s+(?:en\s+)?(?:el\s+)?congreso(?:\s+de\s+coahuila)?\s+informe|"
+    r"presentar(?:a|an)\s+(?:este\s+\w+\s+)?ante\s+el\s+congreso|"
+    r"comparec(?:e|io|en)\s+ante\s+diputad|"
+    r"100%\s+de\s+asistencia\s+en\s+las\s+sesiones|"
+    r"sesiones\s+de\s+la\s+camara\s+de\s+diputados|"
+    r"alza\s+la\s+voz\s+para\s+que\s+millones|"
+    r"salgan\s+del\s+buro\s+de\s+credito|"
+    r"punto\s+de\s+acuerdo|exhorta\s+(?:el\s+)?congreso"
+    r")\b"
+)
+_LEGISLATIVE_PHYSICAL_EXC_RE = re.compile(
+    r"\b(?:balacera|tiroteo|irrumpen\s+armados|incendio\s+en\s+(?:el\s+)?congreso|bloquean\s+(?:el\s+)?congreso|amenaza\s+de\s+bomba)\b"
+)
+_PREVENTIVE_IMPERATIVE_RE = re.compile(
+    r"\b(?:"
+    r"cuidado\s+con\s+(?:el|la|los|las)|"
+    r"aguas\s+con\s+(?:el|la|los|las)|"
+    r"no\s+caigas\s+en|"
+    r"alerta\s+preventiva|"
+    r"asi\s+operan\s+los|"
+    r"conoce\s+el\s+modus\s+operandi|"
+    r"que\s+no\s+te\s+enganen|"
+    r"protege\s+tu\s+aguinaldo|"
+    r"la\s+navidad\s+es\s+la\s+epoca\s+mas\s+maravillosa|"
+    r"evita\s+ser\s+victima|"
+    r"verifica\s+antes\s+de\s+pagar|"
+    r"activa\s+la\s+verificacion\s+en\s+dos\s+pasos|"
+    r"no\s+compartas\s+tu\s+codigo|"
+    r"como\s+detectar\s+(?:un|una|estafa|fraude|phishing)"
+    r")\b"
+)
+
+
+@lru_cache(maxsize=4096)
+def analyze_polarity_and_modality(title: str, summary: str = "") -> dict[str, bool]:
+    """Classify semantic polarity & verbal modality: positive crime-drop trend, legislative proposal, or preventive imperative."""
+    norm_t = _norm(title or "")
+    norm_all = _norm(f"{title or ''} {(summary or '')[:420]}")
+
+    has_active_tactical_rescue = any(
+        _matches_rule_needle(norm_all, k)
+        for k in ("rescatan en hotel", "operativo de rescate en", "lo encuentran en hotel", "la rescatan de")
+    )
+    has_active_violent = any(
+        _matches_rule_needle(norm_all, k)
+        for k in ("balacera", "tiroteo", "detienen a", "capturan a", "catean", "hallan sin vida", "alerta amber", "protocolo alba")
+    )
+    is_pos = (
+        bool(_POSITIVE_TREND_RE.search(norm_t))
+        or (bool(_POSITIVE_TREND_RE.search(norm_all)) and not has_active_violent)
+    ) and not has_active_tactical_rescue
+
+    is_leg = (
+        bool(_LEGISLATIVE_MODALITY_RE.search(norm_all))
+        and not bool(_LEGISLATIVE_PHYSICAL_EXC_RE.search(norm_all))
+        and not any(
+            _matches_rule_needle(norm_all, k)
+            for k in ("vinculan a proceso", "causa penal", "orden de aprehension", "dan de baja", "mordidas")
+        )
+    )
+
+    has_concrete_local_arrest = any(
+        _matches_rule_needle(norm_all, k)
+        for k in ("detienen a", "detenido en", "detenida en", "capturan a", "catean", "vinculan a proceso", "pierde su vehiculo")
+    )
+    has_official_coah_alert = bool(
+        re.search(r"\b(?:policia\s+cibernetica|fiscalia|fge|ssp)(?:\s+de\s+coahuila|\s+del\s+estado)?\s+alert[oa]\b", norm_t)
+    )
+    is_prev_imp = (
+        bool(_PREVENTIVE_IMPERATIVE_RE.search(norm_t) or _PREVENTIVE_IMPERATIVE_RE.search(norm_all))
+        and not has_concrete_local_arrest
+        and not has_official_coah_alert
+        and not any(_matches_rule_needle(norm_all, k) for k in ("zero-day", "0-day", "filtracion masiva", "data breach", "ransomware"))
+    )
+
+    return {
+        "is_positive_trend": is_pos,
+        "is_legislative_modality": is_leg,
+        "is_preventive_imperative": is_prev_imp,
+    }
+
+
+def _parse_spanish_qty(num_str: str) -> float:
+    s = (num_str or "").strip().lower()
+    if not s:
+        return 0.0
+    if s in _SPANISH_NUM_WORDS:
+        return float(_SPANISH_NUM_WORDS[s])
+    if s == "medio":
+        return 0.5
+    if s in ("un", "una"):
+        return 1.0
+    # Strip thousands commas like 55,000 or 1,200.5
+    if "," in s and "." in s:
+        s = s.replace(",", "")
+    elif "," in s:
+        parts = s.split(",")
+        if len(parts[-1]) == 3 and all(p.isdigit() for p in parts):
+            s = "".join(parts)
+        else:
+            s = s.replace(",", ".")
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
+_QTY_NUM_TOKEN = r"(\d+(?:[.,]\d+)?|medio|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|decenas|cientos|miles)"
+_QTY_DRUG_WT_RE = re.compile(rf"\b{_QTY_NUM_TOKEN}\s*(toneladas?|kilos?|kilogramos?|kg|gramos?|g\b)\b")
+_QTY_DRUG_DOSES_RE = re.compile(rf"\b{_QTY_NUM_TOKEN}\s*(?:dosis|envoltorios|bolsitas|paquetes)\b")
+_QTY_FUEL_RE = re.compile(rf"\b{_QTY_NUM_TOKEN}\s*(mil\s+)?litros?\b")
+_QTY_WEAPONS_RE = re.compile(rf"\b{_QTY_NUM_TOKEN}\s*(?:armas?(?:\s+largas?|\s+de\s+fuego|\s+cortas?)?|fusiles?|rifles?)\b")
+_QTY_AMMO_RE = re.compile(rf"\b{_QTY_NUM_TOKEN}\s*(?:cartuchos?|cargadores?)\b")
+_QTY_MONEY_MILL_RE = re.compile(rf"\b{_QTY_NUM_TOKEN}\s*(?:millon(?:es)?|mdp)\b")
+_QTY_MONEY_THOU_RE = re.compile(rf"\b{_QTY_NUM_TOKEN}\s*mil(?:\s+\d{{1,3}})?\s*(?:pesos|dolares|mxn|usd)?\b")
+_QTY_RECORDS_MILL_RE = re.compile(rf"\b{_QTY_NUM_TOKEN}\s*(?:m\b|millon(?:es)?|millions?)\s*(?:de\s+)?(?:cuentas?|registros?|usuarios?|clientes?|datos|records?|users?|customers?|accounts?|passwords?)?")
+_QTY_RECORDS_THOU_RE = re.compile(rf"\b{_QTY_NUM_TOKEN}\s*(?:k\b|mil\s+)(?:de\s+)?(?:cuentas?|registros?|usuarios?|clientes?|datos|records?|users?|customers?|accounts?)")
+
+_MAG_NON_INCIDENT_CUES = (
+    "evita pago", "evita que victimas", "logro prevenir", "nunca llego a los delincuentes",
+    "carpetas de investigacion", "inversion superior", "inversion de", "presupuesto",
+    "obra publica", "graduacion de", "nuevos policias", "becas", "despensas",
+    "epoca mas maravillosa", "buro de credito", "deuda publica", "salarios", "aguinaldos",
+    "cupones", "rifa", "premio mayor",
+)
+
+
+def extract_quantitative_magnitude(norm_content: str, is_non_incident: bool = False) -> dict:
+    """Scale impact proportionally from concrete quantities (drugs, fuel, weapons, fraud amounts, leaked records)."""
+    if is_non_incident or not norm_content:
+        return {"bonus": 0.0, "floor": 0, "tag": ""}
+    if any(k in norm_content for k in _MAG_NON_INCIDENT_CUES):
+        return {"bonus": 0.0, "floor": 0, "tag": ""}
+
+    best_bonus = 0.0
+    best_floor = 0
+    best_tag = ""
+
+    def _consider(bonus: float, floor: int, tag: str):
+        nonlocal best_bonus, best_floor, best_tag
+        if bonus > best_bonus or (bonus == best_bonus and floor > best_floor):
+            best_bonus = bonus
+            best_floor = floor
+            best_tag = tag
+
+    # 1. Drugs / Narcotics
+    has_drug_ctx = any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("cristal", "metanfetamina", "fentanilo", "cocaina", "marihuana", "heroina", "droga", "narcotico", "enervante", "piedra")
+    )
+    if has_drug_ctx:
+        if any(k in norm_content for k in ("valuada en", "millones de dolares", "millones de pesos")) and _QTY_MONEY_MILL_RE.search(norm_content):
+            _consider(15.0, 85, "Magnitud: Mega-decomiso droga")
+        for m in _QTY_DRUG_WT_RE.finditer(norm_content):
+            val = _parse_spanish_qty(m.group(1))
+            unit = m.group(2)
+            if unit.startswith("tonelada"):
+                _consider(15.0, 85, "Magnitud: Mega-decomiso droga")
+            elif unit.startswith(("kilo", "kg")):
+                if val >= 10.0:
+                    _consider(15.0, 85, "Magnitud: Mega-decomiso droga")
+                elif val >= 1.0:
+                    _consider(10.0, 78, "Magnitud: Kilos de droga")
+                elif val >= 0.4:
+                    _consider(6.0, 72, "Magnitud: Medio kilo droga")
+            elif unit.startswith("gramo") or unit == "g":
+                if val >= 100.0:
+                    _consider(4.5, 64, "Magnitud: Narcomenudeo mayor")
+        for m in _QTY_DRUG_DOSES_RE.finditer(norm_content):
+            val = _parse_spanish_qty(m.group(1))
+            if val >= 100:
+                _consider(7.5, 72, "Magnitud: 100+ dosis droga")
+            elif val >= 30:
+                _consider(4.5, 64, "Magnitud: Narcomenudeo mayor")
+
+    # 2. Fuel / Huachicol
+    has_fuel_ctx = any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("combustible", "hidrocarburo", "huachicol", "diesel", "gasolina", "pipa", "toma clandestina")
+    )
+    if has_fuel_ctx:
+        for m in _QTY_FUEL_RE.finditer(norm_content):
+            val = _parse_spanish_qty(m.group(1)) * (1000.0 if m.group(2) else 1.0)
+            if val >= 20000:
+                _consider(10.0, 78, "Magnitud: 20+ mil L hidrocarburo")
+            elif val >= 1000:
+                _consider(5.5, 70, "Magnitud: Miles L hidrocarburo")
+
+    # 3. Weapons / Arsenal
+    has_tactical_ctx = any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("asegur", "decomis", "detien", "detenid", "cateo", "operativo", "policia", "ejercito", "guardia nacional", "arsenal", "fgr")
+    )
+    if has_tactical_ctx:
+        if any(_matches_rule_needle(norm_content, k) for k in ("granada", "barrett", "lanzagranadas")):
+            _consider(12.0, 82, "Magnitud: Arsenal asegurado")
+        for m in _QTY_WEAPONS_RE.finditer(norm_content):
+            val = _parse_spanish_qty(m.group(1))
+            if val >= 5:
+                _consider(12.0, 82, "Magnitud: Arsenal asegurado")
+            elif val >= 2 or any(k in norm_content for k in ("arma larga", "armas largas", "fusil", "r-15", "ak-47")):
+                _consider(6.5, 75, "Magnitud: Armas largas")
+        for m in _QTY_AMMO_RE.finditer(norm_content):
+            val = _parse_spanish_qty(m.group(1))
+            if val >= 100:
+                _consider(10.0, 80, "Magnitud: Arsenal / cartuchos")
+
+    # 4. Financial loss in robbery / fraud / extortion
+    has_crime_money_ctx = any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("robo", "roban", "asalt", "botin", "desfalco", "defraud", "fraude", "estafa", "extorsion", "despoja", "vacian cuenta", "vaciaron cuenta")
+    ) and not has_drug_ctx
+    if has_crime_money_ctx:
+        for m in _QTY_MONEY_MILL_RE.finditer(norm_content):
+            val = _parse_spanish_qty(m.group(1))
+            if val >= 10.0:
+                _consider(13.0, 82, "Monto crítico: 10+ MDP")
+            elif val >= 1.0:
+                _consider(9.5, 76, "Monto alto: Millones")
+        for m in _QTY_MONEY_THOU_RE.finditer(norm_content):
+            val = _parse_spanish_qty(m.group(1))
+            if 100.0 <= val <= 999.0 and not any(u in m.group(0) for u in ("litro",)):
+                _consider(6.5, 74, "Monto alto: 100+ mil")
+            elif 25.0 <= val < 100.0:
+                _consider(2.5, 0, "")
+
+    # 5. Data breach / leaked records scale
+    has_breach_ctx = any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("filtracion", "data breach", "breach", "leaked", "expuestos", "exposed", "credenciales", "base de datos", "database", "records", "registros filtrados")
+    )
+    if has_breach_ctx:
+        for m in _QTY_RECORDS_MILL_RE.finditer(norm_content):
+            raw_m = m.group(0)
+            if any(u in raw_m for u in ("cuent", "registr", "usuari", "client", "dato", "record", "user", "customer", "account", "password", "1.7m")):
+                val = _parse_spanish_qty(m.group(1))
+                if val >= 1.0:
+                    _consider(11.0, 76, "Escala: 1M+ registros")
+        for m in _QTY_RECORDS_THOU_RE.finditer(norm_content):
+            val = _parse_spanish_qty(m.group(1))
+            if val >= 100.0:
+                _consider(6.5, 70, "Escala: 100k+ registros")
+
+    return {"bonus": best_bonus, "floor": best_floor, "tag": best_tag}
+
+
+_CRITICAL_INFRA_VENDORS = (
+    "microsoft", "windows", "exchange", "sharepoint", "active directory", "outlook",
+    "fortinet", "fortios", "fortigate", "cisco", "ivanti", "vmware", "esxi", "vcenter",
+    "palo alto", "pan-os", "citrix", "sonicwall", "mikrotik", "hikvision", "linux kernel",
+    "openssh", "apache", "nginx", "chrome", "android", "ios ", "apple", "safari",
+    "wordpress", "cpanel", "docker", "kubernetes", "postgresql", "racktables", "acronis",
+)
+_SEVERE_VULN_VECTORS = (
+    "unauthenticated", "remote code execution", "rce", "auth bypass", "authentication bypass",
+    "privilege escalation", "command injection", "arbitrary code", "os command",
+    "sql injection", "stack-based buffer overflow", "heap-based buffer overflow",
+)
+_ROUTINE_CVE_INDICATORS = (
+    "before ", "through ", "fixed in", "patched in", "releases update to address",
+    "security update", "improper neutralization", "cross-site scripting", "reflected xss",
+    "stored xss", "missing authorization", "incorrect authorization", "missing authentication",
+    "uncontrolled resource consumption", "cache poisoning", "open redirect", "csrf",
+    "out-of-bounds read", "out-of-bounds write", "server-side request forgery", "xml injection",
+    "improper control of generation", "use after free", "null pointer", "path traversal",
+    "information disclosure",
+)
+_DEFENSIVE_HOWTO_TERMS = (
+    "como comprobar la exposicion", "how to check", "guia de mitigacion",
+    "hardening", "herramienta para verificar", "check if your", "how to detect",
+    "how to mitigate", "defense guide", "guia defensiva",
+)
+
+
+def classify_cyber_advisory_kind(norm_content: str, source: str = "", cvss: float = 0.0) -> dict:
+    """Separate routine CVE/patch dumps & defensive guides from critical-infra or actively exploited threats."""
+    src_low = _norm(source or "")
+    has_cve = "cve-" in norm_content or "cve notify" in src_low
+    is_major_vendor = any(v in norm_content for v in _CRITICAL_INFRA_VENDORS)
+    has_severe_vec = any(v in norm_content for v in _SEVERE_VULN_VECTORS)
+    is_unauth = "unauthenticated" in norm_content or "missing authentication" in norm_content
+    is_rce_or_bypass = any(
+        k in norm_content
+        for k in ("remote code execution", "rce", "auth bypass", "authentication bypass", "arbitrary code", "command injection")
+    )
+    has_active_exploit = any(
+        _matches_rule_needle(norm_content, k)
+        for k in (
+            "self-spreading worm", "actively exploited", "zero-day", "0-day",
+            "cisa kev", "known exploited vulnerabilities", "now exploiting",
+            "ransomware gangs now", "ransomware gangs using", "exploited in zero-day",
+            "exploited in the wild", "hackers exploit", "hackers are exploiting",
+            "are exploiting", "actively exploiting", "under active attack", "under attack again",
+        )
+    )
+    is_defensive_howto = (
+        any(k in norm_content for k in _DEFENSIVE_HOWTO_TERMS)
+        and not has_active_exploit
+        and "ransomware" not in norm_content
+        and "data breach" not in norm_content
+    )
+    is_critical_infra_vuln = (
+        has_cve
+        and not has_active_exploit
+        and is_major_vendor
+        and (has_severe_vec or float(cvss or 0.0) >= 8.5)
+    )
+    is_routine_cve_or_patch = (
+        (has_cve or "cve notify" in src_low)
+        and not has_active_exploit
+        and not is_critical_infra_vuln
+        and "ransomware" not in norm_content
+        and "data breach" not in norm_content
+        and any(ind in norm_content for ind in _ROUTINE_CVE_INDICATORS)
+    )
+    # Granular score for routine CVEs (34..46) to break up flat score clusters
+    routine_score = 35
+    if any(k in norm_content for k in ("code injection", "sql injection", "buffer overflow", "command injection", "arbitrary code")):
+        routine_score = 44
+    elif any(k in norm_content for k in ("missing auth", "incorrect authorization", "ssrf", "server-side request forgery", "path traversal", "two-factor")):
+        routine_score = 41
+    elif any(k in norm_content for k in ("resource consumption", "csrf", "out-of-bounds", "cache poisoning", "denial of service", "xml injection")):
+        routine_score = 38
+    elif any(k in norm_content for k in ("cross-site scripting", "xss", "open redirect", "information disclosure")):
+        routine_score = 35
+    if is_major_vendor and routine_score < 45:
+        routine_score += 2
+    if float(cvss or 0.0) >= 7.5:
+        routine_score = min(46, routine_score + 2)
+
+    infra_score = 65 + (3 if is_unauth else 0) + (4 if is_rce_or_bypass else 0) + (2 if float(cvss or 0.0) >= 9.0 else 0)
+    infra_score = max(64, min(77, infra_score))
+
+    return {
+        "has_cve": has_cve,
+        "is_active_exploit": has_active_exploit,
+        "is_major_vendor": is_major_vendor,
+        "is_critical_infra_vuln": is_critical_infra_vuln,
+        "is_routine_cve_or_patch": is_routine_cve_or_patch,
+        "is_defensive_howto": is_defensive_howto,
+        "routine_score": routine_score,
+        "infra_score": infra_score,
+    }
+
+
+def classify_incident_lifecycle(norm_content: str, title: str = "", summary: str = "") -> tuple[str, str]:
+    """Classify event lifecycle state for temporal urgency & cluster evolution tracking."""
+    if not norm_content:
+        norm_content = _norm(f"{title} {summary}")
+    if any(
+        _matches_rule_needle(norm_content, k)
+        for k in (
+            "localizan con vida", "localizada con vida", "localizado con vida",
+            "encontrada sana", "encontrado sano", "regreso a casa",
+            "desactivan alerta", "desactiva alerta",
+            "falsa alerta", "falsa alarma", "resulto ser falsa",
+            "descartan persona sin vida", "descartan amenaza",
+        )
+    ):
+        return "resolved_closed", "Caso resuelto"
+    if any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("se encuentra abierta", "circulacion abierta", "reabren circulacion", "reabren carretera", "opera con normalidad", "vialidad libre", "transito libre")
+    ) and not any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("choque", "volcadura", "fallecid", "muert", "bloqueo", "balacera", "tiroteo")
+    ):
+        return "resolved_closed", "Vialidad liberada"
+    if any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("detienen a", "fue detenido", "fue detenida", "capturan a", "logran detencion", "controlan incendio", "sofocan incendio")
+    ):
+        return "contained_arrest", "Implicado detenido"
+    if any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("vinculan a proceso", "prision preventiva", "sentencian a", "audiencia inicial", "acuerdo reparatorio", "causa penal")
+    ):
+        return "judicial_followup", "Proceso judicial"
+    is_shoot, _ = is_shooting_emergency(norm_content)
+    if is_shoot or any(
+        _matches_rule_needle(norm_content, k)
+        for k in (
+            "alerta amber", "protocolo alba", "ficha de busqueda", "menor desaparecid",
+            "jovencita desaparece", "buscan a ", "profugo", "logran escapar",
+            "se dio a la fuga", "en estos momentos", "bloqueo vial", "incendio en curso",
+        )
+    ):
+        return "open_emergency", "Emergencia abierta"
+    return "tactical_response", "Operativo / Reporte"
+
+
+_PATTERN_DOMAINS_EXCLUDE = frozenset({
+    "facebook.com", "fb.com", "fb.watch", "twitter.com", "x.com", "t.co",
+    "instagram.com", "instagr.am", "youtube.com", "youtu.be", "tiktok.com",
+    "vm.tiktok.com", "t.me", "telegram.me", "reddit.com", "whatsapp.com",
+    "wa.me", "google.com", "bit.ly", "tinyurl.com", "vanguardia.com.mx",
+    "zocalo.com.mx", "elsiglodetorreon.com.mx", "elcoahuilense.com", "milenio.com",
+    "elheraldodesaltillo.mx", "infonor.com.mx", "nrtmexico.com", "rcgmedia.mx",
+    "gob.mx", "coahuila.gob.mx", "sat.gob.mx", "imss.gob.mx",
+})
+_PATTERN_MODUS_RULES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    ("cambio_tarjeta_cajero", "Cambio de tarjeta en cajero", ("cambiar tarjeta", "cambia tarjeta", "cambian tarjeta", "tallador", "desplazadores de tarjeta")),
+    ("transferencia_falsa_auto", "Transferencia falsa vehicular", ("transferencia falsa", "comprobante falso", "venderas tu automovil", "estafas con transferencia")),
+    ("estafa_marketplace", "Estafa / robo en Marketplace", ("marketplace", "venta por facebook", "compra venta en facebook")),
+    ("oferta_falsa_cabanas", "Fraude rentas / cabañas", ("falsas ofertas de cabanas", "rentas de cabanas", "renta de cabanas falsa")),
+    ("robo_whatsapp", "Secuestro / robo WhatsApp", ("robo de whatsapp", "secuestro de whatsapp", "whatsapp hackeado", "clonan whatsapp")),
+    ("secuestro_virtual", "Secuestro virtual / extorsión", ("secuestro virtual", "llamada de extorsion", "extorsion telefonica")),
+    ("envios_indrive", "Fraude / robo en InDrive", ("envios por indrive", "por indrive", "chofer de indrive")),
+    ("farderos_comercio", "Banda fardera en comercio", ("fardero", "farderos", "robo hormiga")),
+)
+_PATTERN_ZONE_EXCL = frozenset({
+    "santa", "san", "centro", "norte", "sur", "oriente", "poniente", "la", "el", "los", "las",
+    "nueva", "nuevo", "ampliacion", "fraccionamiento", "coahuila", "mexico",
+})
+_PHONE_10_RE = re.compile(r"\b(\d{3})[-\s.]?(\d{3})[-\s.]?(\d{4})\b")
+_DOMAIN_IN_TEXT_RE = re.compile(r"\b([a-z0-9][a-z0-9-]{2,32}\.(?:com\.mx|gob\.mx|mx|com|net|org|xyz|top|vip|shop|click|site|info|online))\b")
+_FINANCIERA_NAME_RE = re.compile(
+    r"(?:financiera|caja\s+de\s+ahorro|app\s+de\s+prestamos|concesionaria|agencia)\s+([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑ0-9&]{2,20}(?:\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑ0-9&]{2,20})?)"
+)
+_MOTORS_NAME_RE = re.compile(r"\b([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑ0-9]{2,18}\s+Motors)\b")
+_ALIAS_QUOTE_RE = re.compile(r'["“«\']((?:El|La|Los|Las|el|la|los|las)\s+[A-ZÁÉÍÓÚÑa-záéíóúñ]{3,16})["”»\']')
+_LOC_PAT_RE = re.compile(r"\b(?:colonia|col\.?|ejido|fraccionamiento|fracc\.?|bulevar|blvd\.?)\s+([a-z0-9]+(?:\s+[a-z0-9]+)?)\b")
+
+
+def extract_pattern_signatures(
+    title: str,
+    summary: str = "",
+    place: str = "",
+    matched: list[str] | None = None,
+) -> list[tuple[str, str]]:
+    """Extract reusable 72h recurrence signatures (phones, phishing domains, fake lenders, aliases, modus, zones)."""
+    raw = f"{title or ''} {(summary or '')[:320]}"
+    norm_t = _norm(raw)
+    mod = analyze_polarity_and_modality(title, summary)
+    if mod["is_positive_trend"] or mod["is_legislative_modality"] or _is_opinion_piece(norm_t):
+        return []
+    matched_set = set(matched or [])
+    if matched_set == {"Tendencias / Viral / Farándula"}:
+        return []
+    if is_noise_or_routine(title, summary):
+        return []
+
+    sigs: list[tuple[str, str]] = []
+    seen: set[str] = set()
+
+    def _add(key: str, label: str):
+        if key not in seen:
+            seen.add(key)
+            sigs.append((key, label[:34]))
+
+    # 1. Phone numbers in fraud/extortion context
+    if any(k in norm_t for k in ("extors", "fraude", "estafa", "llamada", "whatsapp", "lada", "numero", "telefono")):
+        for m in _PHONE_10_RE.finditer(raw):
+            digits = "".join(m.groups())
+            if digits in ("9110000000", "0890000000") or len(set(digits)) <= 2:
+                continue
+            _add(f"tel:{digits}", f"Tel. reincidente {digits[:3]}…{digits[-4:]}")
+
+    # 2. Suspicious domains in cyber/fraud context
+    if any(k in norm_t for k in ("phishing", "sitio falso", "pagina falsa", "enlace falso", "link falso", "estafa", "fraude", "dominio", "financiera", "suplant")):
+        cleaned_raw = re.sub(r"https?://\S+", " ", raw).lower()
+        for m in _DOMAIN_IN_TEXT_RE.finditer(cleaned_raw):
+            host = m.group(1).strip(".")
+            if host in _PATTERN_DOMAINS_EXCLUDE or any(host.endswith("." + d) for d in _PATTERN_DOMAINS_EXCLUDE):
+                continue
+            _add(f"dom:{host}", f"Dominio: {host[:24]}")
+
+    # 3. Named fraudulent lender / dealership
+    if any(k in norm_t for k in ("fraude", "estafa", "defraud", "denunc", "montadeudas", "ahorro", "prestamo", "engan")):
+        for rx in (_FINANCIERA_NAME_RE, _MOTORS_NAME_RE):
+            for m in rx.finditer(raw):
+                name = m.group(1).strip()
+                slug = re.sub(r"[^a-z0-9]+", "_", _norm(name)).strip("_")
+                if len(slug) >= 3 and slug not in ("fraudulenta", "popular", "coahuila", "saltillo", "torreon", "mexico"):
+                    _add(f"fin:{slug}", f"Entidad: {name[:24]}")
+
+    # 4. Criminal aliases in arrest / violent crime context
+    if any(k in norm_t for k in ("detien", "detenid", "captur", "alias", "homicid", "asalto", "robo", "droga", "sicari", "profug")):
+        for m in _ALIAS_QUOTE_RE.finditer(raw):
+            alias = m.group(1).strip()
+            slug = re.sub(r"[^a-z0-9]+", "_", _norm(alias)).strip("_")
+            if len(slug) >= 6:
+                _add(f"alias:{slug}", f"Alias: {alias[:24]}")
+
+    # 5. Active modus operandi signatures
+    geo_key = place if place in COAHUILA_MUNICIPALITIES else ("COAHUILA" if place == "COAHUILA" else "MX")
+    for mo_key, mo_label, needles in _PATTERN_MODUS_RULES:
+        if any(_matches_rule_needle(norm_t, n) for n in needles):
+            _add(f"mo:{geo_key}:{mo_key}", mo_label)
+
+    # 6. Recurring hotspot colonia/vialidad inside a Coahuila municipality
+    if place in COAHUILA_MUNICIPALITIES and any(
+        k in norm_t for k in ("robo", "asalto", "fardero", "balacer", "dispar", "detien", "cateo", "cristal", "droga", "choque", "atropell", "incendio", "homicid", "violencia", "extors", "fraude")
+    ):
+        for m in _LOC_PAT_RE.finditer(norm_t):
+            loc_words = [w for w in m.group(1).split() if len(w) >= 3]
+            if not loc_words or loc_words[0] in _PATTERN_ZONE_EXCL:
+                continue
+            loc_slug = loc_words[0] if len(loc_words) == 1 or loc_words[1] in ("de", "en", "con", "por", "para", "deja", "fue", "que", "tras", "una", "uno", "del", "las", "los") else f"{loc_words[0]}_{loc_words[1]}"
+            if len(loc_slug) >= 4 and loc_slug not in _PATTERN_ZONE_EXCL:
+                _add(f"zona:{place}:{loc_slug}", f"Zona: {loc_slug.replace('_', ' ').title()}")
+                break
+
+    return sigs
 
 
 def _is_national_without_local(title: str, summary: str) -> bool:
@@ -1500,15 +2178,15 @@ def _strip_media_bylines(norm_text: str) -> str:
     )
 
 
-def has_explicit_coahuila_anchor(title: str, summary: str = "") -> tuple[bool, bool]:
+def has_explicit_coahuila_anchor(title: str, summary: str = "", source: str = "") -> tuple[bool, bool]:
     """Return (has_coahuila_anchor, has_explicit_municipality) in cleaned text (ignoring outlet bylines)."""
     raw = f"{title} {summary}"
     norm_raw = _norm(raw)
     ctx_clean = _strip_media_bylines(norm_raw)
     has_coah_ctx = any(_matches_rule_needle(ctx_clean, c) for c in _COAHUILA_CONTEXT)
-    has_unambig = bool(detect_all_explicit_municipalities(ctx_clean, allow_ambiguous=False))
+    has_unambig = bool(detect_all_explicit_municipalities(ctx_clean, allow_ambiguous=False, source=source))
     has_ext = any(_matches_rule_needle(norm_raw, ext) for ext in _EXTERNAL_PLACES)
-    has_ambig = bool(detect_all_explicit_municipalities(ctx_clean, allow_ambiguous=True)) and (
+    has_ambig = bool(detect_all_explicit_municipalities(ctx_clean, allow_ambiguous=True, source=source)) and (
         has_coah_ctx or not has_ext
     )
     has_explicit_muni = has_unambig or has_ambig
@@ -1858,6 +2536,25 @@ _CYBER_MX_RELEVANCE = (
     "policia cibernetica",
     "financiera fraudulenta",
     "montadeudas",
+    "spei",
+    "banxico",
+    "codi",
+    "dimo",
+    "citibanamex",
+    "hsbc mexico",
+    "scotiabank",
+    "banco azteca",
+    "bancoppel",
+    "nu mexico",
+    "spin by oxxo",
+    "buzon tributario",
+    "issste",
+    "telcel",
+    "izzi",
+    "totalplay",
+    "megacable",
+    "gob.mx",
+    "coahuila.gob.mx",
 )
 
 _STALE_GUARD_CRIT_PREFIXES = (
@@ -1926,6 +2623,29 @@ _STALE_GUARD_CRIT_PREFIXES = (
     "alerta / incidente cibernético",
     "alerta / incidente cibernetico",
     "informativo ciberseguridad",
+    "estadística /",
+    "estadistica /",
+    "iniciativa /",
+    "actividad legislativa",
+    "balance preventivo",
+    "balance estadístico",
+    "balance estadistico",
+    "boletín cve",
+    "boletin cve",
+    "guía técnica",
+    "guia tecnica",
+    "vulnerabilidad crítica infra",
+    "vulnerabilidad critica infra",
+    "caso resuelto",
+    "reporte vial:",
+    "magnitud:",
+    "monto crítico:",
+    "monto critico:",
+    "monto alto:",
+    "escala: 1m+",
+    "escala: 100k+",
+    "ubicación por clúster",
+    "ubicacion por cluster",
 )
 
 
@@ -1981,19 +2701,25 @@ def apply_calibration_guards(
 
     is_routine = is_noise_or_routine(title, summary)
     is_historical_ephem = _is_historical_ephemeris(norm_content)
+    mod = analyze_polarity_and_modality(title, summary)
     is_opinion = _is_opinion_piece(norm_content)
-    is_preventive = _is_preventive_advisory(norm_content)
+    is_preventive = _is_preventive_advisory(norm_content) or mod["is_preventive_imperative"]
+    is_positive_trend = mod["is_positive_trend"]
+    is_legislative_mod = mod["is_legislative_modality"]
+    is_non_incident_mod = is_opinion or is_preventive or is_positive_trend or is_legislative_mod or is_routine
     is_national_no_local = _is_national_without_local(title, summary)
     metrics = extract_victim_and_evidence_metrics(norm_content)
+    mag_info = extract_quantitative_magnitude(norm_content, is_non_incident=is_non_incident_mod)
+    cyber_adv = classify_cyber_advisory_kind(norm_content, source=source)
     stage_key, stage_label, _ = classify_operational_stage(norm_content, title, summary)
     det_scope, _, det_scope_tag = _detect_scope_and_count(
-        norm_content, matched_list, is_opinion or is_preventive or stage_key in ("institutional_pr", "opinion_political"), is_routine
+        norm_content, matched_list, is_non_incident_mod or stage_key in ("institutional_pr", "opinion_political"), is_routine
     )
 
     scope_norm = (scope or "").strip()
     if scope_norm not in VALID_SCOPES:
         scope_norm = det_scope
-    elif is_preventive or is_opinion or is_routine or stage_key in ("institutional_pr", "opinion_political"):
+    elif is_non_incident_mod or stage_key in ("institutional_pr", "opinion_political"):
         scope_norm = "Informativo"
     else:
         rank = {"Informativo": 0, "Individual": 1, "Múltiple": 2, "Colectivo": 3, "Masivo": 4}
@@ -2013,7 +2739,7 @@ def apply_calibration_guards(
         if not any(c.lower().startswith(pref) for pref in _STALE_GUARD_CRIT_PREFIXES)
     ]
     is_external, ext_mentions_coah = _detect_external_context(title, summary)
-    has_coah_anchor, _ = has_explicit_coahuila_anchor(title, summary)
+    has_coah_anchor, _ = has_explicit_coahuila_anchor(title, summary, source=source)
     is_top_guard, top_guard_label, top_guard_kind = matches_top_guard_target(
         title, summary, source=source, has_coah_anchor=has_coah_anchor
     )
@@ -2304,10 +3030,88 @@ def apply_calibration_guards(
         )
     )
 
+    is_false_alarm = any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("falsa alerta", "falsa alarma", "resulto ser falsa", "descartan persona sin vida", "descartan amenaza")
+    )
+    is_funeral_memorial = (
+        any(
+            _matches_rule_needle(norm_content, k)
+            for k in ("dan el ultimo adios", "ultimo adios a", "sepelio de", "funeral de", "velorio de", "misa de cuerpo presente")
+        )
+        and not _is_armed_clash(norm_content)
+    )
+    is_news_digest = (
+        any(
+            _matches_rule_needle(norm_content, k)
+            for k in ("noticias para el fin de semana", "resumen informativo", "las noticias de hoy", "resumen de noticias")
+        )
+        and not is_active_missing_coah
+        and not is_shooting_emergency(norm_content)[0]
+    )
+
     if is_historical_ephem:
         score = min(score, 18)
         scope_norm = "Informativo"
         crit_list = ["Efeméride / Histórico"]
+    elif is_false_alarm:
+        score = min(score, 38)
+        scope_norm = "Informativo"
+        crit_list = ["Falsa alarma / Descartado"]
+    elif is_funeral_memorial:
+        score = min(score, 46)
+        scope_norm = "Informativo"
+        crit_list = ["Seguimiento funerario / Velorio"]
+    if is_news_digest:
+        score = min(score, 48)
+        scope_norm = "Informativo"
+    if is_positive_trend and not is_active_missing_coah and not is_shooting_emergency(norm_content)[0]:
+        pos_cap = 64 if is_cyber_mx else (65 if is_top_guard else 55)
+        score = min(score, pos_cap)
+        scope_norm = "Informativo"
+    elif is_legislative_mod and not is_active_missing_coah and not is_shooting_emergency(norm_content)[0]:
+        leg_cap = 67 if is_top_guard else 56
+        score = min(score, leg_cap)
+        scope_norm = "Informativo"
+    elif is_preventive and not is_active_missing_coah and not is_shooting_emergency(norm_content)[0]:
+        prev_cap = 64 if is_cyber_mx else 54
+        score = min(score, prev_cap)
+        scope_norm = "Informativo"
+    if is_resolved_missing and not has_violent_death_override and not is_non_human_missing:
+        score = max(52, min(score, 63))
+        scope_norm = "Informativo"
+        crit_list = ["Resumen / Compilado editorial"]
+    elif is_resolved_missing and not has_violent_death_override and not is_non_human_missing:
+        score = max(52, min(score, 63))
+        scope_norm = "Informativo"
+        crit_list.insert(0, "Caso resuelto: Localizado con vida")
+    elif (
+        any(_matches_rule_needle(norm_content, k) for k in ("se encuentra abierta", "circulacion abierta", "reabren circulacion", "reabren carretera", "opera con normalidad", "vialidad libre", "transito libre"))
+        and not has_hard_crime
+        and not any(_matches_rule_needle(norm_content, k) for k in ("choque", "volcadura", "fallecid", "muert", "bloqueo"))
+    ):
+        score = max(32, min(score, 42))
+        scope_norm = "Informativo"
+        crit_list.insert(0, "Reporte vial: Sin bloqueo")
+    elif is_positive_trend and not is_active_missing_coah and not is_shooting_emergency(norm_content)[0]:
+        if is_cyber_mx:
+            score = max(54, min(score, 64))
+            crit_list.insert(0, "Balance preventivo Ciber MX")
+        elif is_top_guard:
+            score = max(56, min(score, 65))
+            crit_list.insert(0, "Balance estadístico / Mando")
+        else:
+            score = max(42, min(score, 55))
+            crit_list.insert(0, "Estadística / Tendencia a la baja")
+        scope_norm = "Informativo"
+    elif is_legislative_mod and not is_active_missing_coah and not is_shooting_emergency(norm_content)[0]:
+        if is_top_guard:
+            score = max(56, min(score, 67))
+            crit_list.insert(0, "Actividad legislativa / Informe")
+        else:
+            score = max(42, min(score, 56))
+            crit_list.insert(0, "Iniciativa / Actividad legislativa")
+        scope_norm = "Informativo"
     elif is_non_human_missing:
         score = min(score, 30)
         scope_norm = "Informativo"
@@ -2405,13 +3209,15 @@ def apply_calibration_guards(
                     or any(_matches_rule_needle(norm_content, k) for k in _CYBER_MX_RELEVANCE)
                     or any(_matches_rule_needle(norm_content, k) for k in ("alerta fge", "fge alerta", "fiscalia alerta"))
                 )
-                is_active_worm_zero = any(
+                is_active_worm_zero = cyber_adv["is_active_exploit"] or any(
                     _matches_rule_needle(norm_content, k)
                     for k in (
                         "self-spreading worm", "actively exploited", "zero-day", "0-day",
-                        "cisa kev", "known exploited vulnerabilities", "remote code execution", "rce", "now exploiting",
+                        "cisa kev", "known exploited vulnerabilities", "now exploiting",
                         "ransomware gangs now", "ransomware gangs using", "exploited in zero-day",
                         "exploited in the wild", "auth bypass flaw",
+                        "hackers exploit", "hackers are exploiting", "are exploiting",
+                        "actively exploiting", "under active attack", "under attack again",
                     )
                 )
                 is_widely_exploited_breach = any(_matches_rule_needle(norm_content, k) for k in ("widely targeted", "active exploitation", "nemesiis")) and any(_matches_rule_needle(norm_content, k) for k in ("data breach", "exploited", "steal customer", "credentials"))
@@ -2433,7 +3239,11 @@ def apply_calibration_guards(
                     score = max(54, min(score, 66))
                     scope_norm = "Informativo"
                     crit_list.insert(0, "Análisis / Resumen Ciberseguridad")
-                elif is_csam or (is_coah_cyber_place and (is_mx_cyber_alert or is_ransomware_incident or has_mx_cyber_rel)):
+                elif cyber_adv["is_defensive_howto"] and not is_csam and not is_active_worm_zero:
+                    score = max(44, min(score, 51))
+                    scope_norm = "Informativo"
+                    crit_list.insert(0, "Guía técnica / Mitigación")
+                elif is_csam or (is_coah_cyber_place and (is_mx_cyber_alert or is_ransomware_incident or has_mx_cyber_rel) and not is_non_incident_mod):
                     score = max(score, 90 + min(5, spec_bonus))
                     crit_list.insert(0, "Ciberincidente Crítico Local")
                 elif is_active_worm_zero:
@@ -2442,11 +3252,19 @@ def apply_calibration_guards(
                 elif is_widely_exploited_breach:
                     score = max(83, min(max(score, 84 + min(2, spec_bonus)), 88))
                     crit_list.insert(0, "Brecha / Explotación Activa")
-                elif has_mx_cyber_rel and (is_ransomware_incident or is_massive_breach or "dark web" in norm_content or "filtracion" in norm_content):
+                elif cyber_adv["is_routine_cve_or_patch"] and not has_mx_cyber_rel and not is_csam:
+                    score = max(34, min(cyber_adv["routine_score"], 46))
+                    scope_norm = "Informativo"
+                    crit_list.insert(0, "Boletín CVE / Parche rutinario")
+                elif cyber_adv["is_critical_infra_vuln"] and not is_csam:
+                    score = max(64, min(max(score, cyber_adv["infra_score"]), 77))
+                    scope_norm = "Colectivo"
+                    crit_list.insert(0, "Vulnerabilidad Crítica Infra")
+                elif has_mx_cyber_rel and (is_ransomware_incident or is_massive_breach or "dark web" in norm_content or "filtracion" in norm_content) and not is_non_incident_mod:
                     score = max(84, min(max(score, 85 + min(3, spec_bonus)), 90))
                     crit_list.insert(0, "Brecha / Alerta Ciber MX")
                 elif has_mx_cyber_rel and is_mx_cyber_alert:
-                    is_generic_tip = any(
+                    is_generic_tip = is_preventive or is_positive_trend or any(
                         _matches_rule_needle(norm_content, k)
                         for k in (
                             "recomendaciones", "compra seguro", "no se convierta en una estafa",
@@ -2459,7 +3277,10 @@ def apply_calibration_guards(
                         _matches_rule_needle(norm_content, k)
                         for k in ("filtracion", "ransomware", "zero-day", "0-day", "secuestro de cuenta", "detenido", "denuncia", "victimas")
                     ):
-                        score = max(56, min(score, 66))
+                        tip_base = 49 + min(8, spec_bonus * 2) + (
+                            3 if any(k in norm_content for k in ("whatsapp", "marketplace", "clonacion de voz", "codigos maliciosos", "stickers", "aguinaldo")) else 0
+                        )
+                        score = max(49, min(max(score, tip_base), 64))
                         scope_norm = "Informativo"
                         crit_list.insert(0, "Recomendación preventiva Ciber MX")
                     else:
@@ -2469,8 +3290,12 @@ def apply_calibration_guards(
                     score = max(70 + min(3, spec_bonus), min(score, 77))
                     crit_list.insert(0, "Brecha Corporativa Exterior")
                 else:
-                    floor_c = 66 + min(3, spec_bonus) if scope_norm in ("Masivo", "Colectivo") else 56
-                    score = max(floor_c, min(score, 78))
+                    dyn_floor = (
+                        (65 + min(5, spec_bonus * 2))
+                        if scope_norm in ("Masivo", "Colectivo")
+                        else (51 + min(9, spec_bonus * 2 + (3 if has_mx_cyber_rel else 0)))
+                    )
+                    score = max(dyn_floor, min(score, 79))
                     crit_list.insert(0, "Alerta / Incidente Cibernético")
             else:
                 score = min(score, 42)
@@ -2777,8 +3602,27 @@ def apply_calibration_guards(
         and _MULTI_3_RE.search(norm_content) is None
     )
     if is_contained_huachicol:
-        score = min(score, 79)
+        huachicol_cap = 79 if mag_info["floor"] >= 75 else (74 if mag_info["floor"] >= 70 else 71)
+        score = min(score, huachicol_cap)
         crit_list.insert(0, "Aseguramiento contenido")
+
+    # Module 3 quantitative magnitude floor (applied to active Coahuila or active cyber incidents only)
+    if (
+        mag_info["floor"] > 0
+        and not is_non_incident_mod
+        and not is_external
+        and not is_false_alarm
+        and not is_funeral_memorial
+        and not is_news_digest
+        and not is_historical_ephem
+        and (has_coah_anchor or is_cyber_item)
+    ):
+        mag_floor = mag_info["floor"]
+        if is_contained_huachicol:
+            mag_floor = min(mag_floor, 79)
+        score = max(score, mag_floor)
+        if mag_info["tag"] and mag_info["tag"] not in crit_list:
+            crit_list.insert(0, mag_info["tag"])
 
     # Guard 7: Population-Impact Gate for CRITICO (85+)
     is_urgent_missing_life = (
@@ -2832,8 +3676,14 @@ def apply_calibration_guards(
         not is_routine
         and not is_historical_ephem
         and not is_non_human_missing
+        and not is_false_alarm
+        and not is_funeral_memorial
+        and not is_news_digest
         and not is_light_holiday
         and not is_non_threat_cyber
+        and not is_positive_trend
+        and not is_legislative_mod
+        and not is_preventive
         and not (is_pr_balance and not is_named_pol_top and not is_active_missing_coah)
     ):
         has_active_incident_verb = any(
@@ -2913,7 +3763,7 @@ def apply_calibration_guards(
                 )
             ):
                 score = max(score, 78)
-        elif is_cyber_item and not is_opinion and not is_preventive:
+        elif is_cyber_item and not is_opinion and not is_preventive and not is_positive_trend and not is_legislative_mod:
             is_csam_c = any(
                 _matches_rule_needle(norm_content, k)
                 for k in ("pornografia infantil", "caldo de pollo", "explotacion sexual infantil", "csam")
@@ -2921,13 +3771,15 @@ def apply_calibration_guards(
             is_editorial_c = any(_matches_rule_needle(norm_content, k) for k in _CYBER_NON_INCIDENT_EDITORIAL)
             is_coah_c = (not is_cyber_mx) and (place in COAHUILA_MUNICIPALITIES)
             has_mx_c = is_cyber_mx or is_coah_c or any(_matches_rule_needle(norm_content, k) for k in _CYBER_MX_RELEVANCE)
-            is_active_zero_c = any(
+            is_active_zero_c = cyber_adv["is_active_exploit"] or any(
                 _matches_rule_needle(norm_content, k)
                 for k in (
                     "self-spreading worm", "actively exploited", "zero-day", "0-day",
-                    "cisa kev", "known exploited vulnerabilities", "remote code execution", "rce", "now exploiting",
+                    "cisa kev", "known exploited vulnerabilities", "now exploiting",
                     "ransomware gangs now", "ransomware gangs using", "exploited in zero-day",
                     "exploited in the wild", "auth bypass flaw",
+                    "hackers exploit", "hackers are exploiting", "are exploiting",
+                    "actively exploiting", "under active attack", "under attack again",
                 )
             )
             is_widely_c = any(_matches_rule_needle(norm_content, k) for k in ("widely targeted", "active exploitation", "nemesiis")) and any(_matches_rule_needle(norm_content, k) for k in ("data breach", "exploited", "steal customer", "credentials"))
@@ -2957,6 +3809,10 @@ def apply_calibration_guards(
                 score = max(54, min(score, 66))
                 scope_norm = "Informativo"
                 crit_list.insert(0, "Análisis / Resumen Ciberseguridad")
+            elif cyber_adv["is_defensive_howto"] and not is_csam_c and not is_active_zero_c:
+                score = max(44, min(score, 51))
+                scope_norm = "Informativo"
+                crit_list.insert(0, "Guía técnica / Mitigación")
             elif is_csam_c or (is_coah_c and (has_mx_c or is_breach_c)):
                 score = max(score, 90 + min(5, c_bonus))
                 if scope_norm in ("Informativo", "Individual", "Múltiple"):
@@ -2972,6 +3828,14 @@ def apply_calibration_guards(
                 if scope_norm in ("Informativo", "Individual"):
                     scope_norm = "Colectivo"
                 crit_list.insert(0, "Brecha / Explotación Activa")
+            elif cyber_adv["is_routine_cve_or_patch"] and not has_mx_c and not is_csam_c:
+                score = max(34, min(cyber_adv["routine_score"], 46))
+                scope_norm = "Informativo"
+                crit_list.insert(0, "Boletín CVE / Parche rutinario")
+            elif cyber_adv["is_critical_infra_vuln"] and not is_csam_c:
+                score = max(64, min(max(score, cyber_adv["infra_score"]), 77))
+                scope_norm = "Colectivo"
+                crit_list.insert(0, "Vulnerabilidad Crítica Infra")
             elif has_mx_c and (is_massive_c or is_breach_c or "dark web" in norm_content or "filtracion" in norm_content):
                 score = max(84, min(max(score, 85 + min(3, c_bonus)), 90))
                 if scope_norm in ("Informativo", "Individual"):
@@ -2988,9 +3852,10 @@ def apply_calibration_guards(
             ):
                 score = max(68 + min(4, c_bonus), min(score, 80))
 
-    # Guard 8A: Stratified Top Guard Priority Actors (85-96; separate PR/informes of commandos to 62-68)
+    # Guard 8A: Stratified Top Guard Priority Actors (85-96; separate PR/informes/disputes to 58-78)
     is_mando_pr_only = False
-    if is_top_guard:
+    is_top_guard_non_crisis = False
+    if is_top_guard and not (is_false_alarm or is_funeral_memorial or is_news_digest):
         norm_title = _norm(title)
         has_crisis_or_penal = has_hard_crime or any(
             _matches_rule_needle(norm_content, k)
@@ -3006,15 +3871,6 @@ def apply_calibration_guards(
             _matches_rule_needle(norm_content, k)
             for k in _INSTITUTIONAL_PR_LOW + _INSTITUTIONAL_PR_MED
         )
-        has_real_crisis = has_hard_crime or any(
-            _matches_rule_needle(norm_content, k)
-            for k in (
-                "causa penal", "penal femenil", "proceso penal", "tortura",
-                "detencion", "detienen", "abuso", "fosas", "amenaza",
-                "orden de aprehension", "extorsion", "armas", "droga", "capturan",
-                "dan de baja", "mordidas", "vinculan a proceso",
-            )
-        )
         is_pol_dispute_only = any(
             _matches_rule_needle(norm_content, k)
             for k in (
@@ -3022,30 +3878,85 @@ def apply_calibration_guards(
                 "ausente", "columna", "opinion", "carta abierta", "invitacion",
                 "que bonita foto", "confio plenamente", "bendiciones", "siempre contigo",
                 "feliz cumpleanos", "orgullosamente", "pronto estaras libre",
+                "obras fallidas", "obras de mala calidad", "despilfarrando",
+                "robo al presupuesto", "informe legislativo", "solicita a la asf",
+                "auditar el gasto", "defensor del pueblo", "campanas de desprestigio",
+                "la democracia se defiende", "los resultados se demuestran",
+                "leyes para mejorar",
             )
         )
-        if not is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
+        has_hard_penal_action = any(
+            _matches_rule_needle(norm_content, k)
+            for k in (
+                "causa penal", "proceso penal", "penal femenil", "vinculan a proceso",
+                "detienen", "detencion", "cateo", "orden de aprehension",
+                "dan de baja", "mordidas", "tortura", "fosas",
+            )
+        )
+        has_real_crisis = (
+            has_hard_penal_action
+            or (
+                not is_pol_dispute_only
+                and not is_positive_trend
+                and not is_legislative_mod
+                and (
+                    has_hard_crime
+                    or any(
+                        _matches_rule_needle(norm_content, k)
+                        for k in ("abuso", "amenaza", "extorsion", "armas", "droga", "capturan")
+                    )
+                )
+            )
+        )
+        if is_positive_trend and not has_hard_penal_action:
             is_mando_pr_only = True
-            score = max(62, min(score if score >= 62 else 65, 68))
+            is_top_guard_non_crisis = True
+            score = max(56, min(score if score >= 56 else 61, 65))
+            scope_norm = "Informativo"
+            crit_list.insert(0, "Balance estadístico / Mando")
+        elif is_legislative_mod and not has_hard_penal_action:
+            is_mando_pr_only = True
+            is_top_guard_non_crisis = True
+            score = max(56, min(score if score >= 56 else 63, 67))
+            scope_norm = "Informativo"
+            crit_list.insert(0, "Actividad legislativa / Informe")
+        elif not is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
+            is_mando_pr_only = True
+            is_top_guard_non_crisis = True
+            score = max(60, min(score if score >= 60 else 64, 68))
             scope_norm = "Informativo"
             crit_list.insert(0, "Boletín / Informe de Mando")
         elif top_guard_kind == "text_cmd" and not has_real_crisis:
             is_mando_pr_only = True
+            is_top_guard_non_crisis = True
             score = max(55, min(score, 66))
             scope_norm = "Informativo"
             crit_list.insert(0, "Mención operativa sin crisis")
         elif is_pol_top_target and is_pol_dispute_only and not has_real_crisis:
-            score = max(68, min(score if score >= 68 else 74, 78))
-            scope_norm = "Colectivo"
+            is_top_guard_non_crisis = True
+            score = max(64, min(score if score >= 64 else 71, 76))
+            scope_norm = "Informativo" if "democracia" in norm_content or "resultados se demuestran" in norm_content else "Colectivo"
             crit_list.insert(0, "Seguimiento Político Top Guardia")
             if top_guard_label and top_guard_label not in crit_list:
                 crit_list.insert(0, top_guard_label)
         elif is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
-            score = max(64, min(score if score >= 64 else 70, 74))
+            is_top_guard_non_crisis = True
+            score = max(62, min(score if score >= 62 else 68, 74))
             scope_norm = "Informativo"
             crit_list.insert(0, "Declaración / Seguimiento Top Guardia")
             if top_guard_label and top_guard_label not in crit_list:
                 crit_list.insert(0, top_guard_label)
+        elif top_guard_kind == "source" and not has_real_crisis:
+            is_top_guard_non_crisis = True
+            has_security_context = has_crisis_or_penal or any(
+                _matches_rule_needle(norm_content, k)
+                for k in ("seguridad", "policia", "denuncia", "corrupcion", "operativo")
+            )
+            score = 58 + (6 if has_security_context else 0) + (2 if len(title.strip()) > 28 else 0)
+            scope_norm = "Informativo"
+            if top_guard_label and top_guard_label not in crit_list:
+                crit_list.insert(0, top_guard_label)
+            crit_list.insert(0, "Publicación política / Seguimiento")
         else:
             has_security_context = has_crisis_or_penal or any(
                 _matches_rule_needle(norm_content, k)
@@ -3054,31 +3965,32 @@ def apply_calibration_guards(
             in_headline = any(_matches_rule_needle(norm_title, k) for k in PRIORITY_GUARD_NAMED_TARGETS) or (
                 has_coah_anchor and any(_matches_rule_needle(norm_title, k) for k in PRIORITY_GUARD_COMMANDER_TERMS)
             )
-            if top_guard_kind == "source" and not has_crisis_or_penal:
-                score = 70 + (2 if has_security_context else 0) + (1 if len(title.strip()) > 28 else 0)
-            elif in_headline and has_real_crisis:
+            if in_headline and has_real_crisis:
                 score = (
                     90
                     + (1 if place in COAHUILA_MUNICIPALITIES else 0)
                     + (2 if has_hard_crime else 0)
                     + (1 if len(title.strip()) > 30 else 0)
                 )
-            elif is_pol_top_target:
+                score = min(94, max(70, score))
+            elif has_real_crisis:
                 score = (
-                    84
+                    85
                     + (1 if in_headline else 0)
                     + (1 if place in COAHUILA_MUNICIPALITIES else 0)
-                    + (2 if has_real_crisis else 0)
+                    + (2 if has_hard_crime else 0)
                 )
+                score = min(94, max(84, score))
             else:
                 score = (
-                    84
-                    + (1 if in_headline else 0)
-                    + (1 if place in COAHUILA_MUNICIPALITIES else 0)
-                    + (2 if has_real_crisis else 0)
+                    62
+                    + (4 if has_security_context else 0)
+                    + (3 if in_headline else 0)
+                    + (2 if place in COAHUILA_MUNICIPALITIES else 0)
                 )
-            score = min(94, max(70, score))
-            if scope_norm in ("Informativo", "Individual"):
+                score = min(73, max(58, score))
+                is_top_guard_non_crisis = True
+            if scope_norm in ("Informativo", "Individual") and has_real_crisis:
                 scope_norm = "Colectivo"
             if top_guard_label and top_guard_label not in crit_list:
                 crit_list.insert(0, top_guard_label)
@@ -3122,14 +4034,39 @@ def apply_calibration_guards(
             crit_list.insert(0, "Alerta: Narcomanta Coahuila")
     elif (
         place in COAHUILA_MUNICIPALITIES or has_coah_anchor or ("coahuila" in tag_set)
-    ) and any(
-        k in norm_content for k in ("fiscalia alerta", "ssp alerta", "policia cibernetica alerta", "alertan por fraude", "alerta fge", "fge alerta", "fge coahuila alerta")
-    ) and any(k in norm_content for k in ("extorsion", "extorsiones", "fraude", "fraudes", "llamadas telefonicas", "multas de transito", "rentas de cabanas", "cabanas")):
+    ) and (
+        any(k in norm_content for k in ("fiscalia alerta", "ssp alerta", "policia cibernetica alerta", "alertan por fraude", "alerta fge", "fge alerta", "fge coahuila alerta"))
+        or bool(re.search(r"\b(?:policia cibernetica|fiscalia|fge|ssp)(?:\s+de\s+coahuila|\s+del\s+estado)?\s+alert[oaó]\b", norm_content))
+    ) and any(k in norm_content for k in ("extorsion", "extorsiones", "fraude", "fraudes", "llamadas telefonicas", "multas de transito", "rentas de cabanas", "cabanas", "robo de cuentas", "en linea")):
         score = max(score, 82)
         if scope_norm in ("Informativo", "Individual"):
             scope_norm = "Colectivo"
         if "Alerta Oficial Local: Extorsión/Fraude" not in crit_list:
             crit_list.insert(0, "Alerta Oficial Local: Extorsión/Fraude")
+    elif (place in COAHUILA_MUNICIPALITIES or has_coah_anchor) and any(
+        k in norm_content for k in ("contactar menores", "contactaba menores", "enganchar menores", "enganche de menores", "grooming", "depredador sexual", "pederasta")
+    ) and not is_false_alarm:
+        score = max(score, 88)
+        scope_norm = "Colectivo"
+        if "Alerta Crítica: Grooming / Menores" not in crit_list:
+            crit_list.insert(0, "Alerta Crítica: Grooming / Menores")
+    elif (place in COAHUILA_MUNICIPALITIES or has_coah_anchor) and any(
+        k in norm_content for k in ("dispara contra", "disparar contra", "disparo contra", "le dispara a", "herido de bala", "hirio de bala")
+    ) and not is_false_alarm and not is_historical_ephem:
+        target_gun = 88 if ("adolescente" in norm_content or "menor" in norm_content or stage_key != "judicial_followup") else 83
+        score = max(score, target_gun)
+        if scope_norm in ("Informativo", "Individual"):
+            scope_norm = "Múltiple"
+        if "Agresión con arma de fuego" not in crit_list:
+            crit_list.insert(0, "Agresión con arma de fuego")
+    elif (place in COAHUILA_MUNICIPALITIES or has_coah_anchor) and any(
+        k in norm_content for k in ("venderas tu automovil", "venta de auto", "compra de auto", "transferencia falsa", "estafas con transferencia", "comprobante falso")
+    ) and not is_false_alarm:
+        score = max(score, 74)
+        if scope_norm in ("Informativo", "Individual"):
+            scope_norm = "Múltiple"
+        if "Estafa vehicular / transferencia" not in crit_list:
+            crit_list.insert(0, "Estafa vehicular / transferencia")
     elif (place in COAHUILA_MUNICIPALITIES or has_coah_anchor) and any(
         k in norm_content for k in ("venta por facebook", "marketplace", "compra venta en facebook", "compra en facebook")
     ) and any(
@@ -3194,6 +4131,30 @@ def apply_calibration_guards(
     if is_non_human_missing:
         score = min(score, 30)
         scope_norm = "Informativo"
+    if is_false_alarm:
+        score = min(score, 38)
+        scope_norm = "Informativo"
+    elif is_funeral_memorial:
+        score = min(score, 46)
+        scope_norm = "Informativo"
+    if is_news_digest:
+        score = min(score, 48)
+        scope_norm = "Informativo"
+    if is_positive_trend and not is_active_missing_coah and not is_shooting_emergency(norm_content)[0]:
+        pos_cap = 64 if is_cyber_mx else (65 if is_top_guard else 55)
+        score = min(score, pos_cap)
+        scope_norm = "Informativo"
+    elif is_legislative_mod and not is_active_missing_coah and not is_shooting_emergency(norm_content)[0]:
+        leg_cap = 67 if is_top_guard else 56
+        score = min(score, leg_cap)
+        scope_norm = "Informativo"
+    elif is_preventive and not is_active_missing_coah and not is_shooting_emergency(norm_content)[0]:
+        prev_cap = 64 if is_cyber_mx else 54
+        score = min(score, prev_cap)
+        scope_norm = "Informativo"
+    if is_resolved_missing and not has_violent_death_override and not is_non_human_missing:
+        score = max(52, min(score, 63))
+        scope_norm = "Informativo"
 
     # Freshness tie-breaker (25-95 range, preserving protected floors and Guard 8A ceiling 96)
     fresh_adj = _freshness_adjustment(published)
@@ -3203,7 +4164,7 @@ def apply_calibration_guards(
             protected_floor = 93 if is_minor_missing else 87
         elif is_cyber_item and any(c.startswith(("Ciberincidente Crítico Local", "Explotación Activa")) for c in crit_list):
             protected_floor = 89
-        elif is_top_guard and not is_mando_pr_only:
+        elif is_top_guard and not is_top_guard_non_crisis:
             protected_floor = 85
         cap_fresh = 96 if is_top_guard else 97
         score = max(protected_floor, min(cap_fresh, score + fresh_adj))
@@ -3214,6 +4175,9 @@ def apply_calibration_guards(
     shooting_coah_locked = (
         is_shoot_emg
         and not is_historical_ephem
+        and not is_false_alarm
+        and not is_funeral_memorial
+        and not is_news_digest
         and not is_non_human_missing
         and not is_light_holiday
         and not (is_opinion and not is_school_shoot)
@@ -3345,10 +4309,12 @@ def score_item(item, cfg) -> int:
 
     is_routine = is_noise_or_routine(title, summary)
     is_opinion = _is_opinion_piece(norm_content)
-    is_preventive = _is_preventive_advisory(norm_content)
+    mod = analyze_polarity_and_modality(title, summary)
+    is_preventive = _is_preventive_advisory(norm_content) or mod["is_preventive_imperative"]
+    is_non_incident_mod = is_opinion or is_preventive or mod["is_positive_trend"] or mod["is_legislative_modality"] or is_routine
     is_historical = _is_historical_followup(norm_content)
     scope, c2_people, scope_tag = _detect_scope_and_count(
-        norm_content, matched, is_opinion or is_preventive, is_routine
+        norm_content, matched, is_non_incident_mod, is_routine
     )
 
     criteria: list[str] = [scope_tag]
@@ -3394,7 +4360,7 @@ def score_item(item, cfg) -> int:
             return 0
 
     is_external, ext_mentions_coah = _detect_external_context(title, summary)
-    has_coah_anchor, _ = has_explicit_coahuila_anchor(title, summary)
+    has_coah_anchor, _ = has_explicit_coahuila_anchor(title, summary, source=getattr(item, "source", "") or "")
     is_top_guard, top_guard_label, top_guard_kind = matches_top_guard_target(
         title, summary, source=getattr(item, "source", "") or "", has_coah_anchor=has_coah_anchor
     )
@@ -3540,6 +4506,11 @@ def score_item(item, cfg) -> int:
 
     raw_score += min(10.0, synergy)
     raw_score += min(4.0, extract_victim_and_evidence_metrics(norm_content)["tactical_specificity"] * 0.7)
+    mag_info = extract_quantitative_magnitude(norm_content, is_non_incident=is_non_incident_mod)
+    if mag_info["bonus"] > 0:
+        raw_score += mag_info["bonus"]
+        if mag_info["tag"]:
+            criteria.append(mag_info["tag"])
 
     if "Tendencias" in (getattr(item, "tags", None) or []) and "Tendencias / Viral / Farándula" not in matched:
         if not any(w >= 26 for w in matched_weights):
@@ -3561,7 +4532,13 @@ def score_item(item, cfg) -> int:
         published=getattr(item, "published", "") or "",
     )
     if is_cyber_mx:
-        is_prev_tip = "Recomendación preventiva Ciber MX" in final_criteria
+        is_prev_tip = (
+            "Recomendación preventiva Ciber MX" in final_criteria
+            or "Balance preventivo Ciber MX" in final_criteria
+            or mod["is_preventive_imperative"]
+            or mod["is_positive_trend"]
+            or is_preventive
+        )
         has_crit_mx = any(
             _matches_rule_needle(norm_content, k)
             for k in (
@@ -3577,11 +4554,32 @@ def score_item(item, cfg) -> int:
         elif has_cyber_rule and not is_prev_tip:
             final_score = max(final_score, 68)
         elif is_prev_tip:
-            final_score = max(56, min(final_score, 66))
+            final_score = max(54, min(final_score, 64))
+            final_scope = "Informativo"
         else:
             final_score = max(min(final_score, 62), 38)
         item.axis = "Cibernéticas MX"
         item.place = place
+
+    # Optional adaptive shift affinity & 72h recurring pattern signals (passed via cfg during live scan/API)
+    aff_prof = (cfg or {}).get("_affinity_profile") if isinstance(cfg, dict) else None
+    pat_map = (cfg or {}).get("_patterns_72h") if isinstance(cfg, dict) else None
+    if aff_prof and 30 <= final_score < 100:
+        aff_delta = _compute_affinity_delta(
+            source=getattr(item, "source", "") or "",
+            axis=item.axis,
+            matched=item.matched,
+            affinity_profile=aff_prof,
+        )
+        final_score = max(0, min(99, final_score + max(-3, min(4, aff_delta))))
+    if pat_map and 40 <= final_score < 100 and not is_non_incident_mod:
+        best_pat = _match_best_pattern_72h(
+            title, summary, place, item.matched, pat_map
+        )
+        if best_pat:
+            pat_boost = max(4, min(10, int(best_pat.get("bonus") or 0)))
+            final_score = max(final_score, min(96, final_score + pat_boost))
+            final_criteria = _dedupe_criteria([best_pat["label"], *final_criteria], limit=4)
 
     item.scope = final_scope
     item.criteria = final_criteria
@@ -3620,20 +4618,35 @@ BREAKDOWN_CAPS = {
 }
 
 
-def reconcile_breakdown(final_score: int, raw_parts: dict[str, float]) -> dict[str, int]:
+def reconcile_breakdown(
+    final_score: int,
+    raw_parts: dict[str, float],
+    dynamic_caps: dict[str, int] | None = None,
+) -> dict[str, int]:
     """Scale 5 criterion sub-scores cleanly to integer buckets that sum strictly to final_score."""
     target = max(0, min(100, int(round(final_score))))
     keys = ("alcance", "severidad", "urgencia", "territorio", "confirmacion")
-    clamped = {k: max(0.0, min(float(BREAKDOWN_CAPS[k]), float(raw_parts.get(k, 0.0)))) for k in keys}
+    caps = {
+        k: max(0, min(BREAKDOWN_CAPS[k], int((dynamic_caps or {}).get(k, BREAKDOWN_CAPS[k]))))
+        for k in keys
+    }
+    # Relax caps gradually toward BREAKDOWN_CAPS only if needed so sum can always hit target
+    if sum(caps.values()) < target:
+        for k in ("severidad", "urgencia", "alcance", "territorio", "confirmacion"):
+            if sum(caps.values()) >= target:
+                break
+            caps[k] = BREAKDOWN_CAPS[k]
+
+    clamped = {k: max(0.0, min(float(caps[k]), float(raw_parts.get(k, 0.0)))) for k in keys}
     if target == 0:
         return {k: 0 for k in keys}
     total_raw = sum(clamped.values())
     if total_raw <= 0:
-        clamped = {k: float(BREAKDOWN_CAPS[k]) for k in keys}
-        total_raw = 100.0
+        clamped = {k: float(caps[k]) for k in keys}
+        total_raw = float(sum(caps.values())) or 100.0
 
     ratio = target / total_raw
-    out = {k: min(BREAKDOWN_CAPS[k], max(0, int(round(clamped[k] * ratio)))) for k in keys}
+    out = {k: min(caps[k], max(0, int(round(clamped[k] * ratio)))) for k in keys}
     diff = target - sum(out.values())
     guard = 0
     while diff != 0 and guard < 200:
@@ -3642,12 +4655,12 @@ def reconcile_breakdown(final_score: int, raw_parts: dict[str, float]) -> dict[s
         progressed = False
         ordered = sorted(
             keys,
-            key=lambda k: (BREAKDOWN_CAPS[k] - out[k]) if step > 0 else out[k],
+            key=lambda k: (caps[k] - out[k]) if step > 0 else out[k],
             reverse=True,
         )
         for k in ordered:
             nxt = out[k] + step
-            if 0 <= nxt <= BREAKDOWN_CAPS[k]:
+            if 0 <= nxt <= caps[k]:
                 out[k] = nxt
                 diff -= step
                 progressed = True
@@ -3666,7 +4679,7 @@ def build_calibrated_breakdown(
     place: str = "",
     matched: list[str] | None = None,
 ) -> dict[str, int]:
-    """Compute balanced 5-dimension breakdown (alcance, severidad, urgencia, territorio, confirmacion)."""
+    """Compute balanced, evidence-capped 5-dimension breakdown (alcance, severidad, urgencia, territorio, confirmacion)."""
     raw_text = f"{title} {summary}"
     norm_content = _norm(raw_text)
     scope_base = {
@@ -3686,6 +4699,11 @@ def build_calibrated_breakdown(
         reverse=True,
     )
     sev_raw = min(36.0, (weights[0] * 0.78 + (weights[1] * 0.16 if len(weights) > 1 else 0.0)) if weights else 6.0)
+    if final_score >= 85 or any(
+        _matches_rule_needle(norm_content, k)
+        for k in ("grooming", "contactar menores", "dispara contra", "disparar contra", "zero-day", "0-day", "hackers exploit", "cisa")
+    ):
+        sev_raw = max(sev_raw, 30.0)
 
     if _is_opinion_piece(norm_content) or is_noise_or_routine(title, summary):
         urg_raw = 1.0
@@ -3697,6 +4715,8 @@ def build_calibrated_breakdown(
             "denuncian financiera", "en estos momentos", "profugo", "ransomware",
             "zero-day", "0-day", "cisa", "machete", "cuchillo", "sujetos armados",
             "alerta fge", "narcomanta", "rescatan", "incendio",
+            "contactar menores", "grooming", "dispara contra", "disparar contra",
+            "hackers exploit", "fatal accidente",
         )
     ):
         urg_raw = 16.0
@@ -3707,6 +4727,8 @@ def build_calibrated_breakdown(
         urg_raw = 10.0
     else:
         urg_raw = 5.0
+    if final_score >= 85:
+        urg_raw = max(urg_raw, 13.0)
 
     is_external, ext_coah = _detect_external_context(title, summary)
     if place in PRIORITY_HUBS and not is_external:
@@ -3726,7 +4748,7 @@ def build_calibrated_breakdown(
         for k in (
             "fiscalia", "fge", "agencia de investigacion criminal", "policia estatal",
             "policia del estado", "secretaria de seguridad", "comisaria",
-            "u.s. marshals", "protocolo alba", "alerta amber",
+            "u.s. marshals", "protocolo alba", "alerta amber", "cisa",
         )
     ):
         conf_raw += 4.0
@@ -3735,6 +4757,21 @@ def build_calibrated_breakdown(
         for k in ("colonia", "carretera", "bulevar", "predio", "torre saltillo", "centro de rehabilitacion", "cereso")
     ):
         conf_raw += 2.0
+
+    alcance_cap = {
+        "Informativo": 8,
+        "Individual": 14,
+        "Múltiple": 21,
+    }.get(scope, 28)
+    conf_cap = 4 if conf_raw <= 2.0 else (6 if conf_raw <= 4.0 else 8)
+    terr_cap = 3 if (is_external and not ext_coah) else (9 if place in ("CIBERSEGURIDAD", "COAHUILA", "") else 12)
+    dynamic_caps = {
+        "alcance": alcance_cap,
+        "severidad": BREAKDOWN_CAPS["severidad"],
+        "urgencia": BREAKDOWN_CAPS["urgencia"],
+        "territorio": terr_cap,
+        "confirmacion": conf_cap,
+    }
 
     return reconcile_breakdown(
         final_score,
@@ -3745,6 +4782,7 @@ def build_calibrated_breakdown(
             "territorio": min(12.0, terr_raw),
             "confirmacion": min(8.0, conf_raw),
         },
+        dynamic_caps=dynamic_caps,
     )
 
 
@@ -3977,6 +5015,12 @@ def annotate_corroboration(items: list[dict], image_hashes: dict[str, int] | Non
                 if _geo_and_time_ok(ia, ib):
                     pair_anchor_shared[(ia, ib)] = pair_anchor_shared.get((ia, ib), 0) + 1
 
+    # Guard against merging distinct daily live shows / news roundups
+    _broadcast_flags = [
+        any(k in _norm(it.get("title") or "") for k in ("en vivo", "matutino", "noticiero", "despega con", "las noticias de hoy"))
+        for it in items
+    ]
+
     candidate_pairs = set(pair_shared.keys()) | set(pair_anchor_shared.keys())
     for i, j in candidate_pairs:
         inter = pair_shared.get((i, j), 0)
@@ -3988,6 +5032,9 @@ def annotate_corroboration(items: list[dict], image_hashes: dict[str, int] | Non
         jacc = (inter / (len(ti) + len(tj) - inter)) if min_len > 0 else 0.0
         overlap = (inter / min_len) if min_len > 0 else 0.0
         ev_cnt = len(events[i] & events[j])
+
+        if (_broadcast_flags[i] or _broadcast_flags[j]) and jacc < 0.68:
+            continue
 
         # Do not merge two distinct named individuals/entities (e.g. two different missing minors)
         ents_i = {a for a in anchors[i] if a.startswith(("ent_", "nick_"))}
@@ -4037,6 +5084,17 @@ def annotate_corroboration(items: list[dict], image_hashes: dict[str, int] | Non
     for idx in range(n):
         clusters.setdefault(find(idx), []).append(idx)
 
+    # Precompute individual lifecycle stages for all items
+    lifecycles = [
+        classify_incident_lifecycle(
+            _norm(f"{it.get('title') or ''} {(it.get('summary') or '')[:240]}"),
+            it.get("title") or "",
+            (it.get("summary") or "")[:240],
+        )
+        for it in items
+    ]
+    _scope_rank = {"Informativo": 0, "Individual": 1, "Múltiple": 2, "Colectivo": 3, "Masivo": 4}
+
     for idxs in clusters.values():
         idxs_sorted = sorted(
             idxs,
@@ -4055,6 +5113,46 @@ def annotate_corroboration(items: list[dict], image_hashes: dict[str, int] | Non
                 and items[k].get("place") not in ("COAHUILA", "CIBERSEGURIDAD", "NACIONAL", "CIBERNÉTICAS MX")
             }
         )
+
+        # Module 5A: Consensus Coahuila municipality inheritance for vague sibling posts
+        coah_muni_counts = Counter(
+            items[k].get("place")
+            for k in idxs_sorted
+            if items[k].get("place") in COAHUILA_MUNICIPALITIES
+        )
+        consensus_muni = ""
+        if coah_muni_counts:
+            top_m, top_c = coah_muni_counts.most_common(1)[0]
+            total_m = sum(coah_muni_counts.values())
+            if len(coah_muni_counts) == 1 or (top_c / max(1, total_m)) >= 0.75:
+                consensus_muni = top_m
+
+        # Module 5B: Richest-sibling summary/matched donor for short/empty social posts
+        donor = max(
+            (items[k] for k in idxs_sorted if len((items[k].get("summary") or "").strip()) >= 80),
+            key=lambda d: (int(d.get("score") or 0), len((d.get("summary") or "").strip())),
+            default=None,
+        )
+        donor_sum = ((donor.get("summary") or "").strip()[:240]) if donor else ""
+        donor_matched = list(donor.get("matched") or []) if donor else []
+
+        # Module 5C: Temporal lifecycle evolution across cluster
+        cluster_lc_key = ""
+        cluster_lc_label = ""
+        if len(idxs_sorted) >= 2:
+            chron = sorted(
+                idxs_sorted,
+                key=lambda k: (epochs[k] or 0.0, items[k].get("published_at") or ""),
+            )
+            has_open = any(lifecycles[k][0] == "open_emergency" for k in chron)
+            if has_open:
+                for k in reversed(chron):
+                    lk, ll = lifecycles[k]
+                    if lk in ("resolved_closed", "contained_arrest"):
+                        cluster_lc_key = lk
+                        cluster_lc_label = f"Evolución: {ll}"
+                        break
+
         leader_score = int(leader.get("score") or 0)
         leader_scope = leader.get("scope") or ""
 
@@ -4068,17 +5166,48 @@ def annotate_corroboration(items: list[dict], image_hashes: dict[str, int] | Non
             it = items[k]
             cur_score = int(it.get("score") or 0)
             cur_scope = it.get("scope") or ""
+            is_short_post = len((it.get("summary") or "").strip()) < 35
             updated_score = cur_score
             if cur_score >= 100:
                 updated_score = 100
             elif k == idxs_sorted[0]:
                 updated_score = leader_score
             elif corro_count >= 2 and leader_score >= 60 and cur_scope != "Informativo":
-                # Cluster consensus: avoid large drops on sister posts of the same event
-                consensus_floor = max(cur_score, leader_score - 5)
+                gap = 4 if is_short_post else 5
+                consensus_floor = max(cur_score, leader_score - gap)
                 updated_score = min(leader_score, consensus_floor)
 
-            if updated_score != cur_score:
+            # Inherit verified municipality from cluster consensus
+            inherited_place = False
+            if consensus_muni and (it.get("place") or "") in ("COAHUILA", ""):
+                it["place"] = consensus_muni
+                it["inherited_place"] = True
+                inherited_place = True
+                crit_p = list(it.get("criteria") or [])
+                p_tag = f"Ubicación por clúster: {consensus_muni.title()}"
+                if not any("ubicación por clúster" in c.lower() for c in crit_p):
+                    crit_p.append(p_tag)
+                    it["criteria"] = crit_p[:5]
+
+            # Inherit context summary / matched / scope for short social posts
+            if is_short_post and donor_sum:
+                it["cluster_summary"] = donor_sum
+                if donor_matched:
+                    cur_m = list(it.get("matched") or [])
+                    for dm in donor_matched:
+                        if dm and dm not in cur_m and len(cur_m) < 6:
+                            cur_m.append(dm)
+                    it["matched"] = cur_m
+                if (
+                    corro_count >= 2
+                    and leader_score >= 55
+                    and _scope_rank.get(leader_scope, 0) > _scope_rank.get(cur_scope, 0)
+                    and cur_scope in ("Informativo", "Individual")
+                ):
+                    it["scope"] = leader_scope
+                    cur_scope = leader_scope
+
+            if updated_score != cur_score or inherited_place:
                 it["score"] = updated_score
                 it["breakdown"] = build_calibrated_breakdown(
                     updated_score,
@@ -4108,6 +5237,12 @@ def annotate_corroboration(items: list[dict], image_hashes: dict[str, int] | Non
                 it.get("title") or "",
                 (it.get("summary") or "")[:240],
             )
+            lc_k, lc_l = lifecycles[k]
+            it["lifecycle_stage"] = lc_k
+            it["lifecycle_label"] = lc_l
+            if cluster_lc_key:
+                it["cluster_lifecycle"] = cluster_lc_key
+                it["cluster_lifecycle_label"] = cluster_lc_label
             if (
                 corro_count >= 2
                 and int(it.get("score") or 0) >= 45
@@ -4120,6 +5255,56 @@ def annotate_corroboration(items: list[dict], image_hashes: dict[str, int] | Non
                     it["criteria"] = crit[:5]
 
     return items
+
+
+def _compute_affinity_delta(
+    source: str,
+    axis: str,
+    matched: list[str] | None,
+    affinity_profile: dict | None,
+) -> int:
+    if not affinity_profile:
+        return 0
+    by_sa = affinity_profile.get("by_source_axis") or {}
+    by_s = affinity_profile.get("by_source") or {}
+    by_t = affinity_profile.get("by_topic") or {}
+
+    raw = 0.0
+    sa_key = f"{source}|{axis or 'Estatal'}"
+    if sa_key in by_sa:
+        raw += float(by_sa[sa_key])
+    elif source in by_s:
+        raw += float(by_s[source])
+    topic_deltas = [float(by_t[m]) for m in (matched or []) if m in by_t]
+    if topic_deltas:
+        raw += sum(topic_deltas) / len(topic_deltas) * 0.65
+    return max(-6, min(6, int(round(raw))))
+
+
+def _match_best_pattern_72h(
+    title: str,
+    summary: str,
+    place: str,
+    matched: list[str] | None,
+    patterns_72h: dict | None,
+) -> dict | None:
+    if not patterns_72h:
+        return None
+    sigs = extract_pattern_signatures(title, summary, place, matched)
+    best: dict | None = None
+    for key, label in sigs:
+        entry = patterns_72h.get(key)
+        if not entry:
+            continue
+        if best is None or int(entry.get("bonus") or 0) > int(best.get("bonus") or 0):
+            best = {
+                "key": key,
+                "label": entry.get("label") or label,
+                "clusters": int(entry.get("clusters") or 0),
+                "sources": int(entry.get("sources") or 0),
+                "bonus": int(entry.get("bonus") or 0),
+            }
+    return best
 
 
 def source_trust_delta(source: str) -> int:
@@ -4135,29 +5320,71 @@ def source_trust_delta(source: str) -> int:
     return 0
 
 
-def compute_effective_score(item: dict, now_epoch: float | None = None) -> int:
-    """Compute freshness-adjusted operational score for sorting without altering stored base score."""
+def compute_effective_score(
+    item: dict,
+    now_epoch: float | None = None,
+    affinity_profile: dict | None = None,
+    patterns_72h: dict | None = None,
+) -> int:
+    """Compute freshness-, lifecycle-, affinity- and pattern-adjusted operational score without altering base score."""
     base = max(0, min(100, int(item.get("score") or 0)))
     if base >= 100 or bool(item.get("pinned")):
         return base
     crit_low = " ".join(str(c) for c in (item.get("criteria") or [])).lower()
-    if "búsqueda activa de menor" in crit_low or "alerta amber" in crit_low or "protocolo alba" in crit_low:
+    lc_cluster = str(item.get("cluster_lifecycle") or item.get("lifecycle_stage") or "")
+    if (
+        ("búsqueda activa de menor" in crit_low or "alerta amber" in crit_low or "protocolo alba" in crit_low)
+        and lc_cluster != "resolved_closed"
+    ):
         return base
     ts_raw = item.get("published_at") or item.get("created_at") or ""
     ep = _parse_ts_epoch_cached(str(ts_raw))
     if ep is None:
-        return base
-    now_ep = float(now_epoch) if now_epoch is not None else datetime.now(timezone.utc).timestamp()
-    age_h = max(0.0, (now_ep - ep) / 3600.0)
-    if age_h < 12.0:
         decay = 0
-    elif age_h < 24.0:
-        decay = 1
-    elif age_h < 48.0:
-        decay = 3
-    elif age_h < 72.0:
-        decay = 6
+        age_h = 0.0
     else:
-        decay = 10
+        now_ep = float(now_epoch) if now_epoch is not None else datetime.now(timezone.utc).timestamp()
+        age_h = max(0.0, (now_ep - ep) / 3600.0)
+        if age_h < 12.0:
+            decay = 0
+        elif age_h < 24.0:
+            decay = 1
+        elif age_h < 48.0:
+            decay = 3
+        elif age_h < 72.0:
+            decay = 6
+        else:
+            decay = 10
+
+    lc_adj = 0
+    if lc_cluster == "resolved_closed":
+        lc_adj = -7
+    elif lc_cluster == "contained_arrest" and age_h >= 4.0:
+        lc_adj = -3
+
     trust = source_trust_delta(str(item.get("source") or "")) if base >= 40 else 0
-    return max(0, min(99, base - decay + trust))
+    aff_adj = (
+        _compute_affinity_delta(
+            str(item.get("source") or ""),
+            str(item.get("axis") or ""),
+            item.get("matched") or [],
+            affinity_profile,
+        )
+        if (affinity_profile and base >= 30)
+        else 0
+    )
+    pat_adj = 0
+    if patterns_72h and base >= 40:
+        pat_hit = item.get("pattern_72h")
+        if pat_hit is None:
+            pat_hit = _match_best_pattern_72h(
+                str(item.get("title") or ""),
+                str(item.get("summary") or ""),
+                str(item.get("place") or ""),
+                item.get("matched") or [],
+                patterns_72h,
+            )
+        if pat_hit:
+            pat_adj = max(0, min(12, int(pat_hit.get("bonus") or 0)))
+
+    return max(0, min(99, base - decay + lc_adj + trust + aff_adj + pat_adj))

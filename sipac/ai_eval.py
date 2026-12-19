@@ -116,7 +116,8 @@ _SYSTEM_PROMPT = (
     "- 45-67 (MEDIO): choques viales, avisos preventivos sin denuncia concreta, denuncias vecinales, opinión política con tema de seguridad, informes anuales o discursos de gestión/PR de funcionarios y mandos sin incidente operativo activo (55-68, NO 90+).\n"
     "- 0-44 (BAJO/MÍNIMO): boletines PR, Consejo Estatal de Seguridad o balances estadísticos anuales ('reporta X homicidios', 'estado más seguro') sin hecho activo (<=42), "
     "búsquedas de mascotas, peluches o juguetes perdidos (<=30, NO Alerta Amber), desfiles navideños/entrega de juguetes/inversiones públicas (<=42), noticias de tecnología civil sin amenaza ciber ('clave catastral', gadgets <=22), clima, deportes o hechos ajenos a Coahuila.\n"
-    "- CIBERSEGURIDAD ESTRATIFICADA: resúmenes semanales, podcasts, 'rewinds', editoriales o brechas corporativas extranjeras sin impacto en México van en 54-76; reserva 85-96 para ciberincidentes en Coahuila/México, CSAM o zero-day/gusanos activamente explotados.\n\n"
+    "- CIBERSEGURIDAD ESTRATIFICADA: resúmenes semanales, podcasts, 'rewinds', editoriales o brechas corporativas extranjeras sin impacto en México van en 54-76; CVEs menores ya parcheados sin explotación activa en librerías pequeñas van en 34-46; reserva 85-96 para ciberincidentes en Coahuila/México, CSAM o zero-day/gusanos activamente explotados.\n"
+    "- POLARIDAD Y MODALIDAD: estadísticas positivas a la baja ('disminuyen 30%...', 'baja histórica', 'cero secuestros'), balances de prevención acumulados e iniciativas/reformas legislativas sin delito activo van en 42-65 ('Informativo'), nunca en 85+.\n\n"
     "Devuelve ÚNICAMENTE un arreglo JSON válido con:\n"
     "- uid: mismo uid recibido\n"
     "- score: entero granular 0-100\n"
@@ -479,8 +480,8 @@ def _eval_with_provider(
     fb_prefix = ""
     if feedback_examples:
         fb_lines = [
-            f"- [{ex.get('status') or 'ajuste'}] score={ex.get('score')} | {(ex.get('title') or '')[:90]}"
-            for ex in feedback_examples[:6]
+            f"- [{ex.get('status') or 'ajuste'}] score={ex.get('score')} | {ex.get('axis') or 'Estatal'} · {ex.get('place') or 'COAHUILA'} | {(ex.get('title') or '')[:90]}"
+            for ex in feedback_examples[:8]
         ]
         fb_prefix = "EJEMPLOS REALES DEL TURNO (calibración reciente):\n" + "\n".join(fb_lines) + "\n\nEVALÚA:\n"
     for idx, start in enumerate(range(0, len(items), batch_size)):
@@ -546,7 +547,9 @@ def _eval_with_provider(
             if is_cyber_mx_item:
                 place = det_place
             else:
-                all_explicit = detect_all_explicit_municipalities(item_text, allow_ambiguous=True)
+                all_explicit = detect_all_explicit_municipalities(
+                    item_text, allow_ambiguous=True, source=src_item.get("source", "")
+                )
                 if not all_explicit:
                     if det_place in ("CIBERSEGURIDAD", "NACIONAL"):
                         place = det_place
@@ -556,7 +559,7 @@ def _eval_with_provider(
                     pass
                 else:
                     place = detect_explicit_municipality(
-                        item_text, allow_ambiguous=True, title=item_title
+                        item_text, allow_ambiguous=True, title=item_title, source=src_item.get("source", "")
                     ) or (det_place if det_place in ("CIBERSEGURIDAD", "NACIONAL") else "COAHUILA")
 
             raw_scope = str(row.get("scope") or "").strip()

@@ -1048,13 +1048,17 @@ const NewsCard = memo(function NewsCard({
             {item.ai_reason}
           </p>
         ) : (
-          cleanSummary && (
+          (cleanSummary || item.cluster_summary) && (
             <p
               className="card-summary card-summary--clickable"
               onClick={() => onOpenDetail(item)}
-              title="Clic para abrir expediente completo"
+              title={
+                cleanSummary
+                  ? "Clic para abrir expediente completo"
+                  : "Contexto verificado heredado de otra nota del mismo suceso"
+              }
             >
-              {cleanSummary.slice(0, 175)}
+              {(cleanSummary || stripEmojis(item.cluster_summary)).slice(0, 175)}
             </p>
           )
         )}
@@ -1348,26 +1352,6 @@ export default function App() {
   useEffect(() => {
     refreshPinStatus();
   }, [refreshPinStatus]);
-  const triggerAiBackfill = useCallback(async () => {
-    toast.info("Evaluando lote pendiente con IA...");
-    try {
-      const res = await apiFetch("/api/ai/backfill", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ limit: 60 }),
-      });
-      const d = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(d.detail || "No se pudo ejecutar backfill IA");
-      if (d.configured === false) {
-        toast.warning("Proveedor IA no configurado en .env");
-      } else {
-        toast.success(`Backfill IA: ${d.evaluated || 0} notas evaluadas (restan ${d.pending_after ?? "?"})`);
-      }
-      loadData(true);
-    } catch (err) {
-      toast.error(err.message || "Error ejecutando backfill IA");
-    }
-  }, [loadData]);
   const [operatorName, setOperatorName] = useState(() => {
     try {
       return (localStorage.getItem("sipac_operator_name") || "").trim().slice(0, 40);
@@ -1846,6 +1830,27 @@ export default function App() {
         abortRef.current.abort();
       }
     };
+  }, [loadData]);
+
+  const triggerAiBackfill = useCallback(async () => {
+    toast.info("Evaluando lote pendiente con IA...");
+    try {
+      const res = await apiFetch("/api/ai/backfill", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ limit: 60 }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.detail || "No se pudo ejecutar backfill IA");
+      if (d.configured === false) {
+        toast.warning("Proveedor IA no configurado en .env");
+      } else {
+        toast.success(`Backfill IA: ${d.evaluated || 0} notas evaluadas (restan ${d.pending_after ?? "?"})`);
+      }
+      loadData(true);
+    } catch (err) {
+      toast.error(err.message || "Error ejecutando backfill IA");
+    }
   }, [loadData]);
 
   useEffect(() => {

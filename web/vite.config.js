@@ -113,17 +113,47 @@ export default defineConfig({
       "/api": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
+        timeout: 0,
+        proxyTimeout: 0,
         configure: (proxy) => {
           proxy.on("proxyReq", (proxyReq, req) => {
-            const rawRemote = req.socket?.remoteAddress || "127.0.0.1";
-            const cleanIp = rawRemote.startsWith("::ffff:") ? rawRemote.slice(7) : rawRemote;
-            proxyReq.setHeader("x-forwarded-for", cleanIp);
+            if (!proxyReq || proxyReq.headersSent || proxyReq.destroyed) return;
+            try {
+              const rawRemote = req.socket?.remoteAddress || "127.0.0.1";
+              const cleanIp = rawRemote.startsWith("::ffff:") ? rawRemote.slice(7) : rawRemote;
+              proxyReq.setHeader("x-forwarded-for", cleanIp);
+            } catch {
+              // ignore late header write errors
+            }
           });
           proxy.on("proxyRes", (proxyRes, req, res) => {
-            if (req.url && req.url.startsWith("/api/stream")) {
-              res.setHeader("X-Accel-Buffering", "no");
-              res.setHeader("Cache-Control", "no-cache, no-transform");
-              proxyRes.headers["cache-control"] = "no-cache, no-transform";
+            if (req.url && req.url.startsWith("/api/stream") && res && !res.headersSent && !res.writableEnded) {
+              try {
+                res.setHeader("X-Accel-Buffering", "no");
+                res.setHeader("Cache-Control", "no-cache, no-transform");
+                proxyRes.headers["cache-control"] = "no-cache, no-transform";
+              } catch {
+                // ignore header write errors on aborted streams
+              }
+            }
+          });
+          proxy.on("error", (_err, _req, res) => {
+            if (res && typeof res.writeHead === "function" && !res.headersSent && !res.writableEnded) {
+              try {
+                res.writeHead(503, {
+                  "Content-Type": "application/json; charset=utf-8",
+                  "Cache-Control": "no-store",
+                });
+                res.end(JSON.stringify({ detail: "Motor SIPAC iniciando o reconectando..." }));
+              } catch {
+                // ignore socket write errors
+              }
+            } else if (res && typeof res.end === "function" && !res.writableEnded) {
+              try {
+                res.end();
+              } catch {
+                // ignore socket end errors
+              }
             }
           });
         },
