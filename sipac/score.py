@@ -71,7 +71,7 @@ PATROL_RULES = (
     ("Homicidios / Restos / Hallazgos", "Estatal", 39, ("homicidio", "homicidios", "feminicidio", "ejecutado", "ejecutada", "hallan cuerpo", "cuerpo sin vida", "encuentran sin vida", "sin vida en", "a hombre sin vida", "a mujer sin vida", "a joven sin vida", "a persona sin vida", "localizan sin vida", "hallan sin vida", "aparece sin vida", "asesinato", "asesinan", "ultiman", "acribill", "descuartiz", "embolsad", "encobijad", "restos humanos", "osamenta", "fosa clandestina", "hallan huesos")),
     ("Menores / Personas desaparecidas", "Estatal", 42, ("menor desaparecid", "menores desaparecid", "persona desaparecid", "personas desaparecid", "joven desaparecid", "mujer desaparecid", "hombre desaparecid", "nino desaparecid", "nina desaparecid", "desaparecido en", "desaparecida en", "desaparecidos en", "reportan desaparecid", "alerta amber", "protocolo alba", "ficha de busqueda", "ficha de localizacion", "comision de busqueda", "jovencita desaparece", "persona no localizad", "personas no localizad", "no ha sido localizad")),
     ("Enfrentamientos / Balaceras", "Estatal", 40, ("enfrentamiento", "balacera", "balaceras", "balazos", "ataque a balazos", "amenaza de balacera", "agresion armada", "detonaciones", "reportan detonaciones", "reportan disparos", "fuego cruzado", "persecucion armada", "baleado", "balean")),
-    ("Secuestro / Privación", "Estatal", 38, ("secuestro", "privacion de la libertad", "levanton", "privado de su libertad")),
+    ("Secuestro / Privación", "Estatal", 38, ("secuestro", "privacion de la libertad", "levanton", "privado de su libertad", "privada de su libertad", "retenida contra su voluntad", "retenido contra su voluntad")),
     ("Cobro de piso", "Estatal", 36, ("cobro de piso", "derecho de piso", "cuota ilegal")),
     ("Tropa del Infierno / 35 / Pizza", "Estatal", 38, ("tropa del infierno", "35 coahuila", "grupo operativo 35", "la chapiza", "la pizza")),
     ("Huachicol / Combustible ilícito", "Estatal", 34, ("huachicol", "combustible robado", "combustible ilicito", "hidrocarburo ilicito", "toma clandestina", "pipa de huachicol")),
@@ -540,8 +540,17 @@ def _deleet(text: str) -> str:
         return tok.translate(_LEET_MAP)
 
     cleaned = _LEET_WORD_RE.sub(_rep, text)
-    # Common censorship substitutions like tortxr&r -> torturar
+    # Social media self-censorship substitutions (e.g. h0micid!os -> homicidios, se*ual -> sexual, 4buso -> abuso)
+    cleaned = re.sub(r"([a-z])!([a-z])", r"\1i\2", cleaned)
     cleaned = re.sub(r"tort[x*][r&a-z]+", "tortura", cleaned)
+    cleaned = re.sub(r"\bse[*x]ual\b", "sexual", cleaned)
+    cleaned = re.sub(r"\bab[*]s([oa]s?)\b", r"abus\1", cleaned)
+    cleaned = re.sub(r"\bn[*]rc([oa]s?)\b", r"narc\1", cleaned)
+    cleaned = re.sub(r"\bas[*]sin", "asesin", cleaned)
+    cleaned = re.sub(r"\bv[*]olacion", "violacion", cleaned)
+    cleaned = re.sub(r"\bs[*]cuestr", "secuestr", cleaned)
+    cleaned = re.sub(r"\bm[*]ert([oa]s?)\b", r"muert\1", cleaned)
+    cleaned = re.sub(r"\bh[*]micid", "homicid", cleaned)
     return cleaned
 
 
@@ -958,6 +967,7 @@ _EXTERNAL_PLACES = (
     "milei",
     "sicilia",
     "italia",
+    "indonesia",
     "la paz",
     "baja california sur",
     "san luis potosi",
@@ -1782,6 +1792,11 @@ _MAG_NON_INCIDENT_CUES = (
     "obra publica", "graduacion de", "nuevos policias", "becas", "despensas",
     "epoca mas maravillosa", "buro de credito", "deuda publica", "salarios", "aguinaldos",
     "cupones", "rifa", "premio mayor",
+    "segundo informe", "primer informe", "informe de gestion", "consejo estatal de seguridad",
+    "durante 2026", "durante 2025", "en lo que va del ano", "en lo que va de 202",
+    "efectividad en busquedas", "cifra mas alta registrada",
+    "finanzas sanas", "pensiones municipales", "crecimiento economico",
+    "bolsas de hielo", "que el hielo nunca falte",
 )
 
 
@@ -1803,12 +1818,25 @@ def extract_quantitative_magnitude(norm_content: str, is_non_incident: bool = Fa
             best_floor = floor
             best_tag = tag
 
-    # 1. Drugs / Narcotics
+    # 1. Drugs / Narcotics (avoid bare "piedra" which false-matches "Piedras Negras")
     has_drug_ctx = any(
         _matches_rule_needle(norm_content, k)
-        for k in ("cristal", "metanfetamina", "fentanilo", "cocaina", "marihuana", "heroina", "droga", "narcotico", "enervante", "piedra", "criko", "crico")
+        for k in (
+            "cristal", "metanfetamina", "fentanilo", "cocaina", "marihuana",
+            "heroina", "droga", "narcotico", "enervante", "droga piedra",
+            "dosis de piedra", "bolsitas de piedra", "crack", "criko", "crico",
+        )
     )
-    if has_drug_ctx:
+    has_drug_op_ctx = any(
+        _matches_rule_needle(norm_content, k)
+        for k in (
+            "asegur", "decomis", "incaut", "confisc", "hallan", "localiz",
+            "detien", "detenid", "vinculan", "tumban", "escondia", "cargamento",
+            "narcomenudeo", "policia", "fgr", "fiscalia", "ejercito",
+            "guardia nacional", "cateo", "bolsitas", "dosis",
+        )
+    )
+    if has_drug_ctx and has_drug_op_ctx:
         if any(k in norm_content for k in ("valuada en", "millones de dolares", "millones de pesos")) and _QTY_MONEY_MILL_RE.search(norm_content):
             _consider(15.0, 85, "Magnitud: Mega-decomiso droga")
         for m in _QTY_DRUG_WT_RE.finditer(norm_content):
@@ -2199,6 +2227,11 @@ def _is_historical_followup(norm_content: str) -> bool:
 
 
 def _strip_media_bylines(norm_text: str) -> str:
+    cleaned = re.sub(
+        r"\b(?:visita nuestro sitio web|siguenos en redes sociales)\b.*$",
+        " ",
+        norm_text,
+    )
     return re.sub(
         r"\b(?:se publico primero en|publicado primero en|noticias de coahuila al instante|por|fuente)?\s*"
         r"(?:coahuila informa|coahuila hoy|coahuila en linea|el coahuilense|el diario de coahuila|"
@@ -2207,7 +2240,7 @@ def _strip_media_bylines(norm_text: str) -> str:
         r"fotomexcoahuila|noticias de coahuila al instante|super channel 12|multimedios laguna|"
         r"nrt mexico|nrt region sureste)\b",
         " ",
-        norm_text,
+        cleaned,
     )
 
 
@@ -2233,10 +2266,10 @@ def _detect_external_context(title: str, summary: str) -> tuple[bool, bool]:
     has_ext = any(_matches_rule_needle(norm_content, k) for k in _EXTERNAL_PLACES)
     if not has_ext:
         return False, False
-    explicit_coah_munis = detect_all_explicit_municipalities(raw, allow_ambiguous=False)
+    ctx_clean = _strip_media_bylines(norm_content)
+    explicit_coah_munis = detect_all_explicit_municipalities(ctx_clean, allow_ambiguous=False)
     if explicit_coah_munis:
         return False, False
-    ctx_clean = _strip_media_bylines(norm_content)
     mentions_coah = (
         any(_matches_rule_needle(ctx_clean, ctx) for ctx in _COAHUILA_CONTEXT)
         or "gobernadores de coahuila" in ctx_clean
@@ -2715,6 +2748,8 @@ _LA_PAR_POLICE_RE = re.compile(r"(?<!\ba\s)\bla par\b")
 _REP_POLICE_MANDO_TARGETS = (
     "policia estatal",
     "policias estatales",
+    "policia de coahuila",
+    "policias de coahuila",
     "policia de accion y reaccion",
     "policia civil coahuila",
     "policia civil de coahuila",
@@ -2724,6 +2759,7 @@ _REP_POLICE_MANDO_TARGETS = (
     "secretaria de seguridad",
     "fiscalia general",
     "fiscalia de coahuila",
+    "fiscalias",
     "fge",
     "mandos estatales",
     "mando policial",
@@ -2741,6 +2777,13 @@ _REP_POLICE_MANDO_TARGETS = (
     "estructuras policiales",
     "elementos de la policia",
     "corporacion policial",
+    "patrullas",
+    "posada de la fiscalia",
+    "posada de policias",
+    "posada de la policia",
+    "seguridad publica de monclova",
+    "seguridad publica de saltillo",
+    "seguridad publica de torreon",
 )
 _REP_LA_PAR_CONTEXT = (
     "policia", "estatal", "seguridad", "narco", "cartel", "crimen",
@@ -2750,6 +2793,9 @@ _REP_GOV_TARGETS = (
     "manolo jimenez",
     "goberladron",
     "fuera manolo",
+    "gobernador priista",
+    "gobierno priista",
+    "administracion de manolo",
     "miguel riquelme",
     "miguel angel riquelme",
     "riquelme solis",
@@ -2807,6 +2853,18 @@ _REP_ATTACK_TIER1 = (
     "exigen la destitucion",
     "fuera el comandante",
     "fuera el director",
+    "juicio politico",
+    "fiscal verdugo",
+    "el torturador",
+    "paga para que canten narcocorridos",
+    "narcocorridos en la posada",
+    "narcocorridos en posada",
+    "canta narcocorridos en posada",
+    "canto narcocorridos en la posada",
+    "derrochan en cantante",
+    "festejan navidad con narcocorridos",
+    "de narcocorridos y patrullas",
+    "de narco corridos y patrullas",
 )
 _REP_ATTACK_TIER2 = (
     "la informacion fue omitida",
@@ -2855,6 +2913,27 @@ _REP_ATTACK_TIER2 = (
     "marcha contra",
     "protesta contra",
     "planton contra",
+    "narcocorrido",
+    "narco corrido",
+    "desata polemica",
+    "fiesta policial",
+    "quien pago",
+    "derrochan",
+    "exigen auditar",
+    "auditoria y juicio",
+    "y los 1,200 millones",
+    "y los $1,200 millones",
+    "bajas de elementos",
+    "se desmorona",
+    "sobreprecio",
+    "autosabotaje",
+    "en el ojo del huracan",
+    "un escandalo por semana",
+    "posada de la fiscalia y la policia",
+    "posada de la policia estatal y",
+    "posada navidena de la policia estatal",
+    "posada navidena de la fiscalia",
+    "quiere silenciar",
 )
 _REP_TITLE_HOT_CUES = (
     "omitida", "adorno", "sin saberse", "corrup", "abuso", "quejas", "exhiben", "goberladron",
@@ -2891,6 +2970,14 @@ def detect_institutional_reputational_attack(
     if t1_hits == 0 and t2_hits == 0:
         return False, 0, ""
 
+    # Guard against official preventive warnings (e.g. "advierte Gobierno de Coahuila cero tolerancia a abusos")
+    is_official_warning = (
+        any(k in norm_text for k in ("cero tolerancia", "advierte gobierno de coahuila"))
+        or ("pide " in norm_text and "atender con respeto" in norm_text)
+    )
+    if is_official_warning and t1_hits == 0:
+        return False, 0, ""
+
     if t1_hits > 0:
         rep_floor = 91 + min(
             3,
@@ -2909,7 +2996,7 @@ def detect_institutional_reputational_attack(
     if has_police_mando_target and has_gov_target:
         rep_label = "Alerta Reputacional: SSP/Gob"
     elif has_police_mando_target:
-        rep_label = "Alerta Reputacional: Policía/Mandos"
+        rep_label = "Alerta Reputacional: SSP/Mandos"
     else:
         rep_label = "Alerta Reputacional: Gobierno Coah"
 
@@ -3191,6 +3278,7 @@ def apply_calibration_guards(
         not is_resolved_missing
         and not is_non_human_missing
         and not is_cultural_search_call
+        and not is_pr_balance
         and (not is_external or ext_mentions_coah)
         and (place in COAHUILA_MUNICIPALITIES or place == "COAHUILA" or has_coah_anchor)
         and any(
@@ -3731,14 +3819,24 @@ def apply_calibration_guards(
             for k in (
                 "muere", "mueren", "muerto", "muertos", "fallece", "fallecio",
                 "fallecieron", "fallecida", "fallecido", "fallecidos", "sin vida",
-                "pierde la vida", "perdieron la vida", "murio", "deja tres",
+                "pierde la vida", "perdieron la vida", "murio",
+                "deja tres muertos", "deja tres fallecidos", "deja tres sin vida",
                 "tres muertos", "cuatro muertos", "cinco muertos", "fatal accidente",
                 "fallecido en fatal", "victimas mortales", "victima mortal",
             )
         )
         has_injured = any(_matches_rule_needle(norm_content, k) for k in ("lesionad", "herid", "hospitalizad", "prensado", "carambola", "al hospital"))
         has_flee = any(_matches_rule_needle(norm_content, k) for k in ("fuga", "huyo", "escapa", "intencional", "abuelita"))
-        if (metrics["headcount"] >= 3 and has_death) or (metrics["headcount"] >= 10 and has_injured):
+        is_traffic_stat_balance = any(
+            k in norm_content
+            for k in ("durante 2026", "durante 2025", "en lo que va del ano", "en lo que va de 202", "la cifra mas alta registrada")
+        ) or ("suma " in norm_content and "fallecidos en accidentes viales" in norm_content)
+        if is_traffic_stat_balance:
+            score = max(48, min(score if score >= 48 else 54, 58))
+            scope_norm = "Informativo"
+            crit_list = [c for c in crit_list if "siniestro masivo" not in c.lower()]
+            crit_list.insert(0, "Balance estadístico vial")
+        elif (metrics["headcount"] >= 3 and has_death) or (metrics["headcount"] >= 10 and has_injured):
             score = max(85, min(score if score >= 85 else 87, 90))
             scope_norm = "Colectivo"
             crit_list.insert(0, "Siniestro masivo (3+ fallecidos / 10+ lesionados)")
@@ -3998,6 +4096,8 @@ def apply_calibration_guards(
                 _matches_rule_needle(norm_content, k)
                 for k in (
                     "secuestro", "privacion de la libertad", "levanton",
+                    "privada de su libertad", "privado de su libertad",
+                    "retenida contra su voluntad", "retenido contra su voluntad",
                     "reclutamiento forzado", "cobro de piso", "derecho de piso",
                     "tropa del infierno", "35 coahuila", "material explosivo",
                     "material de riesgo", "material peligroso",
@@ -4445,6 +4545,8 @@ def apply_calibration_guards(
             protected_floor = 85
         elif is_rep_attack:
             protected_floor = max(protected_floor, 87)
+        elif any("siniestro masivo" in c.lower() for c in crit_list):
+            protected_floor = max(protected_floor, 85)
         cap_fresh = 96 if is_top_guard else 97
         score = max(protected_floor, min(cap_fresh, score + fresh_adj))
 
