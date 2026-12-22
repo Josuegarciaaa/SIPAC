@@ -1,5 +1,6 @@
-import { execFileSync, spawn } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +9,9 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const backendDir = path.join(rootDir, "sipac");
+const rsshubDir = path.join(rootDir, "rsshub");
+const rsshubComposeFile = path.join(rsshubDir, "docker-compose.yml");
+const dockerDesktopExe = "C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe";
 const lockPath = path.join(__dirname, ".dev-server.lock");
 
 const isWin = process.platform === "win32";
@@ -121,6 +125,223 @@ async function waitForPortReady(port, maxWaitMs = 12_000) {
     await sleep(150);
   }
   return false;
+}
+
+function readEnvValue(filePath, key) {
+  try {
+    if (!fs.existsSync(filePath)) return "";
+    const content = fs.readFileSync(filePath, "utf8");
+    for (const rawLine of content.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("#")) continue;
+      const idx = line.indexOf("=");
+      if (idx === -1) continue;
+      if (line.slice(0, idx).trim() === key) {
+        return line.slice(idx + 1).trim().replace(/^["']|["']$/g, "");
+      }
+    }
+  } catch {
+    // ignore read errors
+  }
+  return "";
+}
+
+function resolveRsshubPort() {
+  const envPort = Number.parseInt(process.env.RSSHUB_HOST_PORT || "", 10);
+  if (Number.isInteger(envPort) && envPort > 0 && envPort < 65536) return envPort;
+
+  const rssEnvPort = Number.parseInt(
+    readEnvValue(path.join(rsshubDir, ".env"), "RSSHUB_HOST_PORT"),
+    10
+  );
+  if (Number.isInteger(rssEnvPort) && rssEnvPort > 0 && rssEnvPort < 65536) return rssEnvPort;
+
+  const sipacBaseUrl = readEnvValue(path.join(backendDir, ".env"), "RSSHUB_BASE_URL");
+  if (sipacBaseUrl) {
+    try {
+      const parsed = new URL(sipacBaseUrl);
+      const urlPort = Number.parseInt(parsed.port || "", 10);
+      if (Number.isInteger(urlPort) && urlPort > 0 && urlPort < 65536) return urlPort;
+    } catch {
+      // ignore invalid url
+    }
+  }
+  return 18120;
+}
+
+function checkRsshubHealth(port, timeoutMs = 1_500) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      resolve(ok);
+    };
+    const req = http.get(
+      {
+        hostname: "127.0.0.1",
+        port,
+        path: "/healthz",
+        timeout: timeoutMs,
+      },
+      (res) => {
+        res.resume();
+        done(res.statusCode === 200);
+      }
+    );
+    req.on("timeout", () => {
+      req.destroy();
+      done(false);
+    });
+    req.on("error", () => done(false));
+  });
+}
+
+async function waitForRsshubHealth(port, maxWaitMs = 20_000) {
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline && !shuttingDown && ownsLock()) {
+    if (await checkRsshubHealth(port, 1_500)) return true;
+    await sleep(1_000);
+  }
+  return false;
+}
+
+function isDockerDaemonReady(timeoutMs = 5_000) {
+  return new Promise((resolve) => {
+    execFile(
+      "docker",
+      ["info", "--format", "{{.ServerVersion}}"],
+      { timeout: timeoutMs, windowsHide: true },
+      (err, stdout) => {
+        if (err) return resolve(false);
+        resolve(Boolean(String(stdout || "").trim()));
+      }
+    );
+  });
+}
+
+function runDockerComposeUp() {
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (code) => {
+      if (settled) return;
+      settled = true;
+      resolve(code);
+    };
+    let proc;
+    try {
+      proc = spawn("docker", ["compose", "-f", rsshubComposeFile, "up", "-d"], {
+        cwd: rsshubDir,
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+      });
+    } catch (err) {
+      console.error(`[rsshub] No se pudo ejecutar docker compose: ${err?.message || err}`);
+      return done(-1);
+    }
+    prefixStream(proc.stdout, "[rsshub]", process.stdout);
+    prefixStream(proc.stderr, "[rsshub]", process.stderr);
+    proc.on("error", (err) => {
+      console.error(`[rsshub] Error al invocar Docker: ${err?.message || err}`);
+      done(-1);
+    });
+    proc.on("exit", (code) => done(code ?? -1));
+  });
+}
+
+async function startRsshubAfterDockerDesktop(rsshubPort) {
+  const deadline = Date.now() + 75_000;
+  let dockerReady = false;
+  while (Date.now() < deadline && !shuttingDown && ownsLock()) {
+    if (await isDockerDaemonReady(4_000)) {
+      dockerReady = true;
+      break;
+    }
+    await sleep(2_500);
+  }
+  if (shuttingDown || !ownsLock()) return;
+  if (!dockerReady) {
+    console.error(
+      "[rsshub] Docker Desktop tardó más de 75s en responder; SIPAC seguirá con fuentes web y respaldo Google News."
+    );
+    return;
+  }
+  console.log("[rsshub] Docker Engine listo; iniciando contenedores (rsshub, browserless, redis)...");
+  const code = await runDockerComposeUp();
+  if (shuttingDown || !ownsLock()) return;
+  if (code !== 0) {
+    console.error(`[rsshub] docker compose finalizó con código ${code}.`);
+    return;
+  }
+  const healthy = await waitForRsshubHealth(rsshubPort, 25_000);
+  if (shuttingDown || !ownsLock()) return;
+  if (healthy) {
+    console.log(`[rsshub] RSSHub listo en http://127.0.0.1:${rsshubPort}`);
+  } else {
+    console.error(
+      `[rsshub] Contenedores arriba, pero http://127.0.0.1:${rsshubPort}/healthz aún está calentando.`
+    );
+  }
+}
+
+async function ensureRsshubRunning() {
+  if (process.env.SIPAC_SKIP_RSSHUB === "1") {
+    console.log("[rsshub] Omitido por SIPAC_SKIP_RSSHUB=1.");
+    return { mode: "skipped" };
+  }
+  if (!fs.existsSync(rsshubComposeFile)) {
+    console.log("[rsshub] No se encontró rsshub/docker-compose.yml; omitiendo.");
+    return { mode: "missing" };
+  }
+
+  const rsshubPort = resolveRsshubPort();
+  if (await checkRsshubHealth(rsshubPort, 1_500)) {
+    console.log(`[rsshub] RSSHub Docker ya activo en http://127.0.0.1:${rsshubPort}`);
+    return { mode: "ready" };
+  }
+
+  if (await isDockerDaemonReady(5_000)) {
+    console.log("[rsshub] Iniciando contenedores Docker (rsshub, browserless, redis)...");
+    const code = await runDockerComposeUp();
+    if (code === 0) {
+      const healthy = await waitForRsshubHealth(rsshubPort, 20_000);
+      if (healthy) {
+        console.log(`[rsshub] RSSHub listo en http://127.0.0.1:${rsshubPort}`);
+      } else {
+        console.error(
+          `[rsshub] Advertencia: http://127.0.0.1:${rsshubPort}/healthz aún no responde; SIPAC arrancará de todas formas.`
+        );
+      }
+    } else {
+      console.error(
+        `[rsshub] Advertencia: docker compose terminó con código ${code}; SIPAC continuará con fuentes web y respaldo Google News.`
+      );
+    }
+    return { mode: "sync_done" };
+  }
+
+  if (isWin && fs.existsSync(dockerDesktopExe)) {
+    try {
+      const ddProc = spawn(dockerDesktopExe, [], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: true,
+      });
+      ddProc.unref();
+      console.log(
+        "[rsshub] Docker Desktop apagado; iniciándolo en segundo plano (SIPAC arrancará mientras tanto)..."
+      );
+      void startRsshubAfterDockerDesktop(rsshubPort);
+      return { mode: "background_desktop" };
+    } catch (err) {
+      console.error(`[rsshub] No se pudo iniciar Docker Desktop: ${err?.message || err}`);
+    }
+  }
+
+  console.log(
+    "[rsshub] Docker no disponible; SIPAC operará con fuentes web y respaldo Google News."
+  );
+  return { mode: "unavailable" };
 }
 
 function killProcessTree(pid) {
@@ -277,6 +498,18 @@ function shutdown(code = 0) {
   if (restartTimers.backend) clearTimeout(restartTimers.backend);
   if (restartTimers.frontend) clearTimeout(restartTimers.frontend);
   releaseLock();
+  if (process.env.SIPAC_STOP_RSSHUB_ON_EXIT === "1" && fs.existsSync(rsshubComposeFile)) {
+    try {
+      console.log("[rsshub] Deteniendo contenedores Docker...");
+      execFileSync("docker", ["compose", "-f", rsshubComposeFile, "down"], {
+        cwd: rsshubDir,
+        stdio: "ignore",
+        windowsHide: true,
+      });
+    } catch {
+      // ignore docker stop errors on exit
+    }
+  }
   for (const child of [backend, frontend].filter(Boolean)) {
     if (!child.killed && child.pid) {
       killProcessTree(child.pid);
@@ -298,6 +531,8 @@ async function main() {
   await takeoverAndFreePorts();
   if (shuttingDown || !ownsLock()) return;
   printLanUrls();
+  await ensureRsshubRunning();
+  if (shuttingDown || !ownsLock()) return;
   startBackend();
   const backendReady = await waitForPortReady(8000, 12_000);
   if (shuttingDown || !ownsLock()) return;

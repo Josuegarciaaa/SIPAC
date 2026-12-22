@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "npm --prefix web run dev",
-    "build": "npm --prefix web run build"
+    "build": "npm --prefix web run build",
+    "rsshub:up": "docker compose -f rsshub/docker-compose.yml up -d",
+    "rsshub:stop": "docker compose -f rsshub/docker-compose.yml stop",
+    "rsshub:logs": "docker compose -f rsshub/docker-compose.yml logs -f rsshub"
   }
 }
