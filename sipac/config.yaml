@@ -101,6 +101,242 @@ sources:
       url: "http://127.0.0.1:8120/facebook/page/telediariocoahuila"
       tags: [Facebook, Estatal, Coahuila, coahuila_native]
 
+    # --- Páginas solicitadas + Expansión Regional y Seguridad Coahuila ---
+    - name: "Facebook — Perfil Coahuila (61553934182851)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/61553934182851"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Código Z (SomosCodigoZ)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/SomosCodigoZ"
+      tags: [Facebook, Estatal, Federal, Coahuila, coahuila_native]
+    - name: "Facebook — Zócalo Saltillo (Edición Local)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/ZocaloSaltillo"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — Zócalo Monclova (Edición Local)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/ZocaloMonclova"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — Zócalo Piedras Negras"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/ZocaloPiedrasNegras"
+      tags: [Facebook, Estatal, Piedras Negras, coahuila_native]
+    - name: "Facebook — Zócalo Región Carbonífera"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/ZocaloCarbonifera"
+      tags: [Facebook, Estatal, Sabinas, coahuila_native]
+    - name: "Facebook — RCG Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/rcg.saltillo"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — RCG Acuña"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/rcgacuna"
+      tags: [Facebook, Estatal, Acuña, coahuila_native]
+    - name: "Facebook — NRT Monclova"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/nrtmonclova"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — Noticieros GREM Laguna (Radio)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/NoticierosGrem"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — El Siglo de Torreón (Oficial)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/elsiglodetorreon"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Milenio Laguna"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/MilenioLaguna"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Telediario Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/TelediarioSaltillo"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — La Rancherita del Aire 580"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/larancherita580"
+      tags: [Facebook, Estatal, Piedras Negras, coahuila_native]
+    - name: "Facebook — Comisaría de Seguridad Saltillo (Oficial)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/ComisariaDeSeguridadSaltillo"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — SSP Coahuila Oficial"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/SSPCoahuilaOficial"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Protección Civil y Bomberos Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/ProteccionCivilSaltillo"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — Protección Civil y Bomberos Torreón"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/ProteccionCivilTorreon"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Protección Civil Monclova"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/ProteccionCivilMonclova"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — Seguridad Pública Monclova"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/SeguridadPublicaMonclova"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — Seguridad Pública Piedras Negras"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/SeguridadPublicaPiedrasNegras"
+      tags: [Facebook, Estatal, Piedras Negras, coahuila_native]
+    - name: "Facebook — Mafian TV (Seguridad MX)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/MafianTV"
+      tags: [Facebook, Federal, Coahuila]
+
+    # --- 15 Grupos Públicos Activos de Facebook de Coahuila (verificados en BD) ---
+    - name: "Facebook Grupo — Reportes y Policía Saltillo / Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/384630512022303"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook Grupo — Alertas y Comunidad Coahuila / Parras / Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/914922282658939"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook Grupo — Política y Denuncias Coahuila / Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/217868255718357"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook Grupo — Reportes y Detenciones Saltillo"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/2311159119098521"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook Grupo — Región Norte (Acuña / PN / San Carlos · Desaparecidos)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/1877876035887512"
+      tags: [Facebook, Estatal, Acuña, coahuila_native]
+    - name: "Facebook Grupo — Acuña / Arteaga / General Cepeda / Fiscalía"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/970305023089886"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook Grupo — Carretera Saltillo-Monterrey (Reporte Vial en Vivo)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/258283204589287"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook Grupo — Puente Internacional Cd. Acuña - Del Río TX (Directo)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/835735080158438"
+      tags: [Facebook, Estatal, Acuña, coahuila_native]
+    - name: "Facebook Grupo — Monclova Seguridad y Comunidad"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/1318545199101354"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook Grupo — Que Todo Saltillo Se Entere (Directo)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/201113445101995"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook Grupo — Región Norte Acuña / Jiménez"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/358769195099556"
+      tags: [Facebook, Estatal, Acuña, coahuila_native]
+    - name: "Facebook Grupo — Búsqueda de Personas y Alertas Torreón / Laguna"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/409362190780196"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook Grupo — Corredor Saltillo-Monterrey (Persecuciones y Accidentes)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/446722506925944"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook Grupo — Vialidad y Emergencias Saltillo-Monterrey"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/577072246731708"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook Grupo — Arteaga / Los Chorros (Robos y Alertas)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/group/181461385274466"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+
+    # --- 14 Páginas de Facebook de Coahuila (verificadas en BD) ---
+    - name: "Facebook — Comisión de Búsqueda de Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/COMISIONBECOAHUILA"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Código Rojo Torreón"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/codigorojotorreon"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — La Voz de Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/LaVozDeCoahuil"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — Radio Kickapoo (Múzquiz / Carbonífera)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/RadioKickapoo"
+      tags: [Facebook, Estatal, Sabinas, coahuila_native]
+    - name: "Facebook — Canal 3 Comunicación Integral (Saltillo / Ramos)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/CANAL3COMUNICACIONINTEGRAL"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — N+ Laguna"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/nmaslaguna"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Meganoticias Torreón"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/MeganoticiasTOR"
+      tags: [Facebook, Estatal, Torreón, coahuila_native]
+    - name: "Facebook — Hoy Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/hoy.coahuila"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — El Guardián MX (Saltillo / Carreteras)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/elguardianmx"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — INFO7 Coahuila"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/info7coah"
+      tags: [Facebook, Estatal, Saltillo, coahuila_native]
+    - name: "Facebook — Jacobo Rodríguez (Piedras Negras)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/jacoborodriguezgzz"
+      tags: [Facebook, Estatal, Piedras Negras, coahuila_native]
+    - name: "Facebook — Carlos Villarreal (Monclova)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/CarlosVPMva"
+      tags: [Facebook, Estatal, Monclova, coahuila_native]
+    - name: "Facebook — Manolo Jiménez Salinas (Oficial)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/Manolo.Jimenez.Salinas"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+    - name: "Facebook — AhoraMx (Cobertura Coahuila)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/AhoraMx1"
+      tags: [Facebook, Estatal, Coahuila, coahuila_native]
+
+    # --- 6 Páginas de Facebook Cibernéticas MX y Seguridad Vecina ---
+    - name: "Facebook — Secretaría de Seguridad EdoMéx (Cibernética)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/SS.Edomex"
+      tags: [Facebook, Ciberseguridad, CiberneticasMX, ciberneticas_mx, cyber_intel, cyber_filter_only]
+    - name: "Facebook — Guardia Nacional MX (Cibernética Oficial)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/GUARDIA.NACIONAL.MX"
+      tags: [Facebook, Ciberseguridad, CiberneticasMX, ciberneticas_mx, cyber_intel, cyber_filter_only]
+    - name: "Facebook — SSP Aguascalientes (Policía Cibernética)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/SecretariaDeSeguridadPublicaAgs"
+      tags: [Facebook, Ciberseguridad, CiberneticasMX, ciberneticas_mx, cyber_intel, cyber_filter_only]
+    - name: "Facebook — SSPC Morelos (Unidad Cibernética)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/sspc.morelos"
+      tags: [Facebook, Ciberseguridad, CiberneticasMX, ciberneticas_mx, cyber_intel, cyber_filter_only]
+    - name: "Facebook — SSP Michoacán (Policía Cibernética)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/SeguridadPublicaMich"
+      tags: [Facebook, Ciberseguridad, CiberneticasMX, ciberneticas_mx, cyber_intel, cyber_filter_only]
+    - name: "Facebook — SSP Durango (Comarca Lagunera)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/ssp.durango"
+      tags: [Facebook, Estatal, Torreón]
+
     # --- 15 Medios Regionales y Corporaciones Oficiales de Coahuila ---
     - name: "Facebook — Fiscalía General Coahuila"
       enabled: true
@@ -5454,6 +5690,334 @@ sources:
       limit: 15
       url: "https://news.google.com/rss/search?q=%28%22CERT-MX%22+OR+%22Direcci%C3%B3n+General+Cient%C3%ADfica%22+OR+%22Guardia+Nacional%22%29+%28%22cibern%C3%A9tica%22+OR+%22fraude%22+OR+%22estafa%22+OR+%22phishing%22%29+when%3A14d&hl=es-419&gl=MX&ceid=MX:es-419"
       tags: [WebRSS, Ciberseguridad, ciberneticas_mx, radar_social]
+
+    # --- Expansión Coahuila + Código Z (Verificadas HTTP 200) ---
+    - name: "YouTube — Código Z (@SomosCodigoZ)"
+      enabled: true
+      limit: 15
+      url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCvOfQNCxLhYkaEt-rT4jU6g"
+      tags: [YouTube, Estatal, Federal, Coahuila, coahuila_native]
+    - name: "YouTube — Grillonautas (Nota Roja MX)"
+      enabled: true
+      limit: 15
+      url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCofCm1vazOtrJu51EgF1hLA"
+      tags: [YouTube, Federal, Coahuila]
+    - name: "YouTube — Canal 6 Saltillo"
+      enabled: true
+      limit: 15
+      url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCpavR63c_qBK_UeWpYMTt8w"
+      tags: [YouTube, Estatal, Saltillo, coahuila_native]
+    - name: "YouTube — Infórmate Laguna"
+      enabled: true
+      limit: 15
+      url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCKxVmC_Elr7lANEjTIzXT2g"
+      tags: [YouTube, Estatal, Torreón, coahuila_native]
+
+    - name: "Web RSS — NRT México (Frontera)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/region-centro/frontera/feed/"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+    - name: "Web RSS — NRT México (Castaños)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/region-centro/castanos/feed/"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+    - name: "Web RSS — NRT México (Piedras Negras)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/region-norte/piedras-negras/feed/"
+      tags: [WebRSS, Estatal, Piedras Negras, coahuila_native]
+    - name: "Web RSS — NRT México (Acuña)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/region-norte/acuna/feed/"
+      tags: [WebRSS, Estatal, Acuña, coahuila_native]
+    - name: "Web RSS — NRT México (Múzquiz)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/region-carbonifera/muzquiz/feed/"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native]
+    - name: "Web RSS — NRT México (Nueva Rosita)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/region-carbonifera/nueva-rosita/feed/"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native]
+    - name: "Web RSS — NRT México (Torreón)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/laguna/torreon/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — NRT México (Ramos Arizpe)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/sureste/ramos-arizpe/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — NRT México (Allende)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/region-norte/allende/feed/"
+      tags: [WebRSS, Estatal, Piedras Negras, coahuila_native]
+    - name: "Web RSS — NRT México (Cuatro Ciénegas)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/region-centro/cuatro-cienegas/feed/"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+    - name: "Web RSS — NRT México (Arteaga)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/sureste/arteaga/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — NRT México (Nava)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/region-norte/nava/feed/"
+      tags: [WebRSS, Estatal, Piedras Negras, coahuila_native]
+
+    - name: "Web RSS — A Tiempo TV (Torreón)"
+      enabled: true
+      limit: 12
+      url: "https://atiempo.tv/category/coahuila/torreon/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — A Tiempo TV (Monclova)"
+      enabled: true
+      limit: 12
+      url: "https://atiempo.tv/category/coahuila/monclova/feed/"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+    - name: "Web RSS — A Tiempo TV (Piedras Negras)"
+      enabled: true
+      limit: 12
+      url: "https://atiempo.tv/category/coahuila/piedras-negras/feed/"
+      tags: [WebRSS, Estatal, Piedras Negras, coahuila_native]
+    - name: "Web RSS — A Tiempo TV (Ramos Arizpe)"
+      enabled: true
+      limit: 12
+      url: "https://atiempo.tv/category/coahuila/ramos-arizpe/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — A Tiempo TV (Arteaga)"
+      enabled: true
+      limit: 12
+      url: "https://atiempo.tv/category/coahuila/arteaga/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+
+    - name: "Web RSS — Demócrata Coahuila (Saltillo)"
+      enabled: true
+      limit: 10
+      url: "https://democratacoahuila.com/category/saltillo/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — Demócrata Coahuila (Torreón)"
+      enabled: true
+      limit: 10
+      url: "https://democratacoahuila.com/category/torreon/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Demócrata Coahuila (Monclova)"
+      enabled: true
+      limit: 10
+      url: "https://democratacoahuila.com/category/monclova/feed/"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+    - name: "Web RSS — Demócrata Coahuila (Piedras Negras)"
+      enabled: true
+      limit: 10
+      url: "https://democratacoahuila.com/category/piedras-negras/feed/"
+      tags: [WebRSS, Estatal, Piedras Negras, coahuila_native]
+    - name: "Web RSS — Demócrata Coahuila (Ramos Arizpe)"
+      enabled: true
+      limit: 10
+      url: "https://democratacoahuila.com/category/ramos-arizpe/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+
+    - name: "Web RSS — Factor Coahuila (Norte)"
+      enabled: true
+      limit: 10
+      url: "https://factorcoahuila.com/coahuila/norte/feed/"
+      tags: [WebRSS, Estatal, Piedras Negras, coahuila_native]
+    - name: "Web RSS — Factor Coahuila (Centro)"
+      enabled: true
+      limit: 10
+      url: "https://factorcoahuila.com/coahuila/centro/feed/"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+
+    - name: "Web RSS — Noticieros GREM (Coahuila)"
+      enabled: true
+      limit: 10
+      url: "https://noticierosgrem.com.mx/category/coahuila/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Noticieros GREM (Laguna Local)"
+      enabled: true
+      limit: 10
+      url: "https://noticierosgrem.com.mx/category/laguna/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+
+    - name: "Web RSS — Laguna Hoy (Torreón)"
+      enabled: true
+      limit: 10
+      url: "https://lagunahoy.mx/category/torreon/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Laguna Hoy (Saltillo)"
+      enabled: true
+      limit: 10
+      url: "https://lagunahoy.mx/category/saltillo/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+
+    - name: "Web RSS — Extra de la Laguna (Seguridad)"
+      enabled: true
+      limit: 10
+      url: "https://extradelalaguna.com/category/seguridad/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Infórmate Laguna (Torreón)"
+      enabled: true
+      limit: 10
+      url: "https://informatelaguna.com/category/torreon/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Pulso Coahuila (Seguridad)"
+      enabled: true
+      limit: 10
+      url: "https://pulsocoahuila.com/seccion/seguridad/feed/"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+    - name: "Web RSS — El Guardian MX (Seguridad)"
+      enabled: true
+      limit: 10
+      url: "https://elguardianmx.com/category/seguridad/feed/"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+
+    - name: "Telegram — Milenio Noticias (Canal Público)"
+      enabled: true
+      limit: 20
+      url: "https://t.me/s/MilenioNoticias"
+      tags: [Telegram, Federal, Coahuila]
+    - name: "Telegram — VX-Underground (Canal Público)"
+      enabled: true
+      limit: 18
+      url: "https://t.me/s/vxunderground"
+      tags: [Telegram, Ciberseguridad, cyber_intel]
+
+    - name: "Radar Coahuila — Cinco Manantiales (Allende, Nava, Zaragoza, Morelos, Villa Unión)"
+      enabled: true
+      limit: 15
+      url: "https://news.google.com/rss/search?q=%28Allende+OR+Nava+OR+Zaragoza+OR+Morelos+OR+%22Villa+Uni%C3%B3n%22%29+Coahuila+%28seguridad+OR+accidente+OR+detienen+OR+balacera+OR+incendio+OR+fraude%29+when%3A7d&hl=es-419&gl=MX&ceid=MX:es-419"
+      tags: [WebRSS, Estatal, Piedras Negras, coahuila_native, radar_social]
+    - name: "Radar Coahuila — Frontera, Castaños, San Buenaventura y Nadadores"
+      enabled: true
+      limit: 15
+      url: "https://news.google.com/rss/search?q=%28Frontera+OR+Casta%C3%B1os+OR+%22San+Buenaventura%22+OR+Nadadores%29+Coahuila+%28seguridad+OR+accidente+OR+detienen+OR+choque+OR+robo+OR+incendio%29+when%3A7d&hl=es-419&gl=MX&ceid=MX:es-419"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native, radar_social]
+    - name: "Radar Coahuila — Matamoros, San Pedro, Francisco I. Madero y Viesca"
+      enabled: true
+      limit: 15
+      url: "https://news.google.com/rss/search?q=%28Matamoros+OR+%22San+Pedro%22+OR+%22Francisco+I.+Madero%22+OR+Viesca%29+Coahuila+%28seguridad+OR+accidente+OR+detienen+OR+balacera+OR+desaparecido%29+when%3A7d&hl=es-419&gl=MX&ceid=MX:es-419"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native, radar_social]
+    - name: "Radar Coahuila — Parras, General Cepeda y Arteaga (Seguridad y Carreteras)"
+      enabled: true
+      limit: 15
+      url: "https://news.google.com/rss/search?q=%28Parras+OR+%22General+Cepeda%22+OR+Arteaga%29+Coahuila+%28accidente+OR+volcadura+OR+carretera+OR+incendio+OR+seguridad+OR+detienen%29+when%3A7d&hl=es-419&gl=MX&ceid=MX:es-419"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native, radar_social]
+    - name: "Radar Coahuila — Múzquiz, Palau, Barroterán y Nueva Rosita"
+      enabled: true
+      limit: 15
+      url: "https://news.google.com/rss/search?q=%28M%C3%BAzquiz+OR+Palau+OR+Barroter%C3%A1n+OR+%22Nueva+Rosita%22%29+Coahuila+%28seguridad+OR+accidente+OR+detienen+OR+incendio+OR+robo+OR+alerta%29+when%3A7d&hl=es-419&gl=MX&ceid=MX:es-419"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native, radar_social]
+    - name: "Radar Coahuila — Comisaría Saltillo, SSP Coahuila y Policía Civil"
+      enabled: true
+      limit: 15
+      url: "https://news.google.com/rss/search?q=%28%22Comisar%C3%ADa+de+Seguridad%22+Saltillo+OR+%22SSP+Coahuila%22+OR+%22Polic%C3%ADa+Civil+Coahuila%22+OR+%22Polic%C3%ADa+Estatal%22+Coahuila%29+when%3A7d&hl=es-419&gl=MX&ceid=MX:es-419"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native, radar_social]
+
+    # --- Segunda Ola Web RSS Coahuila / Laguna (19 verificados HTTP 200) ---
+    - name: "Web RSS — NRT México (San Juan de Sabinas)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/region-carbonifera/san-juan-de-sabinas/feed/"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native]
+    - name: "Web RSS — NRT México (General Cepeda)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/sureste/general-cepeda/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — NRT México (Nadadores)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/region-centro/nadadores/feed/"
+      tags: [WebRSS, Estatal, Monclova, coahuila_native]
+    - name: "Web RSS — NRT México (Zaragoza)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/region-norte/zaragoza/feed/"
+      tags: [WebRSS, Estatal, Piedras Negras, coahuila_native]
+    - name: "Web RSS — NRT México (Francisco I. Madero)"
+      enabled: true
+      limit: 10
+      url: "https://noticiasnrt.com/category/noticias/laguna/francisco-i-madero/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Demócrata Coahuila (Sabinas)"
+      enabled: true
+      limit: 10
+      url: "https://democratacoahuila.com/category/sabinas/feed/"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native]
+    - name: "Web RSS — Demócrata Coahuila (Múzquiz)"
+      enabled: true
+      limit: 10
+      url: "https://democratacoahuila.com/category/muzquiz/feed/"
+      tags: [WebRSS, Estatal, Sabinas, coahuila_native]
+    - name: "Web RSS — Demócrata Coahuila (Arteaga)"
+      enabled: true
+      limit: 10
+      url: "https://democratacoahuila.com/category/arteaga/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — Demócrata Coahuila (Parras)"
+      enabled: true
+      limit: 10
+      url: "https://democratacoahuila.com/category/parras/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — Demócrata Coahuila (Estatal)"
+      enabled: true
+      limit: 10
+      url: "https://democratacoahuila.com/category/coahuila/feed/"
+      tags: [WebRSS, Estatal, Coahuila, coahuila_native]
+    - name: "Web RSS — Factor Coahuila (Saltillo Directo)"
+      enabled: true
+      limit: 10
+      url: "https://factorcoahuila.com/tag/saltillo/feed/"
+      tags: [WebRSS, Estatal, Saltillo, coahuila_native]
+    - name: "Web RSS — Factor Coahuila (Torreón Directo)"
+      enabled: true
+      limit: 10
+      url: "https://factorcoahuila.com/tag/torreon/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Noticieros GREM (Torreón)"
+      enabled: true
+      limit: 10
+      url: "https://noticierosgrem.com.mx/tag/torreon/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Noticieros GREM (Seguridad)"
+      enabled: true
+      limit: 10
+      url: "https://noticierosgrem.com.mx/tag/seguridad/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Laguna Hoy (Lerdo / Laguna)"
+      enabled: true
+      limit: 10
+      url: "https://lagunahoy.mx/category/lerdo/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Laguna Hoy (Política)"
+      enabled: true
+      limit: 10
+      url: "https://lagunahoy.mx/category/politica/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Extra de la Laguna (Gómez Palacio)"
+      enabled: true
+      limit: 10
+      url: "https://extradelalaguna.com/category/gomez-palacio/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — Extra de la Laguna (Lerdo)"
+      enabled: true
+      limit: 10
+      url: "https://extradelalaguna.com/category/lerdo/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
+    - name: "Web RSS — La Otra Plana (Durango / Laguna)"
+      enabled: true
+      limit: 10
+      url: "https://laotraplana.com.mx/category/durango/feed/"
+      tags: [WebRSS, Estatal, Torreón, coahuila_native]
 
   facebook_pages:
     - name: "Facebook — Policía Cibernética Coahuila"
