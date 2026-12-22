@@ -2205,6 +2205,7 @@ def get_items(
     only_corroborated: bool = Query(False),
     only_watch: bool = Query(False),
     only_pinned: bool = Query(False),
+    only_reputational: bool = Query(False),
     category: Optional[str] = Query(None, max_length=32),
     media: Optional[str] = Query(None, max_length=32),
 ):
@@ -2231,6 +2232,7 @@ def get_items(
         bool(only_corroborated),
         bool(only_watch),
         bool(only_pinned),
+        bool(only_reputational),
         cat_val or "",
         med_val or "",
     )
@@ -2262,6 +2264,7 @@ def get_items(
         category=cat_val,
         media=med_val,
         only_pinned=only_pinned,
+        only_reputational=only_reputational,
     )
     items = annotate_corroboration(items, image_hashes=_collect_item_image_hashes(items))
     active_watch_terms = store.list_watch_terms(only_active=True)

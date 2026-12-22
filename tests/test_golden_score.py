@@ -208,6 +208,52 @@ GOLDEN_CASES = [
         45,
         72,
     ),
+    # --- v10 Precision: Freshness Floor, Annual Reports, Suspect Search & Shooting 100 ---
+    (
+        "disparos_vehiculo_diputada_100",
+        "YouTube — Tele Saltillo (Zócalo)",
+        "Disparos contra vehículo de diputada",
+        "Visita nuestro sitio web Zócalo: Piedras Negras, Tele Saltillo.",
+        ["YouTube", "Coahuila", "Estatal", "coahuila_native"],
+        100,
+        100,
+    ),
+    (
+        "abuso_policial_protesta_pn",
+        "Web RSS — La Rancherita del Aire (Piedras Negras)",
+        "Denuncia comerciante amenazas y abuso policial durante protesta contra la administración de Piedras Negras",
+        "",
+        ["WebRSS", "Coahuila", "Estatal", "coahuila_native"],
+        87,
+        96,
+    ),
+    (
+        "fp_news_digest_no_resurrect",
+        "Instagram — Denuncias, Alertas y Viral Coahuila",
+        "Noticias para el fin de semana: Morena denuncia a Maru Campos y Cordero, UIF bloquea mil 800 MDP en NL, Choque en carretera deja 5 muertos y Clima frío en Saltillo",
+        "Noticias para el fin de semana: Morena denuncia a Maru Campos y Cordero, UIF bloquea mil 800 MDP en NL, Choque en carretera deja 5 muertos y Clima frío en Saltillo",
+        ["Instagram", "Estatal", "Coahuila", "radar_social"],
+        0,
+        50,
+    ),
+    (
+        "fp_buscan_responsables_incendio",
+        "Web RSS — Piedras Negras",
+        "Buscan a Responsables de Incendiar Retroexcavadora Municipal en Piedras Negras",
+        "Autoridades investigan daños en Piedras Negras, Coahuila.",
+        ["WebRSS", "coahuila_native"],
+        0,
+        72,
+    ),
+    (
+        "fp_informe_anual_745_cateos_federico",
+        "Web RSS — El Coahuilense",
+        "Presenta Federico Fernández su segundo informe de gestión y reporta 745 cateos coordinados y 644 detenciones durante 2026",
+        "Reconoce Manolo Jiménez labor de la Fiscalía de Coahuila.",
+        ["WebRSS", "coahuila_native"],
+        50,
+        72,
+    ),
 ]
 
 

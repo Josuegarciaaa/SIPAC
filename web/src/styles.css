@@ -4691,6 +4691,36 @@ a.cmd-sys-cell:hover {
   color: var(--color-error);
 }
 
+.ops-kpi--rep strong {
+  color: #e09f3e;
+}
+
+.ops-kpi--rep.active {
+  background: rgba(184, 110, 28, 0.22);
+  border-color: rgba(224, 159, 62, 0.62);
+  color: #fde68a;
+}
+
+.rep-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(184, 110, 28, 0.22);
+  border: 1px solid rgba(224, 159, 62, 0.55);
+  color: #fde68a;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rep-pill--tbl {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
 .ops-showing {
   font-size: 0.71rem;
   color: var(--color-texto-tenue);

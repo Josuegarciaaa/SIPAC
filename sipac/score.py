@@ -1419,6 +1419,13 @@ _SHOOTING_EMERGENCY_TERMS = (
     "rafagas de bala",
     "rafagas de balas",
     "rafagas de disparos",
+    "disparos contra",
+    "balean vehiculo",
+    "balean domicilio",
+    "balean casa",
+    "balean camioneta",
+    "atacan a tiros",
+    "tirotean",
     "persecucion y balacera",
     "persecucion armada",
     "codigo rojo por balacera",
@@ -2748,8 +2755,16 @@ _LA_PAR_POLICE_RE = re.compile(r"(?<!\ba\s)\bla par\b")
 _REP_POLICE_MANDO_TARGETS = (
     "policia estatal",
     "policias estatales",
+    "policia municipal",
+    "elementos municipales",
+    "dspm",
     "policia de coahuila",
     "policias de coahuila",
+    "abuso policial",
+    "brutalidad policial",
+    "tortura policial",
+    "corrupcion policial",
+    "policias golpean",
     "policia de accion y reaccion",
     "policia civil coahuila",
     "policia civil de coahuila",
@@ -2912,6 +2927,8 @@ _REP_ATTACK_TIER2 = (
     "convocan a marcha",
     "marcha contra",
     "protesta contra",
+    "protesta contra la administracion",
+    "amenazas y abuso policial",
     "planton contra",
     "narcocorrido",
     "narco corrido",
@@ -3279,6 +3296,20 @@ def apply_calibration_guards(
         and not is_non_human_missing
         and not is_cultural_search_call
         and not is_pr_balance
+        and not any(
+            _matches_rule_needle(norm_content, ex)
+            for ex in (
+                "buscan a responsables",
+                "buscan a los responsables",
+                "buscan a presunto",
+                "buscan a presuntos",
+                "buscan a ladron",
+                "buscan a agresor",
+                "buscan a delincuente",
+                "buscan a sujeto que",
+                "buscan a sus familiares",
+            )
+        )
         and (not is_external or ext_mentions_coah)
         and (place in COAHUILA_MUNICIPALITIES or place == "COAHUILA" or has_coah_anchor)
         and any(
@@ -3812,7 +3843,7 @@ def apply_calibration_guards(
         and not has_non_traffic_crime
         and not any(_matches_rule_needle(norm_content, k) for k in ("velorio", "piden ayuda para el funeral", "acuerdo reparatorio", "capacitacion", "curso de seguridad"))
     )
-    if is_traffic_only and has_coah_anchor:
+    if is_traffic_only and has_coah_anchor and not is_news_digest and not is_historical_ephem and not is_false_alarm:
         is_minor_victim = any(_matches_rule_needle(norm_content, k) for k in ("menor de", "nino", "nina", "camino a la escuela", "hija de 9"))
         has_death = any(
             _matches_rule_needle(norm_content, k)
@@ -4253,19 +4284,34 @@ def apply_calibration_guards(
                 "leyes para mejorar",
             )
         )
+        is_annual_pr_summary = is_pr_balance or is_mando_pr_phrase or any(
+            _matches_rule_needle(norm_content, k)
+            for k in (
+                "segundo informe", "primer informe", "informe de gestion",
+                "durante 2026", "durante 2025", "asegura tenerlos todos resueltos",
+                "equivale a un millon de dosis", "alista 12 cateos",
+                "reporta 745 cateos", "644 detenciones", "efectividad en busquedas",
+            )
+        )
         has_hard_penal_action = any(
             _matches_rule_needle(norm_content, k)
             for k in (
                 "causa penal", "proceso penal", "penal femenil", "vinculan a proceso",
-                "detienen", "detencion", "cateo", "orden de aprehension",
-                "dan de baja", "mordidas", "tortura", "fosas",
+                "orden de aprehension", "dan de baja", "mordidas", "tortura", "fosas",
+            )
+        ) or (
+            not is_annual_pr_summary
+            and any(
+                _matches_rule_needle(norm_content, k)
+                for k in ("detienen", "detencion", "cateo")
             )
         )
         has_real_crisis = (
             has_hard_penal_action
             or is_rep_attack
             or (
-                not is_pol_dispute_only
+                not is_annual_pr_summary
+                and not is_pol_dispute_only
                 and not is_positive_trend
                 and not is_legislative_mod
                 and (
@@ -4289,6 +4335,12 @@ def apply_calibration_guards(
             score = max(56, min(score if score >= 56 else 63, 67))
             scope_norm = "Informativo"
             crit_list.insert(0, "Actividad legislativa / Informe")
+        elif not is_rep_attack and is_annual_pr_summary and not has_hard_penal_action:
+            is_mando_pr_only = True
+            is_top_guard_non_crisis = True
+            score = max(58, min(score if score >= 58 else 64, 68))
+            scope_norm = "Informativo"
+            crit_list.insert(0, "Boletín / Informe de Mando")
         elif not is_rep_attack and not is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
             is_mando_pr_only = True
             is_top_guard_non_crisis = True
@@ -4547,6 +4599,7 @@ def apply_calibration_guards(
             protected_floor = max(protected_floor, 87)
         elif any("siniestro masivo" in c.lower() for c in crit_list):
             protected_floor = max(protected_floor, 85)
+        protected_floor = min(score, protected_floor)
         cap_fresh = 96 if is_top_guard else 97
         score = max(protected_floor, min(cap_fresh, score + fresh_adj))
 

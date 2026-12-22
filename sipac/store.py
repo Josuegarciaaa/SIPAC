@@ -1199,6 +1199,7 @@ class Store:
         category=None,
         media=None,
         only_pinned=False,
+        only_reputational=False,
     ):
         clauses = ["score >= ?"]
         params = [int(min_score)]
@@ -1243,6 +1244,8 @@ class Store:
             clauses.append("image != '' AND image IS NOT NULL")
         if only_pinned:
             clauses.append("pinned = 1")
+        if only_reputational:
+            clauses.append("criteria LIKE '%Alerta Reputacional%'")
         if only_matched:
             clauses.append(
                 "((matched != '[]' AND matched != '' AND matched IS NOT NULL) OR score >= 45)"
@@ -1295,6 +1298,7 @@ class Store:
                 SUM(CASE WHEN score >= 22 AND score < 45 THEN 1 ELSE 0 END) AS tier_bajo,
                 SUM(CASE WHEN score < 22 THEN 1 ELSE 0 END) AS tier_minimo,
                 SUM(CASE WHEN scope IN ('Masivo', 'Colectivo') THEN 1 ELSE 0 END) AS collective_count,
+                SUM(CASE WHEN criteria LIKE '%Alerta Reputacional%' THEN 1 ELSE 0 END) AS reputational_count,
                 SUM(CASE WHEN ai_evaluated=1 THEN 1 ELSE 0 END) AS ai_evaluated_count,
                 ROUND(COALESCE(AVG(score), 0), 1) AS avg_score
             FROM items"""
@@ -1408,6 +1412,7 @@ class Store:
             "critical_count": crit_cnt,
             "high_impact": row["high_impact"] or 0,
             "collective_count": row["collective_count"] or 0,
+            "reputational_count": row["reputational_count"] or 0,
             "tier_counts": {
                 "critico": crit_cnt,
                 "alto": row["tier_alto"] or 0,

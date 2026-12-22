@@ -859,6 +859,9 @@ const NewsCard = memo(function NewsCard({
   const isTopTarget = (item.criteria || []).some((c) =>
     String(c).toLowerCase().includes("objetivo top")
   );
+  const isRepAlert = (item.criteria || []).some((c) =>
+    String(c).toLowerCase().includes("alerta reputacional")
+  );
   const matchedLowerSet = new Set((item.matched || []).map((m) => String(m).toLowerCase()));
   const postHashtags = extractPostHashtags(cleanTitle, cleanSummary).filter(
     (ht) => !matchedLowerSet.has(ht.slice(1).toLowerCase())
@@ -939,6 +942,14 @@ const NewsCard = memo(function NewsCard({
             <>
               <span className="top-guard-badge" title="Objetivo prioritario de Guardia (Mejía, Flores, Comandantes)">
                 TOP GUARDIA
+              </span>
+              <span className="kicker-sep">·</span>
+            </>
+          )}
+          {isRepAlert && (
+            <>
+              <span className="rep-pill" title="Alerta reputacional / crítica contra SSP, Policía, Fiscalía o Gobierno Coahuila">
+                REPUTACIONAL
               </span>
               <span className="kicker-sep">·</span>
             </>
@@ -1274,6 +1285,7 @@ export default function App() {
   const [onlyCorroborated, setOnlyCorroborated] = useState(false);
   const [onlyWatch, setOnlyWatch] = useState(false);
   const [onlyPinned, setOnlyPinned] = useState(false);
+  const [onlyReputational, setOnlyReputational] = useState(false);
   const [hideNoise, setHideNoise] = useState(false);
   const [groupEvents, setGroupEvents] = useState(true);
   const [focusedIdx, setFocusedIdx] = useState(-1);
@@ -1594,6 +1606,7 @@ export default function App() {
     if (onlyCorroborated) params.set("only_corroborated", "true");
     if (onlyWatch) params.set("only_watch", "true");
     if (onlyPinned) params.set("only_pinned", "true");
+    if (onlyReputational) params.set("only_reputational", "true");
     if (hideNoise) params.set("hide_noise", "true");
     if (q.trim()) params.set("q", q.trim());
 
@@ -1611,6 +1624,7 @@ export default function App() {
       onlyCorroborated,
       onlyWatch,
       onlyPinned,
+      onlyReputational,
       hideNoise,
       q.trim(),
       minScore,
@@ -1782,7 +1796,7 @@ export default function App() {
         setRefreshing(false);
       }
     }
-  }, [axis, category, critAlertMin, critAlertsEnabled, fetchLimit, hideNoise, hours, layoutMode, maxScore, media, minScore, onlyCorroborated, onlyMatched, onlyPinned, onlyWatch, place, q, region, scope, sort, source, statusFilter]);
+  }, [axis, category, critAlertMin, critAlertsEnabled, fetchLimit, hideNoise, hours, layoutMode, maxScore, media, minScore, onlyCorroborated, onlyMatched, onlyPinned, onlyReputational, onlyWatch, place, q, region, scope, sort, source, statusFilter]);
 
   useEffect(() => {
     if (loading || !hasLoadedRef.current || prefetchDoneRef.current) return undefined;
@@ -3137,6 +3151,7 @@ export default function App() {
     setOnlyCorroborated(false);
     setOnlyWatch(false);
     setOnlyPinned(false);
+    setOnlyReputational(false);
     setHideNoise(false);
     setSearchInput("");
     setQ("");
@@ -3356,6 +3371,13 @@ export default function App() {
       key: "onlyPinned",
       label: "Solo Fijadas",
       onClear: () => setOnlyPinned(false),
+    });
+  }
+  if (onlyReputational) {
+    activeChips.push({
+      key: "onlyReputational",
+      label: "Alerta Reputacional",
+      onClear: () => setOnlyReputational(false),
     });
   }
   if (q) {
@@ -4752,6 +4774,15 @@ export default function App() {
                       </button>
                       <button
                         type="button"
+                        className={`ops-kpi ops-kpi--rep ${onlyReputational ? "active" : ""}`}
+                        onClick={() => setOnlyReputational((p) => !p)}
+                        title="Filtrar alertas reputacionales contra SSP, Policía Estatal, Fiscalía o Gobierno de Coahuila"
+                      >
+                        <span>Reputacional</span>
+                        <strong className="mono">{stats.reputational_count || 0}</strong>
+                      </button>
+                      <button
+                        type="button"
                         className={`ops-kpi ${scope === "colectivo_masivo" ? "active" : ""}`}
                         onClick={() => setScope((p) => (p === "colectivo_masivo" ? "" : "colectivo_masivo"))}
                         title="Afectación colectiva o masiva (2+ personas)"
@@ -5237,6 +5268,11 @@ export default function App() {
                                     >
                                       {cleanTitle}
                                     </a>
+                                    {(item.criteria || []).some((c) => String(c).toLowerCase().includes("alerta reputacional")) && (
+                                      <span className="rep-pill rep-pill--tbl" title="Alerta reputacional SSP/Mandos/Gobierno">
+                                        REPUTACIONAL
+                                      </span>
+                                    )}
                                     {item.ai_reason && (
                                       <div className="tbl-reason">{item.ai_reason}</div>
                                     )}

@@ -138,6 +138,34 @@ class ApiIntegrationTests(unittest.TestCase):
         u2 = _build_fb_gnews_fallback_url({"name": "Facebook — Policía Cibernética Chiapas", "tags": ["Facebook", "ciberneticas_mx"]})
         self.assertNotIn("Coahuila", u2)
 
+    def test_reputational_filter_and_stats_count(self):
+        st = Store(self.db_path)
+        it_rep = Item(
+            uid="c" * 64,
+            source="Facebook — La Censura Coahuila",
+            title="Denuncian abuso policial y corrupción en Saltillo, Coahuila",
+            url="https://example.com/rep-saltillo",
+            summary="Vecinos exigen renuncia de mandos.",
+            tags=["Facebook", "coahuila_native"],
+        )
+        it_rep.score = 92
+        it_rep.axis = "Estatal"
+        it_rep.place = "SALTILLO"
+        it_rep.criteria = ["Alcance: Colectivo", "Alerta Reputacional: SSP/Mandos"]
+        st.save_item(it_rep, channels=[], status="detected")
+        st.close()
+
+        api._invalidate_stats_cache()
+        r_st = self.client.get("/api/stats")
+        self.assertEqual(r_st.status_code, 200)
+        self.assertEqual(r_st.json().get("reputational_count"), 1)
+
+        r_rep = self.client.get("/api/items?only_reputational=true&limit=10")
+        self.assertEqual(r_rep.status_code, 200)
+        items = r_rep.json().get("items") or []
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["uid"], "c" * 64)
+
 
 if __name__ == "__main__":
     unittest.main()
