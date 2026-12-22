@@ -76,7 +76,7 @@ PATROL_RULES = (
     ("Tropa del Infierno / 35 / Pizza", "Estatal", 38, ("tropa del infierno", "35 coahuila", "grupo operativo 35", "la chapiza", "la pizza")),
     ("Huachicol / Combustible ilícito", "Estatal", 34, ("huachicol", "combustible robado", "combustible ilicito", "hidrocarburo ilicito", "toma clandestina", "pipa de huachicol")),
     ("Venta de armas", "Estatal", 36, ("venta de armas", "trafico de armas", "arsenal", "armas largas", "arma de fuego", "cartuchos")),
-    ("Venta de droga / Narcomenudeo", "Estatal", 32, ("venta de droga", "narcomenudeo", "metanfetamina", "fentanilo", "marihuana", "dosis de droga", "aseguramiento de cristal", "bolsitas de cristal", "cocaina")),
+    ("Venta de droga / Narcomenudeo", "Estatal", 32, ("venta de droga", "narcomenudeo", "metanfetamina", "fentanilo", "marihuana", "dosis de droga", "aseguramiento de cristal", "bolsitas de cristal", "cocaina", "criko", "crico")),
     ("Violencia familiar / Abuso sexual", "Estatal", 34, ("violencia familiar", "abuso sexual", "violacion", "agresion sexual", "golpea a su pareja", "maltrato infantil")),
     ("Asaltos / Robo violento", "Estatal", 30, ("asalto", "asaltan", "robo con violencia", "despojo", "atraco", "arma blanca", "machete", "machetazo", "machetazos", "atacan a machetazos", "herido con arma blanca", "lesionado con arma blanca", "apunalado", "apunalaron", "navajeado", "rina campal", "batazos", "golpiza", "linchamiento", "mano armada")),
     ("Mandos y Comandantes Estatales", "Estatal", 44, ("comandante jaguar", "capitan hugo", "hugo gutierrez", "comandante varela", "mandos estatales", "mando estatal", "comandantes estatales", "comandante estatal", "comandante de la policia", "comandante de policia", "comandante policial", "comandante regional", "subcomandante", "federico fernandez", "secretario de seguridad publica", "secretario de seguridad")),
@@ -86,7 +86,7 @@ PATROL_RULES = (
     ("Incendios / Explosiones", "Estatal", 26, ("incendio provocado", "voraz incendio", "consume incendio", "incendio consume", "tras incendio", "incendio en casa", "incendio de casa", "incendio en vivienda", "incendio en restaurante", "incendio en negocio", "incendio en fabrica", "evacuan a", "desalojan a", "combate de incendio", "explosion", "fuga de gas", "se incendia")),
     ("Contingencia / Servicios / Bloqueos", "Estatal", 25, ("dejan sin agua", "colonias sin agua", "suspension del servicio de agua", "sin agua potable", "bloqueo vial", "cierran carretera", "cierre parcial de circulacion", "cierre carretero", "paro laboral", "huelga", "apagon en colonias", "fallas electricas dejan")),
     ("Cambios / Mandos policiales", "Estatal", 22, ("cambio en la policia", "nuevo comisario", "director de policia", "policia municipal", "fiscalia")),
-    ("Policía Estatal / SSP", "Estatal", 24, ("policia estatal", "secretaria de seguridad publica", "ssp coahuila", "fuerza coahuila", "policia accion y reaccion", "seguridad publica")),
+    ("Policía Estatal / SSP", "Estatal", 24, ("policia estatal", "secretaria de seguridad publica", "ssp coahuila", "fuerza coahuila", "policia accion y reaccion", "policia de accion y reaccion", "policia civil coahuila", "grupos policiales", "puntos de revision", "seguridad publica")),
     ("Venta clandestina", "Estatal", 22, ("venta clandestina", "alcohol clandestino", "clandestinaje")),
     ("Robo / Farderos / Vehículos", "Estatal", 20, ("robo de vehiculo", "auto robado", "moto robada", "cristalazo", "fardero", "farderos", "robo a casa", "robo a comercio", "robo hormiga")),
     ("Denuncias ciudadanas", "Estatal", 18, ("denuncian", "denuncia ciudadana", "vecinos estan", "piden ayuda", "exigen justicia")),
@@ -200,6 +200,8 @@ _SUBLOCALITY_TO_PLACE = (
     (("ejido coyote", "congregacion hidalgo", "ejido hormiguero"), "MATAMOROS"),
     (("ejido concordia", "ejido luchana", "ejido mayran"), "SAN PEDRO"),
     (("estacion chavez", "ejido jaboncillo"), "FRANCISCO I. MADERO"),
+    (("san jose aura", "entronque san jose aura"), "PROGRESO"),
+    (("cefereso 18", "cefereso numero 18"), "RAMOS ARIZPE"),
 )
 
 # Colonias/vialidades that also exist in other Mexican cities; only resolve when paired with a Coahuila-local source
@@ -423,6 +425,10 @@ _COAHUILA_NATIVE_SOURCES = (
     "proteccion civil torreon",
     "proteccion civil monclova",
     "seguridad publica monclova",
+    "la censura",
+    "frente ciudadano anticorrupcion",
+    "comunicado ciudadano coahuila",
+    "r.c.g. noticias",
     "seguridad publica piedras negras",
     "pulso coahuila",
     "el guardian mx",
@@ -1800,7 +1806,7 @@ def extract_quantitative_magnitude(norm_content: str, is_non_incident: bool = Fa
     # 1. Drugs / Narcotics
     has_drug_ctx = any(
         _matches_rule_needle(norm_content, k)
-        for k in ("cristal", "metanfetamina", "fentanilo", "cocaina", "marihuana", "heroina", "droga", "narcotico", "enervante", "piedra")
+        for k in ("cristal", "metanfetamina", "fentanilo", "cocaina", "marihuana", "heroina", "droga", "narcotico", "enervante", "piedra", "criko", "crico")
     )
     if has_drug_ctx:
         if any(k in norm_content for k in ("valuada en", "millones de dolares", "millones de pesos")) and _QTY_MONEY_MILL_RE.search(norm_content):
@@ -2588,6 +2594,7 @@ _STALE_GUARD_CRIT_PREFIXES = (
     "alerta 100:",
     "alerta crítica:",
     "alerta critica:",
+    "alerta reputacional:",
     "impacto crítico",
     "impacto critico",
     "búsqueda activa",
@@ -2704,6 +2711,211 @@ def _freshness_adjustment(published: str) -> int:
     return -4
 
 
+_LA_PAR_POLICE_RE = re.compile(r"(?<!\ba\s)\bla par\b")
+_REP_POLICE_MANDO_TARGETS = (
+    "policia estatal",
+    "policias estatales",
+    "policia de accion y reaccion",
+    "policia civil coahuila",
+    "policia civil de coahuila",
+    "policia metropolitana",
+    "ssp",
+    "secretaria de seguridad publica",
+    "secretaria de seguridad",
+    "fiscalia general",
+    "fiscalia de coahuila",
+    "fge",
+    "mandos estatales",
+    "mando policial",
+    "mandos policiales",
+    "director de policia",
+    "comandante jaguar",
+    "capitan hugo",
+    "comandante varela",
+    "federico fernandez",
+    "hugo gutierrez",
+    "puntos de revision",
+    "filtros policiales",
+    "retenes de la policia",
+    "grupos policiales",
+    "estructuras policiales",
+    "elementos de la policia",
+    "corporacion policial",
+)
+_REP_LA_PAR_CONTEXT = (
+    "policia", "estatal", "seguridad", "narco", "cartel", "crimen",
+    "corrup", "abuso", "extors", "mando", "reten", "operativo",
+)
+_REP_GOV_TARGETS = (
+    "manolo jimenez",
+    "goberladron",
+    "fuera manolo",
+    "miguel riquelme",
+    "miguel angel riquelme",
+    "riquelme solis",
+    "fuera riquelme",
+    "gobierno estatal",
+    "gobierno de coahuila",
+    "gobierno del estado",
+    "gobernador de coahuila",
+    "autoridades estatales",
+    "palacio de gobierno",
+    "fuera el pri",
+)
+_REP_ATTACK_TIER1 = (
+    "con el crimen organizado",
+    "con el narco",
+    "estructuras policiales con el crimen",
+    "nexos con el narco",
+    "nexos con el crimen",
+    "protegen al narco",
+    "proteccion al narco",
+    "coludid",
+    "colusion",
+    "complicidad policial",
+    "narcoestado",
+    "narco gobierno",
+    "vinculados al crimen",
+    "vinculados con el narco",
+    "cobran cuota",
+    "cobra cuota",
+    "abuso policial",
+    "brutalidad policial",
+    "tortura policial",
+    "siembran droga",
+    "sembraron droga",
+    "fabrican delitos",
+    "fabricaron delitos",
+    "extorsionan ciudadanos",
+    "extorsionan a ciudadanos",
+    "roban a ciudadanos",
+    "mordidas",
+    "dan de baja a",
+    "policias corruptos",
+    "policia corrupta",
+    "corrupcion policial",
+    "corrupcion en la policia",
+    "corrupcion en la fiscalia",
+    "corrupcion en la ssp",
+    "goberladron",
+    "fuera manolo",
+    "fuera el pri",
+    "derrocamiento",
+    "frente ciudadano anticorrupcion",
+    "despierta coahuila",
+    "exigen renuncia",
+    "exigen la destitucion",
+    "fuera el comandante",
+    "fuera el director",
+)
+_REP_ATTACK_TIER2 = (
+    "la informacion fue omitida",
+    "informacion omitida",
+    "paso practicamente desapercibido",
+    "paso desapercibido",
+    "de adorno",
+    "de que sirven tantos puntos",
+    "de que sirven los filtros",
+    "para que tantos filtros",
+    "pregunta incomoda",
+    "no basta con presumir",
+    "la noticia sin censura",
+    "que esconden",
+    "ocultan informacion",
+    "quieren ocultar",
+    "intentan ocultar",
+    "encubren",
+    "encubrimiento",
+    "impunidad total",
+    "en total impunidad",
+    "exhiben a policias",
+    "captan a policias",
+    "denuncian a policias",
+    "encabeza las quejas",
+    "quejas contra la fiscalia",
+    "quejas contra la policia",
+    "quejas ante derechos humanos",
+    "abusos, humillaciones",
+    "sigue sin saberse cuanto costo",
+    "sin saberse cuanto costo",
+    "de donde salio el dinero",
+    "origen de los recursos",
+    "solicita a la asf",
+    "solicitara a la asf",
+    "auditoria superior de la federacion",
+    "investigar el gasto",
+    "irregularidades en la contratacion",
+    "despilfarro",
+    "despilfarrando",
+    "robo al presupuesto",
+    "desvio de recursos",
+    "millonario gasto",
+    "manifestacion pacifica",
+    "convocan a marcha",
+    "marcha contra",
+    "protesta contra",
+    "planton contra",
+)
+_REP_TITLE_HOT_CUES = (
+    "omitida", "adorno", "sin saberse", "corrup", "abuso", "quejas", "exhiben", "goberladron",
+)
+
+
+def detect_institutional_reputational_attack(
+    title: str,
+    summary: str = "",
+    has_coah_anchor: bool = False,
+) -> tuple[bool, int, str]:
+    """Detect sensationalist / reputational attacks against Coahuila Police, Command, FGE or State Gov."""
+    if not has_coah_anchor:
+        return False, 0, ""
+
+    norm_text = _norm(f"{title} {summary}")
+    norm_title = _norm(title)
+
+    has_la_par_police = bool(
+        _LA_PAR_POLICE_RE.search(norm_text)
+        and any(ctx in norm_text for ctx in _REP_LA_PAR_CONTEXT)
+    )
+    has_police_mando_target = has_la_par_police or any(
+        _matches_rule_needle(norm_text, t) for t in _REP_POLICE_MANDO_TARGETS
+    )
+    has_gov_target = any(
+        _matches_rule_needle(norm_text, t) for t in _REP_GOV_TARGETS
+    )
+    if not (has_police_mando_target or has_gov_target):
+        return False, 0, ""
+
+    t1_hits = sum(1 for k in _REP_ATTACK_TIER1 if _matches_rule_needle(norm_text, k))
+    t2_hits = sum(1 for k in _REP_ATTACK_TIER2 if _matches_rule_needle(norm_text, k))
+    if t1_hits == 0 and t2_hits == 0:
+        return False, 0, ""
+
+    if t1_hits > 0:
+        rep_floor = 91 + min(
+            3,
+            (t1_hits - 1)
+            + (1 if t2_hits > 0 else 0)
+            + (1 if has_police_mando_target and has_gov_target else 0),
+        )
+    else:
+        rep_floor = 87 + min(
+            3,
+            (t2_hits - 1)
+            + (1 if has_police_mando_target and has_gov_target else 0)
+            + (1 if any(k in norm_title for k in _REP_TITLE_HOT_CUES) else 0),
+        )
+
+    if has_police_mando_target and has_gov_target:
+        rep_label = "Alerta Reputacional: SSP/Gob"
+    elif has_police_mando_target:
+        rep_label = "Alerta Reputacional: Policía/Mandos"
+    else:
+        rep_label = "Alerta Reputacional: Gobierno Coah"
+
+    return True, rep_floor, rep_label
+
+
 def apply_calibration_guards(
     raw_score: int,
     scope: str,
@@ -2769,6 +2981,9 @@ def apply_calibration_guards(
     has_coah_anchor, _ = has_explicit_coahuila_anchor(title, summary, source=source)
     is_top_guard, top_guard_label, top_guard_kind = matches_top_guard_target(
         title, summary, source=source, has_coah_anchor=has_coah_anchor
+    )
+    is_rep_attack, rep_floor, rep_label = detect_institutional_reputational_attack(
+        title, summary, has_coah_anchor=has_coah_anchor
     )
     has_digital_cyber_signal = any(
         _matches_rule_needle(norm_content, k)
@@ -2841,7 +3056,7 @@ def apply_calibration_guards(
             "asaltan tienda",
         )
     )
-    is_light_holiday = _is_holiday_or_light_pr(norm_content) and not has_hard_crime
+    is_light_holiday = _is_holiday_or_light_pr(norm_content) and not has_hard_crime and not is_rep_attack
     if is_light_holiday:
         is_top_guard = False
     has_violent_or_cyber = _is_armed_clash(norm_content) or any(
@@ -3077,6 +3292,17 @@ def apply_calibration_guards(
         and not is_shooting_emergency(norm_content)[0]
     )
 
+    if (
+        is_historical_ephem
+        or is_false_alarm
+        or is_funeral_memorial
+        or is_news_digest
+        or is_non_human_missing
+        or (is_external and not ext_mentions_coah)
+        or is_positive_trend
+        or is_legislative_mod
+    ):
+        is_rep_attack = False
     if is_historical_ephem:
         score = min(score, 18)
         scope_norm = "Informativo"
@@ -3163,11 +3389,11 @@ def apply_calibration_guards(
         score = min(score, 19)
         scope_norm = "Informativo"
         crit_list.insert(0, "Ruido / Sin riesgo local")
-    elif any(_matches_rule_needle(norm_content, k) for k in _INSTITUTIONAL_PR_LOW) and not has_hard_crime and not is_top_guard and not is_cyber_mx:
+    elif any(_matches_rule_needle(norm_content, k) for k in _INSTITUTIONAL_PR_LOW) and not has_hard_crime and not is_top_guard and not is_cyber_mx and not is_rep_attack:
         score = min(score, 25)
         scope_norm = "Informativo"
         crit_list.insert(0, "Institucional / Preventivo")
-    elif any(_matches_rule_needle(norm_content, k) for k in _INSTITUTIONAL_PR_MED) and not has_hard_crime and not is_top_guard and not is_cyber_mx:
+    elif any(_matches_rule_needle(norm_content, k) for k in _INSTITUTIONAL_PR_MED) and not has_hard_crime and not is_top_guard and not is_cyber_mx and not is_rep_attack:
         score = min(score, 41)
         scope_norm = "Informativo"
         crit_list.insert(0, "Institucional / Preventivo")
@@ -3693,7 +3919,22 @@ def apply_calibration_guards(
             crit_list.insert(0, "Conducta grave de mando policial")
     if is_urgent_missing_life and not is_external:
         score = max(score, 90 if "captaron huyendo" in norm_content else 88)
-    if scope_norm == "Individual" and not (is_urgent_missing_life or is_active_kidnap or is_top_guard or is_minor_fire_death or is_police_chief_misconduct):
+    if (
+        mag_info["floor"] >= 85
+        and not is_external
+        and not is_contained_huachicol
+        and scope_norm == "Individual"
+    ):
+        scope_norm = "Colectivo"
+    if scope_norm == "Individual" and not (
+        is_urgent_missing_life
+        or is_active_kidnap
+        or is_top_guard
+        or is_minor_fire_death
+        or is_police_chief_misconduct
+        or is_rep_attack
+        or (mag_info["floor"] >= 85 and not is_contained_huachicol)
+    ):
         score = min(score, 82)
         if not any("individual" in c.lower() for c in crit_list):
             crit_list.append("Hecho individual (tope Alto)")
@@ -3922,6 +4163,7 @@ def apply_calibration_guards(
         )
         has_real_crisis = (
             has_hard_penal_action
+            or is_rep_attack
             or (
                 not is_pol_dispute_only
                 and not is_positive_trend
@@ -3947,33 +4189,33 @@ def apply_calibration_guards(
             score = max(56, min(score if score >= 56 else 63, 67))
             scope_norm = "Informativo"
             crit_list.insert(0, "Actividad legislativa / Informe")
-        elif not is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
+        elif not is_rep_attack and not is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
             is_mando_pr_only = True
             is_top_guard_non_crisis = True
             score = max(60, min(score if score >= 60 else 64, 68))
             scope_norm = "Informativo"
             crit_list.insert(0, "Boletín / Informe de Mando")
-        elif top_guard_kind == "text_cmd" and not has_real_crisis:
+        elif not is_rep_attack and top_guard_kind == "text_cmd" and not has_real_crisis:
             is_mando_pr_only = True
             is_top_guard_non_crisis = True
             score = max(55, min(score, 66))
             scope_norm = "Informativo"
             crit_list.insert(0, "Mención operativa sin crisis")
-        elif is_pol_top_target and is_pol_dispute_only and not has_real_crisis:
+        elif not is_rep_attack and is_pol_top_target and is_pol_dispute_only and not has_real_crisis:
             is_top_guard_non_crisis = True
             score = max(64, min(score if score >= 64 else 71, 76))
             scope_norm = "Informativo" if "democracia" in norm_content or "resultados se demuestran" in norm_content else "Colectivo"
             crit_list.insert(0, "Seguimiento Político Top Guardia")
             if top_guard_label and top_guard_label not in crit_list:
                 crit_list.insert(0, top_guard_label)
-        elif is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
+        elif not is_rep_attack and is_pol_top_target and is_mando_pr_phrase and not has_real_crisis:
             is_top_guard_non_crisis = True
             score = max(62, min(score if score >= 62 else 68, 74))
             scope_norm = "Informativo"
             crit_list.insert(0, "Declaración / Seguimiento Top Guardia")
             if top_guard_label and top_guard_label not in crit_list:
                 crit_list.insert(0, top_guard_label)
-        elif top_guard_kind == "source" and not has_real_crisis:
+        elif not is_rep_attack and top_guard_kind == "source" and not has_real_crisis:
             is_top_guard_non_crisis = True
             has_security_context = has_crisis_or_penal or any(
                 _matches_rule_needle(norm_content, k)
@@ -4023,6 +4265,14 @@ def apply_calibration_guards(
                 crit_list.insert(0, top_guard_label)
             if "Objetivo Top Guardia" not in crit_list:
                 crit_list.insert(0, "Objetivo Top Guardia")
+
+    # Guard 8R: Reputational / Sensationalist Attacks vs Coahuila Police, Command, FGE or State Gov
+    if is_rep_attack:
+        score = max(score, rep_floor)
+        if scope_norm in ("Informativo", "Individual", "Múltiple"):
+            scope_norm = "Colectivo"
+        if rep_label and rep_label not in crit_list:
+            crit_list.insert(0, rep_label)
 
     # Guard 8B: Stub headlines, job postings, Coahuila Narcomanta, Official Local Alerts & Non-threat App Features
     is_stub_or_job = bool(
@@ -4151,7 +4401,7 @@ def apply_calibration_guards(
     if stage_label and not any("etapa:" in c.lower() for c in crit_list) and len(crit_list) < 4:
         crit_list.append(f"Etapa: {stage_label}")
 
-    if is_pr_balance and not is_named_pol_top and not is_active_missing_coah and not is_mando_pr_only:
+    if is_pr_balance and not is_named_pol_top and not is_active_missing_coah and not is_mando_pr_only and not is_rep_attack:
         score = min(score, 66 if is_top_guard else 42)
         scope_norm = "Informativo"
 
@@ -4193,6 +4443,8 @@ def apply_calibration_guards(
             protected_floor = 89
         elif is_top_guard and not is_top_guard_non_crisis:
             protected_floor = 85
+        elif is_rep_attack:
+            protected_floor = max(protected_floor, 87)
         cap_fresh = 96 if is_top_guard else 97
         score = max(protected_floor, min(cap_fresh, score + fresh_adj))
 

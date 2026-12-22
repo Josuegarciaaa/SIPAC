@@ -71,6 +71,52 @@ GOLDEN_CASES = [
     # --- Module 5: Incident Lifecycle Resolution ---
     ("localizada_con_vida_coah", "Web RSS — Saltillo", "Localizan con vida a menor reportada desaparecida en Saltillo, Coahuila", "Autoridades desactivan alerta tras hallarla sana y salva.", ["WebRSS", "coahuila_native"], 52, 63),
     ("carretera_abierta_sin_bloqueo", "X / Twitter — #Saltillo", "#ReporteVial Carretera Saltillo - Monterrey libre y cuota se encuentra abierta y opera con normalidad", "", ["X", "coahuila_native"], 32, 42),
+    # --- Reputational / Sensationalist Attacks vs Coahuila Police, Command & State Gov ---
+    (
+        "amarillista_par_cartel_torreon",
+        "Facebook — Comunicado Ciudadano Coahuila (61596794082668)",
+        "COMUNICADO CIUDADANO ELECCIONES 2027 | TORREÓN, COAHUILA CINTHIA CUEVAS: EL CAMINO HACIA LA ALCALDÍA NO SERÁ FÁCIL",
+        "Entre los señalamientos que deben investigarse se encuentra la presunta influencia de un grupo vinculado a elementos de la Policía Estatal, al que algunas versiones identifican como La PAR. También circulan señalamientos sobre una supuesta relación de estructuras policiales con el crimen organizado y el Cártel de Sinaloa.",
+        ["Facebook", "coahuila_native"],
+        88,
+        97,
+    ),
+    (
+        "amarillista_posada_olivas_ssp_gob",
+        "Facebook — Frente Ciudadano Anticorrupción Coahuila (61587404885105)",
+        "POSADA CON ALFREDO OLIVAS: SIGUE SIN SABERSE CUÁNTO COSTÓ NI DE DÓNDE SALIÓ EL DINERO",
+        "La posada navideña de la Policía Estatal y la Fiscalía General del Estado, realizada en Saltillo, fue amenizada por Alfredo Olivas. El diputado Ricardo Mejía Berdeja anunció que solicitará a la Auditoría Superior de la Federación (ASF) investigar el gasto. ¡Manifestación pacífica! ¡Fuera el PRI, fuera Manolo, fuera Riquelme! El Pueblo No Se Rendirá Hasta Ver El Derrocamiento Del Goberladrón De Coahuila Manolo Jiménez Salinas.",
+        ["Facebook", "coahuila_native"],
+        87,
+        96,
+    ),
+    (
+        "amarillista_29kg_criko_progreso",
+        "Facebook — R.C.G. Noticias Coahuila",
+        "¡LA INFORMACIÓN FUE OMITIDA! AUTORIDADES FEDERALES TUMBAN CASI 29 KILOS DE CRIKO EN PROGRESO, COAHUILA ¿Y LOS PUNTOS DE REVISIÓN DE LA POLICÍA ESTATAL? ¿DE ADORNO?",
+        "La FGR decomisó 28 kilos con 930 gramos de clorhidrato de metanfetamina, conocido como cristal o criko, en el entronque San José Aura, municipio de Progreso. Detuvieron a Rogelio N, enviado al CEFERESO número 18 de Ramos Arizpe. La noticia sin censura.",
+        ["Facebook", "coahuila_native"],
+        88,
+        96,
+    ),
+    (
+        "criko_headline_only_coah",
+        "Facebook — Noticias Coahuila",
+        "Aseguran 29 kilos de criko en entronque San José Aura",
+        "",
+        ["Facebook", "coahuila_native"],
+        85,
+        95,
+    ),
+    (
+        "a_la_par_no_false_positive",
+        "Facebook — Coahuila",
+        "Municipio y empresas trabajan a la par con la Policía Estatal en feria de empleo en Saltillo",
+        "Invitan a ciudadanos a participar en la jornada laboral de este fin de semana en Saltillo, Coahuila.",
+        ["Facebook", "coahuila_native"],
+        0,
+        68,
+    ),
 ]
 
 
@@ -290,6 +336,62 @@ class GoldenScoreTests(unittest.TestCase):
         pats = {"fin:anm_motors": {"label": "Entidad: ANM Motors", "clusters": 3, "sources": 3, "bonus": 10}}
         eff = compute_effective_score(base_item, now_epoch=now_ep, affinity_profile=aff, patterns_72h=pats)
         self.assertGreater(eff, 80)
+
+    def test_reputational_attacks_places_and_scopes(self):
+        cases = [
+            (
+                "rep_par",
+                "Facebook — Comunicado Ciudadano Coahuila (61596794082668)",
+                "COMUNICADO CIUDADANO ELECCIONES 2027 | TORREÓN, COAHUILA",
+                "Señalamientos sobre La PAR, elementos de la Policía Estatal y su relación de estructuras policiales con el crimen organizado y el Cártel de Sinaloa.",
+                "TORREÓN",
+            ),
+            (
+                "rep_posada",
+                "Facebook — Frente Ciudadano Anticorrupción Coahuila (61587404885105)",
+                "POSADA CON ALFREDO OLIVAS: SIGUE SIN SABERSE CUÁNTO COSTÓ NI DE DÓNDE SALIÓ EL DINERO",
+                "Posada de la Policía Estatal y Fiscalía General del Estado en Saltillo. Ricardo Mejía solicitará a la ASF investigar el gasto. ¡Fuera Manolo, Goberladrón de Coahuila!",
+                "SALTILLO",
+            ),
+            (
+                "rep_criko",
+                "Facebook — R.C.G. Noticias Coahuila",
+                "¡LA INFORMACIÓN FUE OMITIDA! TUMBAN CASI 29 KILOS DE CRIKO EN PROGRESO, COAHUILA ¿Y LOS PUNTOS DE REVISIÓN DE LA POLICÍA ESTATAL? ¿DE ADORNO?",
+                "En el entronque San José Aura, Progreso, Coahuila. Detenido enviado al CEFERESO número 18 de Ramos Arizpe.",
+                "PROGRESO",
+            ),
+            (
+                "rep_criko_short",
+                "Facebook — Noticias Coahuila",
+                "Aseguran 29 kilos de criko en entronque San José Aura",
+                "",
+                "PROGRESO",
+            ),
+        ]
+        for uid, src, title, summary, expected_place in cases:
+            it = Item(
+                uid=uid,
+                source=src,
+                title=title,
+                url=f"https://example.com/{uid}",
+                summary=summary,
+                tags=["Facebook", "coahuila_native"],
+            )
+            sc = score_item(it, {})
+            self.assertEqual(it.place, expected_place, f"{uid}: place {it.place} != {expected_place}")
+            self.assertGreaterEqual(sc, 85, f"{uid}: score {sc} < 85 (crit={it.criteria})")
+
+        it_fp = Item(
+            uid="rep_a_la_par_fp",
+            source="Facebook — Coahuila",
+            title="Municipio y empresas trabajan a la par con la Policía Estatal en feria de empleo en Saltillo",
+            url="https://example.com/rep_a_la_par_fp",
+            summary="Invitan a ciudadanos a participar en la jornada laboral de este fin de semana en Saltillo, Coahuila.",
+            tags=["Facebook", "coahuila_native"],
+        )
+        sc_fp = score_item(it_fp, {})
+        self.assertLess(sc_fp, 70)
+        self.assertFalse(any("alerta reputacional" in c.lower() for c in it_fp.criteria))
 
 
 if __name__ == "__main__":

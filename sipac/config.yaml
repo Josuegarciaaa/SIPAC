@@ -6019,6 +6019,20 @@ sources:
       url: "https://laotraplana.com.mx/category/durango/feed/"
       tags: [WebRSS, Estatal, Torreón, coahuila_native]
 
+    # --- Páginas Ciudadanas / Crítica Reputacional y Nota Amarillista Coahuila ---
+    - name: "Facebook — Comunicado Ciudadano Coahuila (61596794082668)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/61596794082668"
+      tags: [Facebook, Estatal, Coahuila, Torreón, Seguridad, Politica, NotaRoja, coahuila_native]
+    - name: "Facebook — Frente Ciudadano Anticorrupción Coahuila (61587404885105)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/61587404885105"
+      tags: [Facebook, Estatal, Coahuila, Saltillo, Seguridad, Politica, NotaRoja, coahuila_native]
+    - name: "Facebook — La Censura Coahuila (100050538157116)"
+      enabled: true
+      url: "http://127.0.0.1:8120/facebook/page/100050538157116"
+      tags: [Facebook, Estatal, Coahuila, Torreón, Seguridad, Politica, NotaRoja, coahuila_native]
+
   facebook_pages:
     - name: "Facebook — Policía Cibernética Coahuila"
       enabled: false
